@@ -289,7 +289,7 @@ namespace settingsSync
             { pluginKey: "dateFormat", rokuKey: "ui.dateFormat", type: "dateFormat" },
             { pluginKey: "clockBehavior", rokuKey: "ui.showClock", type: "clockBehavior" },
             { pluginKey: "maxVideoResolution", rokuKey: "playback.resolution.max", type: "maxVideoResolution" },
-            { pluginKey: "stillWatchingBehavior", rokuKey: "stillwatchingPopupInactivityTime", type: "stillWatchingBehavior" },
+            ' stillWatchingBehavior intentionally unmapped: prompt disabled in fork, sync must not re-enable
             { pluginKey: "mediaSegmentCountdown", rokuKey: "playback.mediasegments.countdown", type: "mediaSegmentCountdown" },
             { pluginKey: "mediaSegmentAutoHide", rokuKey: "playback.mediasegments.autohide", type: "direct" },
             { pluginKey: "mediaBarAutoAdvance", rokuKey: "ui.home.mediaBarAutoAdvance", type: "bool" },
