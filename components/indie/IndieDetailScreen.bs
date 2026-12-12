@@ -33,7 +33,14 @@ sub init()
     m.epIndex = 0
     m.busy = false
     m.followed = false
+    m.poster.observeField("loadStatus", "onPosterLoaded")
     drawButtons()
+end sub
+
+sub onPosterLoaded()
+    if m.poster.loadStatus = "failed" and Instr(1, m.poster.uri, "maxresdefault") > 0
+        m.poster.uri = m.poster.uri.Replace("maxresdefault", "hqdefault")
+    end if
 end sub
 
 sub OnScreenShown(_isReturning = false as boolean)
@@ -90,7 +97,7 @@ sub loadEpisodes()
     m.episodesWarning.text = tr("Loading episodes...")
     drawEpisodes()
     task = CreateObject("roSGNode", "IndieTask")
-    task.request = { action: "episodes", candidateId: c.id }
+    task.request = { action: "episodes", candidateId: c.id ?? c.LookupCI("candidate_id") ?? "" }
     task.observeFieldScoped("response", "onEpisodesDone")
     task.control = "RUN"
     m.episodesTask = task
@@ -112,6 +119,11 @@ sub onEpisodesDone(event as object)
                     m.episodes.push(ep)
                 end for
             end if
+        end for
+    end if
+    if m.episodes.Count() = 0 and type(data.LookupCI("episodes")) = "roArray"
+        for each ep in data.episodes
+            m.episodes.push(ep)
         end for
     end if
     warning = ""
@@ -144,7 +156,7 @@ sub drawEpisodes()
     while m.episodeRows.getChildCount() > 0
         m.episodeRows.removeChildIndex(0)
     end while
-    visible = 5
+    visible = 3
     first = m.epIndex - 2
     if first < 0 then first = 0
     if first + visible > m.episodes.Count() then first = m.episodes.Count() - visible
@@ -156,7 +168,7 @@ sub drawEpisodes()
         group = CreateObject("roSGNode", "Group")
         group.translation = [0, row * 72]
         fill = CreateObject("roSGNode", "Rectangle")
-        fill.width = 1265
+        fill.width = 1720
         fill.height = 64
         fill.color = (m.zone = 1 and i = m.epIndex) ? "#00A4DC" : "#FFFFFF14"
         group.appendChild(fill)
@@ -169,7 +181,7 @@ sub drawEpisodes()
         group.appendChild(thumb)
         label = CreateObject("roSGNode", "Label")
         label.translation = [124, 0]
-        label.width = 1120
+        label.width = 1570
         label.height = 64
         label.vertAlign = "center"
         label.font = fontOfSize(28, m.zone = 1 and i = m.epIndex)
@@ -197,13 +209,17 @@ end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
+    if key = KeyCode.BACK
+        m.global.sceneManager.callFunc("popScene")
+        return true
+    end if
     if m.zone = 1
         if key = KeyCode.UP
             if m.epIndex > 0
                 m.epIndex = m.epIndex - 1
             else
                 m.zone = 0
-                m.focusIndex = 1
+                m.focusIndex = 0
                 drawButtons()
             end if
             drawEpisodes()
@@ -221,22 +237,21 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
         return false
     end if
-    if key = KeyCode.UP and m.focusIndex = 1
+    if key = KeyCode.LEFT and m.focusIndex = 1
         m.focusIndex = 0
         drawButtons()
         return true
     end if
-    if key = KeyCode.DOWN
-        if m.focusIndex = 0
-            m.focusIndex = 1
-            drawButtons()
-            return true
-        else if m.episodes.Count() > 0
-            m.zone = 1
-            drawButtons()
-            drawEpisodes()
-            return true
-        end if
+    if key = KeyCode.RIGHT and m.focusIndex = 0
+        m.focusIndex = 1
+        drawButtons()
+        return true
+    end if
+    if key = KeyCode.DOWN and m.episodes.Count() > 0
+        m.zone = 1
+        drawButtons()
+        drawEpisodes()
+        return true
     end if
     if key = KeyCode.OK
         if m.busy then return true

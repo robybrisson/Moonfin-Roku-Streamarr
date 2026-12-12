@@ -12,24 +12,25 @@
     <Rectangle width="1920" height="1080" color="#101010" />
     <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom" opacity="0.35" />
     <Rectangle width="1920" height="1080" color="#00000080" />
+    <Rectangle translation="[100, 90]" width="388" height="582" color="#FFFFFF1A" />
     <Poster id="poster" translation="[100, 90]" width="388" height="582" loadDisplayMode="scaleToZoom" />
     <Label id="title" translation="[555, 90]" width="1265" maxLines="2" wrap="true" color="#FFFFFF" />
     <Label id="meta" translation="[555, 270]" width="1265" maxLines="2" wrap="true" color="#FFFFFFD9" />
     <Label id="rating" translation="[555, 350]" width="1265" color="#FFFFFFD9" />
     <Label id="plot" translation="[555, 410]" width="1200" height="150" maxLines="4" wrap="true" color="#FFFFFFEB" />
-    <Group id="buttons" translation="[100, 710]" focusable="true">
+    <Group id="buttons" translation="[555, 565]" focusable="true">
       <Group id="playButton">
         <Rectangle id="playFill" width="388" height="72" color="#E6E6E6" />
         <Label id="playLabel" width="388" height="72" horizAlign="center" vertAlign="center" color="#101010" />
       </Group>
-      <Group id="addButton" translation="[0, 92]">
+      <Group id="addButton" translation="[420, 0]">
         <Rectangle id="addFill" width="388" height="72" color="#FFFFFF26" />
         <Label id="addLabel" width="388" height="72" horizAlign="center" vertAlign="center" color="#FFFFFF" />
       </Group>
     </Group>
-    <Label id="status" translation="[100, 900]" width="388" maxLines="3" wrap="true" color="#FFFFFFB3" />
-    <Label id="episodesHeader" translation="[555, 575]" width="1265" color="#FFFFFF" />
-    <Label id="episodesWarning" translation="[555, 620]" width="1265" color="#FFCC66" />
-    <Group id="episodeRows" translation="[555, 660]" />
+    <Label id="status" translation="[555, 650]" width="900" maxLines="3" wrap="true" color="#FFFFFFB3" />
+    <Label id="episodesHeader" translation="[100, 720]" width="1265" color="#FFFFFF" />
+    <Label id="episodesWarning" translation="[100, 765]" width="1265" color="#FFCC66" />
+    <Group id="episodeRows" translation="[100, 805]" />
   </children>
 </component>
