@@ -8,8 +8,8 @@ const ACTIVE_INK = "#FF4757"
 const ACTIVE_FILL_OPACITY = 0.18
 
 ' The glass the other clients rest their buttons on, and the hairline round it
-const RESTING_FILL_OPACITY = 0.06
-const BORDER_OPACITY = 0.35
+const RESTING_FILL_OPACITY = 0.22
+const BORDER_OPACITY = 0.65
 const FOCUSED_FILL_OPACITY = 0.95
 
 ' The circle is square, so this is both its collapsed width and its height
@@ -95,6 +95,7 @@ sub applyRestingColours()
         return
     end if
     m.border.visible = true
+    m.border.opacity = BORDER_OPACITY
     m.borderFocus.visible = false
 
     ' A leading button carries its word at rest too, in the same ink as its icon

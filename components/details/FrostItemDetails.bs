@@ -1896,11 +1896,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
     end if
 
     if key = KeyCode.BACK
-        if m.tabId = "overview" and m.focusZone = "buttons" and m.currentButtonIndex = 0 or m.buttonGroups.count() = 0
-            m.global.sceneManager.callFunc("popScene")
-        else
-            goHome()
-        end if
+        m.global.sceneManager.callFunc("popScene")
         return true
     end if
 

@@ -167,8 +167,8 @@ function onKeyEvent(key as string, press as boolean) as boolean
         return true
     end if
 
-    ' Back closes the box where it stands rather than leaving the screen
-    if key = KeyCode.BACK then return collapse()
+    ' Back belongs to the page (pop scene), never trapped here
+    if key = KeyCode.BACK then return false
 
     if m.top.expanded and (key = KeyCode.UP or key = KeyCode.DOWN)
         return pageText(key = KeyCode.DOWN)

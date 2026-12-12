@@ -1785,6 +1785,10 @@ end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
+    if key = KeyCode.BACK
+        m.global.sceneManager.callFunc("popScene")
+        return true
+    end if
 
     ' A picker left open across a screensaver can come back without focus, which
     ' would leave this screen answering the remote from behind it

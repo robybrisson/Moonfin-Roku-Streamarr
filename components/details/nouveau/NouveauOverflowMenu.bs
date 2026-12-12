@@ -161,8 +161,8 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
         return true
     else if key = KeyCode.BACK
-        m.top.closed = true
-        return true
+        ' Bubble to the page so Back pops the scene unconditionally
+        return false
     end if
 
     return false

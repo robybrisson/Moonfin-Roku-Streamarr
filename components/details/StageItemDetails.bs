@@ -166,6 +166,7 @@ sub init()
     m.posterProgress.color = themeChrome.Accent()
 
     m.logoImage.observeField("loadStatus", "onStageLogoLoaded")
+    m.posterImage.observeField("loadStatus", "onStagePosterLoaded")
 
     m.pieces = []
     m.trackChoices = []
@@ -342,10 +343,16 @@ sub showPoster(itemData as object)
     end if
 
     url = external
+    m.posterFallbackUrl = ""
+    if seriesId <> "" and seriesTag <> ""
+        m.posterFallbackUrl = minimalistRules.ImageUrlFor(itemData, seriesId, ImageType.PRIMARY, seriesTag, width, m.posterHeight)
+    end if
     if showsSeries
-        url = minimalistRules.ImageUrlFor(itemData, seriesId, ImageType.PRIMARY, seriesTag, width, m.posterHeight)
+        url = m.posterFallbackUrl
     else if url = "" and ownTag <> ""
         url = minimalistRules.ImageUrlFor(itemData, itemData.id, ImageType.PRIMARY, ownTag, width, m.posterHeight)
+    else if url = ""
+        url = m.posterFallbackUrl
     end if
 
     m.posterMask.size = [width, m.posterHeight]
@@ -360,6 +367,12 @@ sub showPoster(itemData as object)
 end sub
 
 ' The favorite and watched badges and how far in it is, the way the other poster screens mark one
+sub onStagePosterLoaded()
+    if LCase(m.posterImage.loadStatus) = "failed" and isValidAndNotEmpty(m.posterFallbackUrl) and m.posterImage.uri <> m.posterFallbackUrl
+        m.posterImage.uri = m.posterFallbackUrl
+    end if
+end sub
+
 sub updatePlayedIndicator()
     itemData = chainLookupReturn(m.top.itemContent, "json", invalid)
     if not isValid(itemData) then return
@@ -1433,6 +1446,12 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Back always leaves the page. It used to scroll to the top first, but async
+    ' section rebuilds restore focus and scroll, so Back could loop forever.
+    if press and key = KeyCode.BACK
+        m.global.sceneManager.callFunc("popScene")
+        return true
+    end if
     ' Long-press OK on a Seasons card marks that season and every earlier one
     ' watched; a short press still opens the request dialog as before
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
