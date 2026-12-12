@@ -130,25 +130,42 @@ end function
 ' device registry keyed by TMDB id + season, since Jellyfin has no virtual season
 ' item to hang PlayedItems on. Library seasons use Jellyfin watched state instead.
 function watchedSeasonKey(season as integer) as string
-    return seerrTmdbId().toStr() + ":s" + season.toStr()
+    return seerrTmdbId() + ":s" + season.toStr()
 end function
 
 function isSeasonMarkedWatched(season as integer) as boolean
-    if seerrTmdbId() <= 0 then return false
+    if seerrTmdbId() = "" then return false
     sec = CreateObject("roRegistrySection", "streamarr_watched")
     return sec.Read(watchedSeasonKey(season)) = "1"
 end function
 
-function toggleSeasonMarkedWatched(season as integer) as boolean
+sub setSeasonMarkedWatched(season as integer, watched as boolean)
     sec = CreateObject("roRegistrySection", "streamarr_watched")
-    nowWatched = not isSeasonMarkedWatched(season)
-    if nowWatched
+    if watched
         sec.Write(watchedSeasonKey(season), "1")
     else
         sec.Delete(watchedSeasonKey(season))
     end if
     sec.Flush()
+end sub
+
+function toggleSeasonMarkedWatched(season as integer) as boolean
+    nowWatched = not isSeasonMarkedWatched(season)
+    setSeasonMarkedWatched(season, nowWatched)
     return nowWatched
+end function
+
+' Long-press OK on a season card: every season up to and including it counts as
+' watched (SVU S1-27 in one hold). Returns how many seasons were marked.
+function markSeasonsUpToWatched(season as integer) as integer
+    sec = CreateObject("roRegistrySection", "streamarr_watched")
+    marked = 0
+    for n = 1 to season
+        if sec.Read(watchedSeasonKey(n)) <> "1" then marked++
+        sec.Write(watchedSeasonKey(n), "1")
+    end for
+    sec.Flush()
+    return marked
 end function
 
 ' A Seerr season card asks Seerr for that season rather than opening anything
@@ -369,6 +386,7 @@ sub onLibrarySeerrDetails(event as object)
     if not response.success or not isValid(response.data) then return
 
     m.seerrDetails = response.data
+    m.top.seerrButtonsStale = false
     m.top.seerrButtonsStale = true
     if not isValid(m.seerrSeries) then updateSeerrSeasonMarkers()
     loadSeerrArrQueue()

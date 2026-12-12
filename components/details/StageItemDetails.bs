@@ -94,6 +94,9 @@ const STAGE_SCROLL_BOTTOM = 40
 const STAGE_NAV_SHOWN = -24
 
 sub init()
+    ' The Seasons rail is drawn from the Seerr payload, which lands after first
+    ' draw on a library series; rebuild once so previous seasons appear
+    m.top.observeField("seerrButtonsStale", "onStageSeerrStale")
     page = m.sectionsGroup.getParent()
     m.hero = m.metadataRow.getParent()
 
@@ -491,6 +494,12 @@ end sub
 
 ' ===== Sections =====
 
+sub onStageSeerrStale()
+    if m.top.seerrButtonsStale = true and m.seerrSeasonsShown <> true and isValid(m.seerrDetails) and isSeries()
+        rebuildSections()
+    end if
+end sub
+
 sub rebuildSections()
     if not isChainValid(m.top.itemContent, "json") then return
 
@@ -520,6 +529,7 @@ sub addSections(itemData as object)
     releaseRails()
     m.rails = []
     m.pieces = []
+    m.seerrSeasonsShown = false
     m.seasonBar.visible = false
 
     startBlock("overview")
@@ -544,6 +554,9 @@ sub addSections(itemData as object)
         end if
     else if isSeries() or isSeason()
         addEpisodes(true)
+        ' Previous seasons the library doesn't hold still show, so they can be
+        ' browsed and marked watched (long-press OK) instead of being invisible
+        if isSeries() then addSeerrSeasons()
     else if isEpisode()
         addEpisodes(false)
     end if
@@ -739,6 +752,7 @@ end sub
 sub addSeerrSeasons()
     seasons = seerrSeasonList()
     if seasons.count() = 0 then return
+    m.seerrSeasonsShown = true
 
     badges = isSeerrAvailabilityBadgesEnabled()
     cards = []
@@ -747,7 +761,11 @@ sub addSeerrSeasons()
         if badges then status = season.status
         note = seerrSeasonNote(status, season.episodeCount)
         if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
-        if isSeasonMarkedWatched(season.number) then note = note + " - " + tr("Watched")
+        if isSeasonMarkedWatched(season.number)
+            note = note + " - " + tr("Watched")
+        else
+            note = note + " - " + tr("Hold OK: mark watched")
+        end if
         cards.push({ imageUrl: season.poster, title: season.name, subtitle: note, placeholder: season.name })
     end for
 
@@ -1415,6 +1433,30 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Long-press OK on a Seasons card marks that season and every earlier one
+    ' watched; a short press still opens the request dialog as before
+    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
+        if press
+            m.seasonHoldClock = CreateObject("roTimespan")
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
+        m.seasonHoldClock = invalid
+        if heldMs >= 600
+            rail = m.rails[m.focusRail]
+            index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+            if index >= 0 and index < rail.items.count()
+                season = rail.items[index]
+                markSeasonsUpToWatched(season.number)
+                showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
+                rebuildSections()
+            end if
+            return true
+        end if
+        selectRailItem()
+        return true
+    end if
     if not press then return false
 
     ' A picker left open across a screensaver can come back without focus, which would leave this
