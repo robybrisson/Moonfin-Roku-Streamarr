@@ -25,6 +25,10 @@
         <field id="selectedIndex" type="integer" value="-1" alwaysNotify="true" />
         <!-- With Expanded Tabs on, focus follows selection -->
         <field id="expanded" type="boolean" value="true" />
+        <!-- Scrubbing only moves focus; the selection (and the content load it
+             triggers) waits until focus settles, so passing over tabs loads
+             nothing. OK and Up/Down commit the pending tab at once. -->
+        <field id="debounceSelection" type="boolean" value="false" />
         <field id="focusIndex" type="integer" value="0" />
         <!-- Fires the direction when focus leaves the bar -->
         <field id="escape" type="string" alwaysNotify="true" />

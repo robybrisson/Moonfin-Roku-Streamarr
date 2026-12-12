@@ -17,11 +17,17 @@ sub init()
     m.scrollX = 0
 
     m.tabFont = m.top.findNode("tabFont").font
+    m.pendingIndex = -1
+    m.debounceTimer = CreateObject("roSGNode", "Timer")
+    m.debounceTimer.duration = 0.5
+    m.debounceTimer.repeat = false
+    m.debounceTimer.observeField("fire", "onDebounceFire")
     m.top.observeField("focusedChild", "onFocusChanged")
     themeApply.ApplyToItem(m.top)
 end sub
 
 sub onTabsChanged()
+    cancelPendingSelection()
     m.labelRow.removeChildrenIndex(m.labelRow.getChildCount(), 0)
     m.labels = []
     m.tabX = []
@@ -183,8 +189,38 @@ end sub
 sub focusTab(index as integer)
     if index < 0 or index >= m.labels.count() then return
     m.top.focusIndex = index
-    if m.top.expanded then m.top.selectedIndex = index
+    if m.top.expanded
+        if m.top.debounceSelection and index <> m.top.selectedIndex
+            ' Only the tab focus settles on loads; each step restarts the wait,
+            ' so seasons scrubbed past never fetch or repaint their episodes
+            m.pendingIndex = index
+            m.debounceTimer.control = "stop"
+            m.debounceTimer.control = "start"
+        else
+            cancelPendingSelection()
+            m.top.selectedIndex = index
+        end if
+    end if
     updateHighlight()
+end sub
+
+sub onDebounceFire()
+    if m.pendingIndex < 0 then return
+    index = m.pendingIndex
+    m.pendingIndex = -1
+    m.top.selectedIndex = index
+    updateHighlight()
+end sub
+
+' OK and Up/Down land on the pending tab now rather than after the wait
+sub flushPendingSelection()
+    m.debounceTimer.control = "stop"
+    onDebounceFire()
+end sub
+
+sub cancelPendingSelection()
+    m.debounceTimer.control = "stop"
+    m.pendingIndex = -1
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
@@ -192,13 +228,17 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     if key = "right"
         if m.top.focusIndex >= m.labels.count() - 1
-            if m.top.escapeRight then m.top.escape = key
+            if m.top.escapeRight
+                cancelPendingSelection()
+                m.top.escape = key
+            end if
             return true
         end if
         focusTab(m.top.focusIndex + 1)
         return true
     else if key = "left"
         if m.top.focusIndex <= 0
+            cancelPendingSelection()
             if m.top.escapeLeft
                 m.top.escape = key
                 return true
@@ -208,6 +248,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         focusTab(m.top.focusIndex - 1)
         return true
     else if key = "OK"
+        cancelPendingSelection()
         ' With Expanded Tabs off, pressing OK on the open tab collapses it.
         if not m.top.expanded and m.top.selectedIndex = m.top.focusIndex
             m.top.selectedIndex = -1
@@ -217,6 +258,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         m.top.activated = m.top.focusIndex
         return true
     else if key = "up" or key = "down"
+        flushPendingSelection()
         m.top.escape = key
         return true
     end if

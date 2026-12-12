@@ -55,6 +55,8 @@ sub init()
     playbackOverlay.SetFont(m.title, TITLE_SIZE, true)
     playbackOverlay.SetFont(m.message, 26, false)
     m.logo.observeField("loadStatus", "onLogoLoadStatus")
+    ' Scrubbing seasons loads episodes only once focus settles (LG parity)
+    m.seasonBar.debounceSelection = true
     m.seasonBar.observeField("selectedIndex", "onSeasonPicked")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
     m.restackTimer = CreateObject("roSGNode", "Timer")

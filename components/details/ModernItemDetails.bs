@@ -223,6 +223,8 @@ sub init()
     m.collectionSection = -1
     m.tabsBuilt = false
     m.tabBar.expanded = getExpandedTabsSetting()
+    ' Scrubbing tabs loads a section only once focus settles (LG parity)
+    m.tabBar.debounceSelection = true
     m.tabBar.observeField("selectedIndex", "onTabSelected")
     m.tabBar.observeField("escape", "onTabBarEscape")
     m.extrasGrid.observeField("hasItems", "onExtrasContentReady")
