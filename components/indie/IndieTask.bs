@@ -15,7 +15,7 @@ sub execute()
 
     action = request.action ?? ""
     if action = "discover"
-        candidates = indiearr.SortedCandidates(indiearr.Discover(200))
+        candidates = indiearr.SortedCandidates(indiearr.Discover(200), true)
         m.top.response = { success: candidates.Count() > 0, candidates: candidates }
     else if action = "episodes"
         got = indiearr.Episodes(request.candidateId)

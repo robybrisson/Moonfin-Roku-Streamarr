@@ -18,7 +18,7 @@
       numColumns="6"
       numRows="2"
       vertFocusAnimationStyle="fixedFocus"
-      drawFocusFeedback="true" />
+      drawFocusFeedback="false" />
     <Group id="holdFocus" focusable="true" />
   </children>
 </component>

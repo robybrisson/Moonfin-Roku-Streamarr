@@ -4,11 +4,18 @@
     <field id="itemContent" type="node" onChange="itemContentChanged" />
     <field id="focusPercent" type="float" onChange="showFocus" />
     <field id="itemHasFocus" type="boolean" onChange="showFocus" />
+    <field id="drawFocusFeedback" type="boolean" value="false" />
   </interface>
   <children>
     <Rectangle id="placeholder" width="250" height="375" color="#252525" />
     <Poster id="art" width="250" height="375" loadDisplayMode="scaleToZoom" />
-    <Rectangle id="ring" width="258" height="383" translation="[-4, -4]" color="#00000000" />
+    <Group id="badge" visible="false">
+      <Rectangle width="150" height="36" translation="[8, 8]" color="#14532D" opacity="0.95" />
+      <Label id="badgeText" width="150" height="36" translation="[8, 8]" horizAlign="center"
+             vertAlign="center" color="#FFFFFF" text="✓ In Library" />
+    </Group>
+    <Poster id="ring" width="266" height="391" translation="[-8, -8]"
+            uri="pkg:/images/hd_focus.9.png" visible="false" />
     <Label id="title" translation="[0, 385]" width="250" maxLines="2" color="#FFFFFF" />
     <Label id="subtitle" translation="[0, 445]" width="250" maxLines="1" color="#FFFFFF99" />
   </children>

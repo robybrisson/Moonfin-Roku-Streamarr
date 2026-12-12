@@ -54,9 +54,15 @@ sub onDiscover(event as object)
             subtitle = subtitle + bit
         end for
         node.subtitle = subtitle
+        node.addField("followed", "boolean", false)
+        node.followed = c.LookupCI("followed") = true
     end for
     m.grid.content = content
-    m.status.text = m.candidates.Count().ToStr() + " " + tr("series, ranked by Indiearr")
+    followedCount = 0
+    for each c in m.candidates
+        if c.LookupCI("followed") = true then followedCount = followedCount + 1
+    end for
+    m.status.text = m.candidates.Count().ToStr() + " " + tr("series, ranked by Indiearr") + "  ·  " + followedCount.ToStr() + " " + tr("in your library")
     m.grid.setFocus(true)
     m.top.lastFocus = m.grid
 end sub

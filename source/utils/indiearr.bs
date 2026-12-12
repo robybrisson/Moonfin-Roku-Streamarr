@@ -137,11 +137,11 @@ namespace indiearr
 
     ' Quality-ranked, followed excluded — followed titles are library titles
     ' already and surface through Continue Watching / Next Up / Recently Added.
-    function SortedCandidates(candidates as object) as object
+    function SortedCandidates(candidates as object, includeFollowed = false as boolean) as object
         pool = []
         index = 0
         for each c in candidates
-            if type(c) = "roAssociativeArray" and isValidAndNotEmpty(c.LookupCI("id")) and isValidAndNotEmpty(c.LookupCI("title")) and c.LookupCI("followed") <> true
+            if type(c) = "roAssociativeArray" and isValidAndNotEmpty(c.LookupCI("id")) and isValidAndNotEmpty(c.LookupCI("title")) and (includeFollowed or c.LookupCI("followed") <> true)
                 pool.push({ c: c, i: index, rank: indiearr.LanguageRank(c), score: Val(indiearr.AsText(c.LookupCI("rating"))) })
             end if
             index = index + 1
