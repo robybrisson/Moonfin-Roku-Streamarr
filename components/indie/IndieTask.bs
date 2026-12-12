@@ -17,6 +17,9 @@ sub execute()
     if action = "discover"
         candidates = indiearr.SortedCandidates(indiearr.Discover(200))
         m.top.response = { success: candidates.Count() > 0, candidates: candidates }
+    else if action = "episodes"
+        got = indiearr.Episodes(request.candidateId)
+        m.top.response = { success: isValid(got), data: got }
     else if action = "follow"
         got = indiearr.Follow(request.candidateId)
         m.top.response = { success: isValid(got) }
@@ -30,7 +33,7 @@ end sub
 ' Download-first: Indiearr grabs the episode, then the library item plays
 ' like any other. Poll Jellyfin search until the new item is indexed.
 function playCandidate(request as object) as object
-    got = indiearr.Play(request.candidateId)
+    got = indiearr.Play(request.candidateId, request.LookupCI("season"), request.LookupCI("episode"), request.LookupCI("videoId") ?? "")
     if not isValid(got) then return { success: false }
 
     title = request.title ?? ""
@@ -45,7 +48,15 @@ function playCandidate(request as object) as object
         seriesId = ""
         if isValid(found) and type(found.LookupCI("Items")) = "roArray"
             for each item in found.Items
-                if item.LookupCI("Type") = "Episode" and episodeId = "" then episodeId = item.LookupCI("Id")
+                if item.LookupCI("Type") = "Episode"
+                    wantSeason = request.LookupCI("season")
+                    wantEpisode = request.LookupCI("episode")
+                    if isValid(wantSeason) and isValid(wantEpisode)
+                        if item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode then episodeId = item.LookupCI("Id")
+                    else if episodeId = ""
+                        episodeId = item.LookupCI("Id")
+                    end if
+                end if
                 if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
             end for
         end if

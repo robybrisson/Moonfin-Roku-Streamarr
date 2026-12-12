@@ -15,6 +15,9 @@ sub init()
     m.addFill = m.top.findNode("addFill")
     m.addLabel = m.top.findNode("addLabel")
     m.status = m.top.findNode("status")
+    m.episodesHeader = m.top.findNode("episodesHeader")
+    m.episodesWarning = m.top.findNode("episodesWarning")
+    m.episodeRows = m.top.findNode("episodeRows")
     m.title.font = fontOfSize(63, true)
     m.meta.font = fontOfSize(26, true)
     m.rating.font = fontOfSize(26, false)
@@ -22,7 +25,12 @@ sub init()
     m.playLabel.font = fontOfSize(30, true)
     m.addLabel.font = fontOfSize(30, true)
     m.status.font = fontOfSize(26, false)
+    m.episodesHeader.font = fontOfSize(34, true)
+    m.episodesWarning.font = fontOfSize(24, false)
     m.focusIndex = 0
+    m.zone = 0
+    m.episodes = []
+    m.epIndex = 0
     m.busy = false
     m.followed = false
     drawButtons()
@@ -71,6 +79,106 @@ sub candidateChanged()
     end if
     m.rating.text = ratingText + "   YouTube"
     drawButtons()
+    loadEpisodes()
+end sub
+
+sub loadEpisodes()
+    c = m.top.candidate
+    m.episodes = []
+    m.epIndex = 0
+    m.episodesHeader.text = tr("Episodes")
+    m.episodesWarning.text = tr("Loading episodes...")
+    drawEpisodes()
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "episodes", candidateId: c.id }
+    task.observeFieldScoped("response", "onEpisodesDone")
+    task.control = "RUN"
+    m.episodesTask = task
+end sub
+
+sub onEpisodesDone(event as object)
+    response = event.getData()
+    m.episodes = []
+    if not isValid(response) or response.success <> true or not isValid(response.data)
+        m.episodesWarning.text = tr("Episode list unavailable")
+        drawEpisodes()
+        return
+    end if
+    data = response.data
+    if type(data.LookupCI("seasons")) = "roArray"
+        for each season in data.seasons
+            if type(season.LookupCI("episodes")) = "roArray"
+                for each ep in season.episodes
+                    m.episodes.push(ep)
+                end for
+            end if
+        end for
+    end if
+    warning = ""
+    resolution = data.LookupCI("resolution")
+    if isValid(resolution) and isValidAndNotEmpty(resolution.LookupCI("warning")) then warning = resolution.warning
+    expected = data.LookupCI("episode_count_expected")
+    if isValid(expected) and expected > m.episodes.Count()
+        partial = tr("Showing") + " " + m.episodes.Count().ToStr() + " " + tr("of") + " " + expected.ToStr() + " " + tr("episodes")
+        if warning <> "" then partial = partial + " — " + warning
+        warning = partial
+    end if
+    m.episodesWarning.text = warning
+    if m.episodes.Count() > 0
+        m.episodesHeader.text = tr("Episodes") + "  (" + m.episodes.Count().ToStr() + ")"
+    end if
+    drawEpisodes()
+end sub
+
+function episodeLabel(ep as object) as string
+    season = ep.LookupCI("season") ?? 1
+    episode = ep.LookupCI("episode") ?? 0
+    label = "S" + season.ToStr() + " E" + episode.ToStr() + "  " + (ep.LookupCI("title") ?? "")
+    duration = ep.LookupCI("duration_seconds")
+    if isValid(duration) and duration > 0 then label = label + "   " + Int(duration / 60 + 0.5).ToStr() + " min"
+    if ep.LookupCI("downloaded") = true then label = label + "   ✓"
+    return label
+end function
+
+sub drawEpisodes()
+    while m.episodeRows.getChildCount() > 0
+        m.episodeRows.removeChildIndex(0)
+    end while
+    visible = 5
+    first = m.epIndex - 2
+    if first < 0 then first = 0
+    if first + visible > m.episodes.Count() then first = m.episodes.Count() - visible
+    if first < 0 then first = 0
+    row = 0
+    for i = first to m.episodes.Count() - 1
+        if row >= visible then exit for
+        ep = m.episodes[i]
+        group = CreateObject("roSGNode", "Group")
+        group.translation = [0, row * 72]
+        fill = CreateObject("roSGNode", "Rectangle")
+        fill.width = 1265
+        fill.height = 64
+        fill.color = (m.zone = 1 and i = m.epIndex) ? "#00A4DC" : "#FFFFFF14"
+        group.appendChild(fill)
+        thumb = CreateObject("roSGNode", "Poster")
+        thumb.translation = [8, 5]
+        thumb.width = 96
+        thumb.height = 54
+        thumb.loadDisplayMode = "scaleToZoom"
+        thumb.uri = ep.LookupCI("thumbnail") ?? ""
+        group.appendChild(thumb)
+        label = CreateObject("roSGNode", "Label")
+        label.translation = [124, 0]
+        label.width = 1120
+        label.height = 64
+        label.vertAlign = "center"
+        label.font = fontOfSize(28, m.zone = 1 and i = m.epIndex)
+        label.color = "#FFFFFF"
+        label.text = episodeLabel(ep)
+        group.appendChild(label)
+        m.episodeRows.appendChild(group)
+        row = row + 1
+    end for
 end sub
 
 sub drawButtons()
@@ -82,26 +190,57 @@ sub drawButtons()
     m.addFill.color = m.focusIndex = 1 ? "#FFFFFF59" : "#FFFFFF26"
     m.playLabel.color = "#101010"
     m.addLabel.color = "#FFFFFF"
-    if m.focusIndex = 0 then m.playFill.color = "#00A4DC"
-    if m.focusIndex = 0 then m.playLabel.color = "#FFFFFF"
-    if m.focusIndex = 1 then m.addFill.color = "#00A4DC"
+    if m.zone = 0 and m.focusIndex = 0 then m.playFill.color = "#00A4DC"
+    if m.zone = 0 and m.focusIndex = 0 then m.playLabel.color = "#FFFFFF"
+    if m.zone = 0 and m.focusIndex = 1 then m.addFill.color = "#00A4DC"
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
+    if m.zone = 1
+        if key = KeyCode.UP
+            if m.epIndex > 0
+                m.epIndex = m.epIndex - 1
+            else
+                m.zone = 0
+                m.focusIndex = 1
+                drawButtons()
+            end if
+            drawEpisodes()
+            return true
+        end if
+        if key = KeyCode.DOWN
+            if m.epIndex < m.episodes.Count() - 1 then m.epIndex = m.epIndex + 1
+            drawEpisodes()
+            return true
+        end if
+        if key = KeyCode.OK
+            if m.busy then return true
+            if m.episodes.Count() > 0 then startPlay(m.episodes[m.epIndex])
+            return true
+        end if
+        return false
+    end if
     if key = KeyCode.UP and m.focusIndex = 1
         m.focusIndex = 0
         drawButtons()
         return true
     end if
-    if key = KeyCode.DOWN and m.focusIndex = 0
-        m.focusIndex = 1
-        drawButtons()
-        return true
+    if key = KeyCode.DOWN
+        if m.focusIndex = 0
+            m.focusIndex = 1
+            drawButtons()
+            return true
+        else if m.episodes.Count() > 0
+            m.zone = 1
+            drawButtons()
+            drawEpisodes()
+            return true
+        end if
     end if
     if key = KeyCode.OK
         if m.busy then return true
-        if m.focusIndex = 0 then startPlay() else startFollow()
+        if m.focusIndex = 0 then startPlay(invalid) else startFollow()
         return true
     end if
     return false
@@ -132,7 +271,7 @@ sub onFollowDone(event as object)
     drawButtons()
 end sub
 
-sub startPlay()
+sub startPlay(ep as dynamic)
     c = m.top.candidate
     if not isValid(c) then return
     m.busy = true
@@ -140,7 +279,14 @@ sub startPlay()
     m.status.text = tr("Downloading episode...")
     drawButtons()
     task = CreateObject("roSGNode", "IndieTask")
-    task.request = { action: "play", candidateId: c.id, title: c.title }
+    request = { action: "play", candidateId: c.id, title: c.title }
+    if isValid(ep)
+        request.season = ep.LookupCI("season")
+        request.episode = ep.LookupCI("episode")
+        request.videoId = ep.LookupCI("video_id") ?? ""
+        m.status.text = tr("Downloading") + " " + episodeLabel(ep) + "..."
+    end if
+    task.request = request
     task.observeFieldScoped("response", "onPlayDone")
     task.control = "RUN"
     m.task = task
