@@ -488,7 +488,7 @@ namespace homeRowLayout
         settingName = toggles[sectionKey]
         if not isValid(settingName) then return true
 
-        return get_user_setting_bool(settingName, Left(settingName, 10) = "seerr.row.")
+        return get_user_setting_bool(settingName, Left(settingName, 10) = "seerr.row." and settingName <> "seerr.row.recently_added")
     end function
 
     function IsExternalRow(id as string) as boolean
@@ -572,7 +572,7 @@ namespace homeRowLayout
     ' nav carries libraries). Roku has no New Movies/New Series rows; Recently Added and
     ' Popular cover that ground.
     function DefaultEnabled() as object
-        return ["resume", "nextup", "latestmedia", "seerr_trending", "seerr_recently_added", "seerr_popular_movies", "seerr_popular_series", "seerr_movie_genres", "seerr_series_genres", "seerr_networks", "seerr_studios", "seerr_upcoming_movies", "seerr_upcoming_series"]
+        return ["resume", "nextup", "latestmedia", "seerr_trending", "seerr_popular_movies", "seerr_popular_series", "seerr_movie_genres", "seerr_series_genres", "seerr_networks", "seerr_studios", "seerr_upcoming_movies", "seerr_upcoming_series"]
     end function
 
     ' Streamarr fork one-time migration. Stock fresh installs start with only
@@ -622,6 +622,27 @@ namespace homeRowLayout
             set_user_setting("streamarr.fork.defaults.v6", "true")
         end if
 
+        ' v7: Seerr Recently Added duplicates the library Recently Added row
+        ' above it, so it comes off Home. The toggle is device-local in
+        ' settingsSync, so a pulled profile cannot switch it back on here;
+        ' the viewer can still turn it back on in Settings.
+        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v7"))
+            set_user_setting("seerr.row.recently_added", "false")
+            keptOrder = []
+            for each id in placed
+                if LCase(id) <> "seerr_recently_added" then keptOrder.push(id)
+            end for
+            if keptOrder.Count() <> placed.Count()
+                set_user_setting(homeRowLayout.ORDER_SETTING, FormatJson(keptOrder))
+                placed = keptOrder
+            end if
+            if not inArray(off, "seerr_recently_added")
+                off.push("seerr_recently_added")
+                set_user_setting(homeRowLayout.HIDDEN_SETTING, FormatJson(off))
+            end if
+            set_user_setting("streamarr.fork.defaults.v7", "true")
+        end if
+
         if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))
             seerrOn = false
             for each id in placed
@@ -653,7 +674,7 @@ namespace homeRowLayout
         set_user_setting("seerr.enabled", "true")
         toggles = homeRowLayout.RowToggles()
         for each rowId in toggles
-            if Left(toggles[rowId], 10) = "seerr.row." then set_user_setting(toggles[rowId], "true")
+            if Left(toggles[rowId], 10) = "seerr.row." and toggles[rowId] <> "seerr.row.recently_added" then set_user_setting(toggles[rowId], "true")
         end for
         set_user_setting("ui.itemdetail.style", "stage")
 

@@ -502,6 +502,10 @@ namespace settingsSync
             serverOrder = profile.seerrRows.rowOrder
             if type(serverOrder) = "roArray" or type(serverOrder) = "Array"
                 for each entry in settingsSync.GetSeerrRowOrderNames()
+                    ' Streamarr fork: Seerr Recently Added is device-local (v7
+                    ' migration), so the shared profile cannot re-enable the
+                    ' duplicate row on this device
+                    if entry.rokuKey = "seerr.row.recently_added" then continue for
                     rokuValue = inArray(serverOrder, entry.name) ? "true" : "false"
                     tmpSettings[entry.rokuKey] = rokuValue
                     registry_write(entry.rokuKey, rokuValue, syncUserId)

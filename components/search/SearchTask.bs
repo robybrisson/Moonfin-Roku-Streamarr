@@ -281,10 +281,12 @@ sub appendIndiearrResults(results as object, query as string)
     matches = []
     for each c in indiearr.Discover(500)
         if type(c) <> "roAssociativeArray" then continue for
+        ' Followed titles are library titles already; search finds them there
+        if c.LookupCI("followed") = true then continue for
         title = LCase(indiearr.AsText(c.LookupCI("title")))
         creator = LCase(indiearr.AsText(c.LookupCI("creator")))
         if Instr(1, title, q) > 0 or Instr(1, creator, q) > 0 then matches.push(c)
-        if matches.Count() >= 20 then exit for
+        if matches.Count() >= 24 then exit for
     end for
     if matches.Count() = 0 then return
     if not isValid(results.Items) or type(results.Items) <> "roArray" then results.Items = []

@@ -30,9 +30,9 @@ import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/userViews.bs"
 
 ' Items a "Recently Added" row holds, both per library and after libraries are merged
-const LATEST_MEDIA_LIMIT = 16
+const LATEST_MEDIA_LIMIT = 20
 ' A TV library asks for twice as many, since its episodes fold into fewer series cards
-const LATEST_TV_FETCH_LIMIT = 32
+const LATEST_TV_FETCH_LIMIT = 40
 ' The most a Recently Added row holds, as load more stops there
 const LATEST_MEDIA_MAX = 100
 ' One wider page for a row Hide Watched left short
@@ -2716,11 +2716,11 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
         end if
         if not ownTitles then queryParams = { page: pageText, language: "en" }
 
-        ' The browse rows are tiles rather than media, so they build their own nodes. Only the
-        ' shortcuts keep their own order.
-        if chartType = "seerr_studios" or chartType = "studios" then return sortedSeerrTiles(seerrTileRow("studio"))
+        ' The browse rows are tiles rather than media, so they build their own nodes, and
+        ' they keep their curated order rather than being re-sorted by name.
+        if chartType = "seerr_studios" or chartType = "studios" then return seerrTileRow("studio")
         if chartType = "seerr_networks" or chartType = "networks"
-            tiles = sortedSeerrTiles(seerrTileRow("network"))
+            tiles = seerrTileRow("network")
             ' YouTube first, not buried after 22 networks; visible when Indiearr
             ' answers health OR discover (merge rows prove discover on device)
             if indiearr.Health() or indiearr.Discover(1).Count() > 0
@@ -2728,8 +2728,8 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
             end if
             return tiles
         end if
-        if chartType = "seerr_movie_genres" or chartType = "genreMovies" then return sortedSeerrTiles(seerrGenreTileRow("movie"))
-        if chartType = "seerr_series_genres" or chartType = "genreTv" then return sortedSeerrTiles(seerrGenreTileRow("tv"))
+        if chartType = "seerr_movie_genres" or chartType = "genreMovies" then return seerrGenreTileRow("movie")
+        if chartType = "seerr_series_genres" or chartType = "genreTv" then return seerrGenreTileRow("tv")
         if chartType = "seerr_shortcuts" or chartType = "shortcuts" then return seerrShortcutRow(chainLookupReturn(rowConfig, "withoutDiscover", false) = true)
 
         if endpoint <> ""
@@ -2946,15 +2946,6 @@ end function
 function sortedRow(rows as string, entries as object) as object
     settings = sessionNow().user.settings
     return externalList.Sorted(entries, getStringSetting(settings, rows + ".rowsSortBy", "none"), getStringSetting(settings, rows + ".rowsSortOrder", "ascending"))
-end function
-
-' Seerr's tiles sort by their name alone
-function sortedSeerrTiles(tiles as object) as object
-    entries = []
-    for each tile in tiles
-        entries.push({ name: LCase(tile.title), year: 0, rating: 0, popularity: 0, value: tile })
-    end for
-    return sortedRow("seerr", entries)
 end function
 
 ' TMDB numbers movies and shows separately, so its id only names a title together with the

@@ -3177,7 +3177,7 @@
                 "settingName": "seerr.row.recently_added",
                 "glyph": "list_alt",
                 "type": "bool",
-                "default": "true"
+                "default": "false"
               },
               {
                 "title": "Shortcuts",

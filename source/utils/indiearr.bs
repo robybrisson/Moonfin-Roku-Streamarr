@@ -68,11 +68,15 @@ namespace indiearr
 
     ' Ranked candidates, cached on the global node so the parallel row tasks
     ' share one fetch. Followed candidates stay in the list; sorting drops them.
+    ' The cache remembers how many were asked for: a small early fetch (the
+    ' Networks tile asks for 1) must not starve a later caller asking for the
+    ' whole pool, so only a cache fetched at this limit or more answers.
     function Discover(limit = 200 as integer) as object
         now = CreateObject("roDateTime").AsSeconds()
+        cache = invalid
         if isValid(m.global) and type(m.global) = "roSGNode" and m.global.hasField("indiearrDiscoverCache")
             cache = m.global.indiearrDiscoverCache
-            if isValid(cache) and isValid(cache.candidates) and now - (cache.at ?? 0) < indiearr.DISCOVER_TTL_SECONDS
+            if isValid(cache) and isValid(cache.candidates) and (cache.limit ?? 0) >= limit and now - (cache.at ?? 0) < indiearr.DISCOVER_TTL_SECONDS
                 return cache.candidates
             end if
         end if
@@ -81,9 +85,15 @@ namespace indiearr
         candidates = []
         if isValid(got) and type(got.LookupCI("candidates")) = "roArray" then candidates = got.candidates
 
+        ' A failed fetch keeps whatever pool is already cached rather than
+        ' replacing it with nothing for the rest of the TTL
+        if candidates.Count() = 0 and isValid(cache) and isValid(cache.candidates) and cache.candidates.Count() > 0
+            return cache.candidates
+        end if
+
         if isValid(m.global) and type(m.global) = "roSGNode"
             if not m.global.hasField("indiearrDiscoverCache") then m.global.addField("indiearrDiscoverCache", "assocarray", false)
-            m.global.indiearrDiscoverCache = { at: now, candidates: candidates }
+            m.global.indiearrDiscoverCache = { at: now, candidates: candidates, limit: limit }
         end if
         return candidates
     end function
