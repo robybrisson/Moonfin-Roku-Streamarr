@@ -4,6 +4,7 @@ import "pkg:/source/utils/nouveauLayout.bs"
 import "pkg:/source/utils/seerrDetailItem.bs"
 import "pkg:/source/utils/seerrMissingCollection.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
+import "pkg:/source/utils/virtualWatched.bs"
 
 ' The Seerr side of a detail screen, shared by the classic and modern ones so both behave the
 ' same. These run in the host component's scope, so m is whichever screen imported them.
@@ -32,11 +33,51 @@ function seerrLibrarySeriesId() as string
     return toString(chainLookupReturn(m.seerrDetails, "mediaInfo.jellyfinMediaId", ""))
 end function
 
+sub onSeerrSparseLoaded(event as object)
+    response = event.getData()
+    merged = m.seerrSparseBase
+    if response.success and isValid(response.data)
+        for each key in response.data
+            if not isValid(merged[key]) or merged[key] = "" then merged[key] = response.data[key]
+        end for
+    end if
+    m.seerrDetails = merged
+    node = seerrDetailItem.NodeFor(merged, m.top.seerrTarget.mediaType)
+    if not isValid(node)
+        stopLoadingSpinner()
+        return
+    end if
+    m.top.itemContent = node
+    virtualWatched.MigrateLegacy()
+    updateSeerrSeasonMarkers()
+    loadSeerrArrQueue()
+end sub
+
 sub onSeerrDetailsLoaded(event as object)
     response = event.getData()
     if not response.success or not isValid(response.data)
         stopLoadingSpinner()
         return
+    end if
+
+    ' Sparse detail (no overview/backdrop) often means TMDB only holds it in the
+    ' original language; refetch in that language and merge missing fields (LG parity)
+    if m.seerrSparseRefetched <> true
+        d = response.data
+        sparse = not isValidAndNotEmpty(d.overview) or not isValidAndNotEmpty(d.backdropPath)
+        lang = d.originalLanguage ?? ""
+        if sparse and isValidAndNotEmpty(lang) and lang <> "en"
+            m.seerrSparseRefetched = true
+            m.seerrSparseBase = d
+            m.seerrDetailsTask = CreateObject("roSGNode", "SeerrAPITask")
+            m.seerrDetailsTask.request = {
+                method: "GET",
+                endpoint: `/api/v1/${m.top.seerrTarget.mediaType}/${m.top.seerrTarget.tmdbId}?language=${lang}`
+            }
+            m.seerrDetailsTask.observeField("response", "onSeerrSparseLoaded")
+            m.seerrDetailsTask.control = "RUN"
+            return
+        end if
     end if
 
     m.seerrDetails = response.data
@@ -47,6 +88,7 @@ sub onSeerrDetailsLoaded(event as object)
         return
     end if
     m.top.itemContent = node
+    virtualWatched.MigrateLegacy()
     updateSeerrSeasonMarkers()
     loadSeerrArrQueue()
 end sub
@@ -109,6 +151,7 @@ end function
 ' The same seasons as cards the rows and grids draw like the library's own
 function seerrSeasonNodes() as object
     nodes = []
+    watchedMap = virtualWatched.Read()
     for each season in seerrSeasonList()
         node = CreateObject("roSGNode", "HomeData")
         node.json = { Id: "seerr-season-" + season.number.toStr(), Type: "Season", Name: season.name, IndexNumber: season.number, SeerrSeason: true, SeerrStatus: season.status }
@@ -118,7 +161,7 @@ function seerrSeasonNodes() as object
         note = ""
         if season.episodeCount > 0 then note = `${season.episodeCount} ${tr("episodes")}`
         if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
-        if isSeasonMarkedWatched(season.number) then note = note + " - " + tr("Watched")
+        if isSeasonMarkedWatched(season.number, season.episodeCount, watchedMap) then note = note + " - " + tr("Watched")
         node.subTitle = note
         node.posterURL = season.poster
         nodes.push(node)
@@ -126,31 +169,26 @@ function seerrSeasonNodes() as object
     return nodes
 end function
 
-' Watched state for seasons the library doesn't hold (SVU S1-27): persisted in the
-' device registry keyed by TMDB id + season, since Jellyfin has no virtual season
-' item to hang PlayedItems on. Library seasons use Jellyfin watched state instead.
-function watchedSeasonKey(season as integer) as string
-    return seerrTmdbId() + ":s" + season.toStr()
-end function
-
-function isSeasonMarkedWatched(season as integer) as boolean
+' Watched state for seasons and episodes the library doesn't hold (SVU S1-27),
+' since Jellyfin has no virtual item to hang PlayedItems on. It lives in the
+' synced virtualWatched setting (see virtualWatched.bs), so marks follow the
+' account to the LG client and back. Library seasons use Jellyfin instead.
+function isSeasonMarkedWatched(season as integer, episodeCount = 0 as integer, watchedMap = invalid as dynamic) as boolean
     if seerrTmdbId() = "" then return false
-    sec = CreateObject("roRegistrySection", "streamarr_watched")
-    return sec.Read(watchedSeasonKey(season)) = "1"
+    if not isValid(watchedMap) then watchedMap = virtualWatched.Read()
+    return virtualWatched.IsSeasonWatched(watchedMap, seerrTmdbId(), season, episodeCount)
 end function
 
 sub setSeasonMarkedWatched(season as integer, watched as boolean)
-    sec = CreateObject("roRegistrySection", "streamarr_watched")
-    if watched
-        sec.Write(watchedSeasonKey(season), "1")
-    else
-        sec.Delete(watchedSeasonKey(season))
-    end if
-    sec.Flush()
+    if seerrTmdbId() = "" then return
+    if not watched then virtualWatched.DeleteLegacy(seerrTmdbId(), season)
+    map = virtualWatched.SetSeasonWatched(virtualWatched.Read(), seerrTmdbId(), season, watched)
+    virtualWatched.Write(map)
+    refreshVirtualEpisodeWatched(season)
 end sub
 
-function toggleSeasonMarkedWatched(season as integer) as boolean
-    nowWatched = not isSeasonMarkedWatched(season)
+function toggleSeasonMarkedWatched(season as integer, episodeCount = 0 as integer) as boolean
+    nowWatched = not isSeasonMarkedWatched(season, episodeCount)
     setSeasonMarkedWatched(season, nowWatched)
     return nowWatched
 end function
@@ -158,15 +196,314 @@ end function
 ' Long-press OK on a season card: every season up to and including it counts as
 ' watched (SVU S1-27 in one hold). Returns how many seasons were marked.
 function markSeasonsUpToWatched(season as integer) as integer
-    sec = CreateObject("roRegistrySection", "streamarr_watched")
+    if seerrTmdbId() = "" then return 0
+    map = virtualWatched.Read()
     marked = 0
     for n = 1 to season
-        if sec.Read(watchedSeasonKey(n)) <> "1" then marked++
-        sec.Write(watchedSeasonKey(n), "1")
+        if not virtualWatched.IsSeasonWatched(map, seerrTmdbId(), n) then marked++
     end for
-    sec.Flush()
+    virtualWatched.Write(virtualWatched.MarkSeasonsUpTo(map, seerrTmdbId(), season))
+    for n = 1 to season
+        refreshVirtualEpisodeWatched(n)
+    end for
     return marked
 end function
+
+' One virtual episode's mark, from Options or a long-press OK on its card
+function toggleVirtualEpisodeWatched(item as object) as boolean
+    season = chainLookupReturn(item, "json.ParentIndexNumber", 0)
+    episode = chainLookupReturn(item, "json.IndexNumber", 0)
+    if seerrTmdbId() = "" or season <= 0 or episode <= 0 then return false
+
+    known = []
+    for each node in virtualEpisodesCached(season)
+        known.push(chainLookupReturn(node, "json.IndexNumber", 0))
+    end for
+    map = virtualWatched.ToggleEpisode(virtualWatched.Read(), seerrTmdbId(), season, episode, known)
+    ' Unmarking an episode of a season marked whole on this device before sync
+    ' must not let the legacy season mark merge back over it
+    if not virtualWatched.IsEpisodeWatched(map, seerrTmdbId(), season, episode)
+        virtualWatched.DeleteLegacy(seerrTmdbId(), season)
+    end if
+    virtualWatched.Write(map)
+    refreshVirtualEpisodeWatched(season)
+    return virtualWatched.IsEpisodeWatched(map, seerrTmdbId(), season, episode)
+end function
+
+function isVirtualEpisode(item as dynamic) as boolean
+    return chainLookupReturn(item, "json.VirtualEpisode", false) = true
+end function
+
+' ===== Virtual episodes =====
+'
+' A series page's season selector carries every season Seerr knows, not just
+' the library's. A season the library doesn't hold has no episodes to draw
+' from Jellyfin, so its episodes come from Seerr (the LG client's getTvSeason:
+' GET /api/v1/tv/<tmdbId>/season/<season>) as virtual episode cards in the
+' same rail, with their titles, stills and overviews. Scrubbing the selector
+' only fetches the season focus settles on, after a 500ms debounce, and a
+' fetch a newer season superseded is dropped rather than drawn.
+
+' Whether this screen draws virtual episodes at all. Nouveau and Stage set it;
+' the other detail screens keep their own season rows.
+function virtualEpisodesEnabled() as boolean
+    return m.virtualEpisodesEnabled = true and m.top.hasField("itemType") and LCase(toString(m.top.itemType)) = "series"
+end function
+
+' Every season the selector offers: the library's, plus Seerr's once its
+' payload has landed. Sorted, since Seerr and the library each list their own.
+function mergedSeasonNumbers(libraryNumbers as object) as object
+    numbers = []
+    for each number in libraryNumbers
+        numbers.push(number)
+    end for
+    if not virtualEpisodesEnabled() or seerrTmdbId() = "" then return numbers
+    ' Until the library run lands, which seasons it holds is unknown, and the
+    ' selector would open on a virtual season 1 only to jump to the library's
+    if m.seriesEpisodesLoaded <> true and (m.top.seerrOnly <> true or seerrLibrarySeriesId() <> "") then return numbers
+
+    seasons = seerrSeasonList()
+    if seasons.count() = 0 then return numbers
+    m.virtualSeasonsMergedFor = seerrTmdbId()
+    for each season in seasons
+        if not virtualWatched.ContainsNumber(numbers, season.number) then numbers.push(season.number)
+    end for
+    numbers.Sort()
+    return numbers
+end function
+
+' The season the page opens on. A picked season wins, virtual or not; else the
+' library's next-up season, so a show with only its newest season on the
+' server still opens there rather than on a virtual season 1. A show only
+' Seerr has opens on its first season.
+function effectiveSeason(libraryNumbers as object, mergedNumbers as object, nextUpSeason as dynamic) as integer
+    if isValid(m.pickedSeason) and virtualWatched.ContainsNumber(mergedNumbers, m.pickedSeason) then return m.pickedSeason
+    if libraryNumbers.count() > 0 then return nouveauLayout.EffectiveSeason(libraryNumbers, invalid, nextUpSeason)
+    return nouveauLayout.EffectiveSeason(mergedNumbers, invalid, nextUpSeason)
+end function
+
+' Season tabs named the way the library or Seerr names each season
+function seasonTabOptions(numbers as object) as object
+    named = {}
+    for each season in m.sectionData.seasons
+        index = chainLookupReturn(season, "json.IndexNumber", invalid)
+        name = chainLookupReturn(season, "json.Name", "")
+        if isValid(index) and isValidAndNotEmpty(name) then named[index.toStr()] = name.Trim()
+    end for
+    for each season in seerrSeasonList()
+        if not named.DoesExist(season.number.toStr()) then named[season.number.toStr()] = season.name
+    end for
+
+    options = []
+    for each number in numbers
+        label = named[number.toStr()]
+        if not isValidAndNotEmpty(label) then label = nouveauLayout.SeasonLabel(number)
+        options.push({ id: number.toStr(), label: label })
+    end for
+    return options
+end function
+
+' "Season 28 of 28 - 3/5 watched", counting a virtual season's marks against
+' the episode count Seerr lists until its episodes have been fetched
+function seasonTabLabel(option as object, totalSeasons as integer, libraryBucket as object, watchedMap as object) as string
+    number = option.id.ToInt()
+    if libraryBucket.count() > 0 then return nouveauLayout.SeasonTabLabel(option.label, number, totalSeasons, libraryBucket)
+
+    cached = virtualEpisodesCached(number)
+    if cached.count() > 0 then return nouveauLayout.SeasonTabLabel(option.label, number, totalSeasons, cached)
+
+    text = option.label
+    if totalSeasons > 1 and number > 0 then text = text + " of " + totalSeasons.toStr()
+    for each season in seerrSeasonList()
+        if season.number = number and season.episodeCount > 0
+            watched = virtualWatched.WatchedEpisodeCount(watchedMap, seerrTmdbId(), number, season.episodeCount)
+            text = text + " - " + watched.toStr() + "/" + season.episodeCount.toStr() + " watched"
+        end if
+    end for
+    return text
+end function
+
+function virtualEpisodeCacheKey(season as integer) as string
+    return seerrTmdbId() + ":" + season.toStr()
+end function
+
+function virtualEpisodesCached(season as integer) as object
+    if not isValid(m.virtualEpisodeCache) then return []
+    return m.virtualEpisodeCache[virtualEpisodeCacheKey(season)] ?? []
+end function
+
+' The episodes a season's rail draws: the library's where it holds the season,
+' else Seerr's once fetched. An unfetched virtual season starts its fetch and
+' draws nothing yet; the rail appears when the answer lands.
+function episodesForSeason(season as integer, libraryBucket as object) as object
+    if libraryBucket.count() > 0 then return libraryBucket
+    if not virtualEpisodesEnabled() or seerrTmdbId() = "" then return libraryBucket
+
+    cacheKey = virtualEpisodeCacheKey(season)
+    if isValid(m.virtualEpisodeCache) and m.virtualEpisodeCache.DoesExist(cacheKey)
+        return m.virtualEpisodeCache[cacheKey]
+    end if
+    fetchVirtualSeason(season)
+    return []
+end function
+
+' Focus moving along the season selector: only the season it settles on is
+' selected and fetched, so seasons scrubbed past cost no request and no
+' repaint. The 500ms wait restarts on every step.
+sub onSeasonFocusChanged()
+    if not virtualEpisodesEnabled() then return
+    if not isValid(m.seasonBar) or not m.seasonBar.visible then return
+    if m.focusZone <> "seasons" then return
+
+    index = m.seasonBar.focusIndex
+    if index < 0 or index >= m.seasonNumbers.count() then return
+    season = m.seasonNumbers[index]
+    if season = m.activeSeason then return
+
+    m.virtualSeasonFocus = season
+    if not isValid(m.virtualSeasonTimer)
+        m.virtualSeasonTimer = CreateObject("roSGNode", "Timer")
+        m.virtualSeasonTimer.duration = 0.5
+        m.virtualSeasonTimer.repeat = false
+        m.virtualSeasonTimer.observeField("fire", "onVirtualSeasonSettled")
+    end if
+    m.virtualSeasonTimer.control = "stop"
+    m.virtualSeasonTimer.control = "start"
+end sub
+
+sub cancelVirtualSeasonSettle()
+    if isValid(m.virtualSeasonTimer) then m.virtualSeasonTimer.control = "stop"
+    m.virtualSeasonFocus = invalid
+end sub
+
+' Focus settled: the season opens under the selector, focus staying on it.
+' OK still drops into the episode rail, as it does for a library season.
+' Answers whether the screen should draw its sections again; the callback
+' itself lives on the Nouveau/Stage screen, which owns rebuildSections.
+function virtualSeasonSettled() as boolean
+    season = m.virtualSeasonFocus
+    m.virtualSeasonFocus = invalid
+    if not isValid(season) or not virtualEpisodesEnabled() then return false
+    if m.focusZone <> "seasons" or not m.seasonBar.visible then return false
+    if m.seasonBar.focusIndex < 0 or m.seasonBar.focusIndex >= m.seasonNumbers.count() then return false
+    if m.seasonNumbers[m.seasonBar.focusIndex] <> season then return false
+
+    m.pickedSeason = season
+    m.activeSeason = season
+    return true
+end function
+
+' Asks Seerr for one season's episodes. A newer ask supersedes an older one:
+' its task is unobserved and its generation left behind, so a late answer for
+' a season the viewer has moved off is never drawn.
+sub fetchVirtualSeason(season as integer)
+    if seerrTmdbId() = "" or season <= 0 then return
+    if m.virtualEpisodeFetching = virtualEpisodeCacheKey(season) then return
+
+    if isValid(m.virtualEpisodeTask) then m.virtualEpisodeTask.unobserveField("response")
+    if not isValid(m.virtualEpisodeGeneration) then m.virtualEpisodeGeneration = 0
+    m.virtualEpisodeGeneration++
+    m.virtualEpisodeFetching = virtualEpisodeCacheKey(season)
+
+    m.virtualEpisodeTask = CreateObject("roSGNode", "SeerrAPITask")
+    m.virtualEpisodeTask.addField("generation", "integer", false)
+    m.virtualEpisodeTask.addField("tmdbId", "string", false)
+    m.virtualEpisodeTask.addField("season", "integer", false)
+    m.virtualEpisodeTask.generation = m.virtualEpisodeGeneration
+    m.virtualEpisodeTask.tmdbId = seerrTmdbId()
+    m.virtualEpisodeTask.season = season
+    m.virtualEpisodeTask.request = {
+        method: "GET",
+        endpoint: `/api/v1/tv/${seerrTmdbId()}/season/${season}`
+    }
+    m.virtualEpisodeTask.observeField("response", "onVirtualSeasonLoaded")
+    m.virtualEpisodeTask.control = "RUN"
+end sub
+
+' Answers whether the screen should draw its sections again, as above
+function cacheVirtualSeason(event as object) as boolean
+    task = event.getRoSGNode()
+    if task.generation <> m.virtualEpisodeGeneration then return false
+    m.virtualEpisodeFetching = invalid
+
+    response = event.getData()
+    episodes = []
+    if isValid(response) and response.success = true and isValid(response.data)
+        episodes = virtualEpisodeNodes(response.data, task.tmdbId, task.season)
+    end if
+
+    if not isValid(m.virtualEpisodeCache) then m.virtualEpisodeCache = {}
+    ' A failed fetch is cached empty too, or every rebuild would ask again;
+    ' leaving and re-entering the page is the retry
+    m.virtualEpisodeCache[task.tmdbId + ":" + task.season.toStr()] = episodes
+
+    ' Only the season on show repaints; another season's answer waits in cache
+    return virtualEpisodesEnabled() and task.tmdbId = seerrTmdbId() and task.season = m.activeSeason
+end function
+
+' Seerr's season payload as episode cards the rails draw like the library's
+function virtualEpisodeNodes(data as object, tmdbId as string, season as integer) as object
+    list = chainLookupReturn(data, "episodes", invalid)
+    if type(list) <> "roArray" and type(data) = "roArray" then list = data
+    if type(list) <> "roArray" then return []
+
+    map = virtualWatched.Read()
+    stillBase = GetTmdbImageBaseUrls().backdropW780
+    seriesName = chainLookupReturn(m.top.itemContent, "json.Name", "")
+    nodes = []
+    for each episode in list
+        if type(episode) <> "roAssociativeArray" then continue for
+        number = virtualWatched.WholeNumber(episode.episodeNumber ?? episode.episode_number)
+        if number <= 0 then continue for
+
+        still = ""
+        stillPath = episode.stillPath ?? episode.still_path
+        if isValidAndNotEmpty(stillPath) then still = Left(stillPath, 4) = "http" ? stillPath : stillBase + stillPath
+        runtime = virtualWatched.WholeNumber(episode.runtime)
+        watched = virtualWatched.IsEpisodeWatched(map, tmdbId, season, number)
+        name = toString(episode.name ?? "")
+        if name = "" then name = tr("Episode") + " " + number.toStr()
+
+        node = CreateObject("roSGNode", "HomeData")
+        node.json = {
+            Id: "seerr-episode-" + tmdbId + "-" + season.toStr() + "-" + number.toStr(),
+            Type: "Episode",
+            Name: name,
+            SeriesName: seriesName,
+            IndexNumber: number,
+            ParentIndexNumber: season,
+            Overview: toString(episode.overview ?? ""),
+            PremiereDate: toString(episode.airDate ?? episode.air_date ?? ""),
+            RunTimeTicks: runtime > 0 ? runtime * 600000000 : 0,
+            UserData: { Played: watched, PlayedPercentage: watched ? 100 : 0 },
+            VirtualEpisode: true,
+            ProviderIds: { Tmdb: tmdbId },
+            _externalImageUrl: still
+        }
+        node.type = "Episode"
+        node.labelText = name
+        node.posterURL = still
+        node.isWatched = watched
+        nodes.push(node)
+    end for
+    return nodes
+end function
+
+' Cached cards carry their watched flag from when they were built, so a mark
+' made since is written back into them before the rail draws again
+sub refreshVirtualEpisodeWatched(season as integer)
+    map = virtualWatched.Read()
+    for each node in virtualEpisodesCached(season)
+        number = chainLookupReturn(node, "json.IndexNumber", 0)
+        watched = virtualWatched.IsEpisodeWatched(map, seerrTmdbId(), season, number)
+        json = node.json
+        json.UserData = { Played: watched, PlayedPercentage: watched ? 100 : 0 }
+        node.json = json
+        ' Writing json back re-derives the artwork from the fake Jellyfin id
+        node.posterURL = toString(json._externalImageUrl ?? "")
+        node.isWatched = watched
+    end for
+end sub
 
 ' A Seerr season card asks Seerr for that season rather than opening anything
 function requestsSeerrSeason(item as dynamic) as boolean
@@ -393,6 +730,7 @@ sub onLibrarySeerrDetails(event as object)
     if not response.success or not isValid(response.data) then return
 
     m.seerrDetails = response.data
+    virtualWatched.MigrateLegacy()
     m.top.seerrButtonsStale = false
     m.top.seerrButtonsStale = true
     if not isValid(m.seerrSeries) then updateSeerrSeasonMarkers()

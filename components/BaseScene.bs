@@ -1,12 +1,217 @@
 import "pkg:/source/enums/ColorPalette.bs"
 import "pkg:/source/enums/KeyCode.bs"
+import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/themeApply.bs"
+
+' How often the idle check looks. SceneGraph gives no global key hook (a handled key
+' never reaches the scene), so activity is read off the focus chain instead: any
+' navigation moves focus or a list's focused item, which changes the signature.
+const IDLE_POLL_SECONDS = 5
+' The fork migration writes screensaver.timeoutMinutes = 10; this is the fallback
+' for a profile that has not run it yet. Zero or less turns the screensaver off.
+const SCREENSAVER_DEFAULT_SECONDS = 600
 
 sub init()
     m.top.backgroundURI = ""
     m.spinner = m.top.findNode("spinner")
     themeApply.ApplyToItem(m.top)
+
+    m.screensaver = m.top.findNode("screensaver")
+    m.screensaverMark = m.top.findNode("screensaverMark")
+    m.screensaverClock = m.top.findNode("screensaverClock")
+    m.screensaverVisible = false
+    m.screensaverReturnFocus = invalid
+    m.screensaverScene = invalid
+    m.screensaverSeconds = 0
+    m.screensaverSpot = 0
+    m.idleSeconds = 0
+    m.focusSignature = invalid
+    idleTimer = m.top.findNode("idleTimer")
+    idleTimer.observeField("fire", "onIdleTimer")
+    idleTimer.control = "start"
+end sub
+
+sub noteActivity()
+    m.idleSeconds = 0
+    ' Re-baseline on the next poll, so the move this key causes is not read as more
+    m.focusSignature = invalid
+end sub
+
+sub onIdleTimer()
+    if m.screensaverVisible
+        ' A dialog, playback starting on its own (watch party, remote control), or a
+        ' screen change under the saver takes it down without stealing focus back
+        active = activeSceneNode()
+        sceneChanged = isValid(m.screensaverScene) and (not isValid(active) or not active.isSameNode(m.screensaverScene))
+        if isValid(m.top.dialog) or playbackActive() or sceneChanged
+            hideScreensaver(false)
+            return
+        end if
+        m.screensaverSeconds = m.screensaverSeconds + IDLE_POLL_SECONDS
+        updateScreensaverClock()
+        if m.screensaverSeconds >= 60
+            m.screensaverSeconds = 0
+            moveScreensaverMark()
+        end if
+        return
+    end if
+
+    signature = focusSignature()
+    if signature <> m.focusSignature
+        m.focusSignature = signature
+        m.idleSeconds = 0
+        return
+    end if
+
+    ' Held off screens restart the count, so the full timeout runs once they clear
+    if not screensaverAllowed()
+        m.idleSeconds = 0
+        return
+    end if
+
+    timeout = screensaverTimeoutSeconds()
+    if timeout <= 0 then return
+    m.idleSeconds = m.idleSeconds + IDLE_POLL_SECONDS
+    if m.idleSeconds >= timeout then showScreensaver()
+end sub
+
+function screensaverTimeoutSeconds() as integer
+    raw = get_user_setting("screensaver.timeoutMinutes")
+    if not isValidAndNotEmpty(raw) then return SCREENSAVER_DEFAULT_SECONDS
+    minutes = Val(raw.ToStr())
+    if minutes <= 0 then return 0
+    return Int(minutes * 60)
+end function
+
+function activeSceneNode() as object
+    if not isValid(m.global) or not m.global.hasField("sceneManager") then return invalid
+    manager = m.global.sceneManager
+    if not isValid(manager) then return invalid
+    return manager.callFunc("getActiveScene")
+end function
+
+' Playing video or audio holds the screensaver off; a paused video does not
+function playbackActive() as boolean
+    active = activeSceneNode()
+    if isValid(active) and active.isSubType("VideoPlayerView")
+        state = LCase(toString(active.state))
+        if state = "playing" or state = "buffering" then return true
+    end if
+    audioState = LCase(toString(chainLookupReturn(m.global, "audioPlayer.state", "")))
+    return audioState = "playing" or audioState = "buffering"
+end function
+
+function screensaverAllowed() as boolean
+    active = activeSceneNode()
+    ' Nothing on the stack yet is sign-in/setup, which never gets the screensaver
+    if not isValid(active) then return false
+    if isValid(m.top.dialog) then return false
+    if playbackActive() then return false
+    ' A game and a photo slideshow run without key presses moving focus
+    if active.isSubType("AfterHours") then return false
+    if active.isSubType("PhotoDetails") and active.hasField("isSlideshow") and active.isSlideshow = true then return false
+    keyboard = m.top.findNode("tvKeyboard")
+    if isValid(keyboard) and keyboard.visible then return false
+    return true
+end function
+
+' The focus chain and each list's focused item along it, as one string. Navigation
+' that stays inside one list changes only its focused item, so that is sampled too.
+function focusSignature() as string
+    parts = []
+    active = activeSceneNode()
+    if isValid(active) then parts.push("scene:" + active.subtype() + ":" + active.id)
+    if isValid(m.top.dialog) then parts.push("dialog")
+
+    node = m.top.focusedChild
+    depth = 0
+    while isValid(node) and depth < 24
+        part = node.subtype() + ":" + node.id
+        for each field in ["itemFocused", "rowItemFocused", "focusedItem", "focusButton", "itemSelected", "rowItemSelected"]
+            if node.hasField(field) then part = part + "|" + field + "=" + idleValueText(node.getField(field))
+        end for
+        parts.push(part)
+        if node.hasFocus() then exit while
+        node = node.focusedChild
+        depth = depth + 1
+    end while
+
+    return parts.Join("/")
+end function
+
+function idleValueText(value as dynamic) as string
+    if not isValid(value) then return ""
+    valueType = LCase(type(value))
+    if valueType = "roarray" or valueType = "array"
+        texts = []
+        for each entry in value
+            texts.push(idleValueText(entry))
+        end for
+        return texts.Join(",")
+    end if
+    if valueType = "rosgnode" then return value.subtype() + ":" + value.id
+    if valueType = "roassociativearray" or valueType = "associativearray" then return "aa"
+    return value.ToStr()
+end function
+
+sub showScreensaver()
+    ' Remember the leaf that has focus, the way SceneManager does when pushing
+    focused = m.top.focusedChild
+    while isValid(focused) and not focused.hasFocus() and isValid(focused.focusedChild)
+        focused = focused.focusedChild
+    end while
+    m.screensaverReturnFocus = focused
+    m.screensaverScene = activeSceneNode()
+    m.screensaverSeconds = 0
+    updateScreensaverClock()
+    moveScreensaverMark()
+    m.screensaver.visible = true
+    m.screensaverVisible = true
+    ' The overlay takes focus so the next key reaches onKeyEvent here and only
+    ' dismisses, instead of also acting on the screen underneath
+    m.screensaver.setFocus(true)
+end sub
+
+sub dismissScreensaver()
+    hideScreensaver(true)
+end sub
+
+sub hideScreensaver(restoreFocus as boolean)
+    m.screensaver.visible = false
+    m.screensaverVisible = false
+    m.screensaverScene = invalid
+    noteActivity()
+    if restoreFocus and isValid(m.screensaverReturnFocus) then m.screensaverReturnFocus.setFocus(true)
+    m.screensaverReturnFocus = invalid
+end sub
+
+' A new spot each minute, so the logo and clock never sit still long enough to burn in
+sub moveScreensaverMark()
+    spots = [[664, 430], [120, 120], [1208, 120], [120, 740], [1208, 740], [664, 120], [664, 740]]
+    m.screensaverSpot = (m.screensaverSpot + 1) mod spots.Count()
+    m.screensaverMark.translation = spots[m.screensaverSpot]
+end sub
+
+sub updateScreensaverClock()
+    now = CreateObject("roDateTime")
+    now.ToLocalTime()
+    hour = now.GetHours()
+    minute = now.GetMinutes()
+    minuteText = minute.ToStr()
+    if minute < 10 then minuteText = "0" + minuteText
+
+    use24Hour = get_user_setting_bool("playback.use24hourclock", false) or LCase(toString(chainLookupReturn(m.global, "device.clockFormat", ""))) = "24h"
+    if use24Hour
+        hourText = hour.ToStr()
+        if hour < 10 then hourText = "0" + hourText
+        m.screensaverClock.text = hourText + ":" + minuteText
+    else
+        meridian = hour < 12 ? "AM" : "PM"
+        shownHour = hour mod 12
+        if shownHour = 0 then shownHour = 12
+        m.screensaverClock.text = shownHour.ToStr() + ":" + minuteText + " " + meridian
+    end if
 end sub
 
 ' Triggered when the isLoading boolean component field is changed
@@ -38,7 +243,17 @@ sub disableRemoteChanged()
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Any key wakes the screensaver and goes no further
+    if m.screensaverVisible = true
+        if press then dismissScreensaver()
+        return true
+    end if
+
     if not press then return false
+
+    ' A key nobody below handled still counts as activity; handled keys move focus,
+    ' which the idle poll reads off the focus signature
+    noteActivity()
 
     if key = "back"
         m.global.sceneManager.callFunc("popScene")

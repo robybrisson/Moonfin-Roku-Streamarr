@@ -12,11 +12,14 @@
     <Rectangle width="1920" height="1080" color="#101010" />
     <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom" opacity="0.35" />
     <Rectangle width="1920" height="1080" color="#00000080" />
+    <Rectangle translation="[92, 82]" width="404" height="598" color="#00000099" />
+    <Rectangle translation="[96, 86]" width="396" height="590" color="#FFFFFF40" />
     <Rectangle translation="[100, 90]" width="388" height="582" color="#FFFFFF1A" />
     <Poster id="poster" translation="[100, 90]" width="388" height="582" loadDisplayMode="scaleToZoom" />
     <Label id="title" translation="[555, 90]" width="1265" maxLines="2" wrap="true" color="#FFFFFF" />
     <Label id="meta" translation="[555, 270]" width="1265" maxLines="2" wrap="true" color="#FFFFFFD9" />
-    <Label id="rating" translation="[555, 350]" width="1265" color="#FFFFFFD9" />
+    <Rectangle id="ratingChip" translation="[555, 345]" width="640" height="46" color="#FFFFFF1F" />
+    <Label id="rating" translation="[575, 345]" width="620" height="46" vertAlign="center" color="#FFFFFF" />
     <Label id="plot" translation="[555, 410]" width="1200" height="150" maxLines="4" wrap="true" color="#FFFFFFEB" />
     <Group id="buttons" translation="[555, 565]" focusable="true">
       <Group id="playButton">

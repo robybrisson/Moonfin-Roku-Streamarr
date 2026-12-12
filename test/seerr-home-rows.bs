@@ -1,9 +1,10 @@
 ' The rules Seerr's rows follow on Home and on Discover
 sub testSeerrHomeRows()
     ids = seerrHomeRows.DiscoverRowIds()
-    assertEqual(ids.Count(), 13, "Discover has its 13 rows")
+    assertEqual(ids.Count(), 15, "Discover has its 15 rows")
     assertEqual(ids[0], "seerr_shortcuts", "starting with the shortcuts")
-    assertEqual(ids[12], "seerr_networks", "and ending with networks")
+    assertEqual(ids[5] + "," + ids[6], "seerr_new_movies,seerr_new_series", "with New Movies and New Series after Trending")
+    assertEqual(ids[14], "seerr_networks", "and ending with networks")
 
     assertEqual(seerrHomeRows.Shortcuts(false).Join(","), "discover,movies,series,requests,issues", "Home's shortcut row has all five tiles")
     assertEqual(seerrHomeRows.Shortcuts(true).Join(","), "movies,series,requests,issues", "Discover's leaves out the one that opens Discover")

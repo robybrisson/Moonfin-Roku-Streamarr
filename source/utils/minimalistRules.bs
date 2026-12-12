@@ -83,7 +83,13 @@ namespace minimalistRules
         if UsesSeriesThumbnails()
             series = SeriesUrl(episodeData, cardWidth)
             if series <> "" then return series
+            ' A virtual episode's still is exactly what the setting keeps hidden
+            if chainLookupReturn(episodeData, "VirtualEpisode", false) = true then return ""
         end if
+
+        ' A virtual episode carries its TMDB still ready made
+        external = chainLookupReturn(episodeData, "_externalImageUrl", "")
+        if isValidAndNotEmpty(external) then return external
 
         own = chainLookupReturn(episodeData, "ImageTags.Primary", invalid)
         if isValid(own) then return ImageUrlFor(episodeData, episodeData.id, ImageType.PRIMARY, own, cardWidth * 2)

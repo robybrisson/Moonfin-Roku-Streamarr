@@ -3132,6 +3132,22 @@
                 "default": "true"
               },
               {
+                "title": "New Movies",
+                "description": "Show Seerr New Movies on the Home Screen",
+                "settingName": "seerr.row.new_movies",
+                "glyph": "list_alt",
+                "type": "bool",
+                "default": "true"
+              },
+              {
+                "title": "New Series",
+                "description": "Show Seerr New Series on the Home Screen",
+                "settingName": "seerr.row.new_series",
+                "glyph": "list_alt",
+                "type": "bool",
+                "default": "true"
+              },
+              {
                 "title": "Popular Movies",
                 "description": "Show Seerr Popular Movies on the Home Screen",
                 "settingName": "seerr.row.popular_movies",

@@ -3635,6 +3635,8 @@ sub settingSelected()
                     { settingName: "tmdb.trendingtvdaily", title: "TMDb Trending TV Daily", id: "tmdb_trending_tv_daily" },
                     { settingName: "tmdb.trendingtvweekly", title: "TMDb Trending TV Weekly", id: "tmdb_trending_tv_weekly" },
                     { settingName: "tmdb.trendingallweekly", title: "TMDb Trending All Weekly", id: "tmdb_trending_all_weekly" },
+                    { settingName: "seerr.row.new_movies", title: "New Movies", id: "seerr_new_movies" },
+                    { settingName: "seerr.row.new_series", title: "New Series", id: "seerr_new_series" },
                     { settingName: "seerr.row.popular_movies", title: "Popular Movies", id: "seerr_popular_movies" },
                     { settingName: "seerr.row.popular_tv", title: "Popular Series", id: "seerr_popular_series" },
                     { settingName: "seerr.row.upcoming_movies", title: "Upcoming Movies", id: "seerr_upcoming_movies" },

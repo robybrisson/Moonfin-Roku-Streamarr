@@ -1,0 +1,38 @@
+sub testVirtualWatched()
+    ' The LG shape round-trips, cleaned and in order
+    map = virtualWatched.Parse("{""73586"":{""s"":[2,1,2],""e"":[""10-2"",""2-1"",""2-1"",""bogus""]},""9"":{""s"":[],""e"":[]}}")
+    roundTrip = virtualWatched.Parse(virtualWatched.Encode(map))
+    assertEqual(FormatJson(roundTrip["73586"].s), "[1,2]", "Seasons encode deduped and sorted")
+    assertEqual(FormatJson(roundTrip["73586"].e), "[""2-1"",""10-2""]", "Episodes encode deduped and in numeric order")
+    assertEqual(roundTrip.DoesExist("9"), false, "An entry with no marks is dropped")
+    assertEqual(virtualWatched.Encode(virtualWatched.Parse("not json")), "{}", "Unreadable virtualWatched reads as no marks")
+    assertEqual(virtualWatched.Encode(virtualWatched.Parse(invalid)), "{}", "Missing virtualWatched reads as no marks")
+
+    ' A season mark covers its episodes; single marks tally against the count
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 1, 7), true, "A marked season's episodes count watched")
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 3, 7), false, "An unmarked season's episodes don't")
+    assertEqual(virtualWatched.IsSeasonWatched(map, "73586", 2, 24), true, "A marked season counts watched")
+    assertEqual(virtualWatched.WatchedEpisodeCount(map, "73586", 2, 24), 24, "A marked season tallies whole")
+    assertEqual(virtualWatched.WatchedEpisodeCount(map, "73586", 10, 12), 1, "Single marks tally one by one")
+
+    ' Marking up to a season, then unmarking one, clears its single marks too
+    map = virtualWatched.MarkSeasonsUpTo(map, "73586", 3)
+    assertEqual(virtualWatched.IsSeasonWatched(map, "73586", 3), true, "Marking up to covers the season")
+    map = virtualWatched.SetSeasonWatched(map, "73586", 2, false)
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 2, 1), false, "Unmarking a season clears its episode marks")
+
+    ' Toggling an episode of a season marked whole converts the rest to singles
+    map = virtualWatched.ToggleEpisode(map, "73586", 1, 2, [1, 2, 3])
+    assertEqual(virtualWatched.IsSeasonWatched(map, "73586", 1), false, "The season mark comes off")
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 1, 1), true, "The other episodes stay marked")
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 1, 2), false, "The toggled episode unmarks")
+    map = virtualWatched.ToggleEpisode(map, "73586", 1, 2, [1, 2, 3])
+    assertEqual(virtualWatched.IsEpisodeWatched(map, "73586", 1, 2), true, "Toggling again marks it")
+    assertEqual(virtualWatched.IsSeasonWatched(map, "73586", 1, 3), true, "Every episode marked counts the season watched")
+
+    ' The setting syncs under the LG key, as a JSON string
+    mapping = settingsSync.FindMappingByRokuKey("virtualWatched")
+    assertEqual(mapping.pluginKey, "virtualWatched", "virtualWatched syncs under its own key")
+    assertEqual(settingsSync.PluginToRoku("{""1"":{""s"":[1],""e"":[]}}", mapping.type), "{""1"":{""s"":[1],""e"":[]}}", "The JSON string arrives as it is")
+    assertEqual(settingsSync.RokuToPlugin("{""1"":{""s"":[1],""e"":[]}}", mapping.type), "{""1"":{""s"":[1],""e"":[]}}", "The JSON string goes out as it is")
+end sub

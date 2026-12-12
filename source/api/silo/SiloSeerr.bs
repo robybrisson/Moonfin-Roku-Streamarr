@@ -325,6 +325,32 @@ namespace silo
         return out
     end function
 
+    ' One season's episodes, as Seerr's /tv/<id>/season/<n> answers. Silo's
+    ' detail carries episodes under their season when it has them; a detail
+    ' without them answers an empty season rather than the title payload.
+    function SeerrSeason(r as object, tmdbId as string, seasonNumber as integer) as object
+        d = silo.SeerrDetail(r, "tv", tmdbId)
+        for each season in silo.SeerrList(d.seasons)
+            if type(season) <> "roAssociativeArray" then continue for
+            if (season.season_number ?? -1) <> seasonNumber then continue for
+            episodes = []
+            for each episode in silo.SeerrList(season.episodes)
+                if type(episode) <> "roAssociativeArray" then continue for
+                episodes.Push({
+                    episodeNumber: episode.episode_number ?? episode.episodeNumber,
+                    seasonNumber: seasonNumber,
+                    name: episode.name,
+                    overview: episode.overview,
+                    airDate: episode.air_date ?? episode.airDate,
+                    stillPath: episode.still_path ?? episode.stillPath,
+                    runtime: episode.runtime
+                })
+            end for
+            return { seasonNumber: seasonNumber, name: season.name, overview: season.overview, posterPath: season.poster_path, episodes: episodes }
+        end for
+        return { seasonNumber: seasonNumber, episodes: [] }
+    end function
+
     ' People. Silo's request cast has no person ids, so a cast member's id is made from their name.
     ' Each Seerr request runs on its own task, so the name, photo and library match behind each id are
     ' kept on a node of the global node, a field each, which a title writes without reading them first
@@ -1080,6 +1106,7 @@ namespace silo
         if first = "settings" and LCase(second) = "discover" then return silo.Ok(silo.SeerrSliders(r))
         if (first = "movie" or first = "tv") and second <> ""
             if third = "recommendations" or third = "similar" then return silo.Ok(silo.SeerrRecommendations(r, first, second, at))
+            if first = "tv" and third = "season" and parts.Count() > 3 then return silo.Ok(silo.SeerrSeason(r, second, parts[3].ToInt()))
             return silo.Ok(silo.SeerrTitle(r, first, second))
         end if
         if first = "discover"

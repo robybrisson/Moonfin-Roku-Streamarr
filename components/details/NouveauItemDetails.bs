@@ -134,6 +134,10 @@ sub init()
     m.seasonBar = m.top.findNode("seasonBar")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
     m.seasonBar.observeField("activated", "onSeasonActivated")
+    ' Virtual seasons join the selector, and the one focus settles on opens
+    m.virtualEpisodesEnabled = true
+    m.seasonBar.observeField("focusIndex", "onSeasonFocusChanged")
+    m.top.observeField("seerrButtonsStale", "onVirtualSeasonsStale")
     m.footer = m.top.findNode("footer")
 
     ' The discovery rails draw what Seerr found, so the block keeps only its chips
@@ -479,6 +483,7 @@ end sub
 
 sub onSeriesEpisodesLoaded(event as object)
     m.sectionData.episodes = event.getData()
+    m.seriesEpisodesLoaded = true
     rebuildSections()
 end sub
 
@@ -649,18 +654,18 @@ sub dropUnusedRails()
 end sub
 
 sub buildEpisodesSection()
-    ' A show only Seerr has lists the seasons it can be asked for. A partly-available
-    ' show also lists its library episodes first, playable like a library page.
-    if m.top.seerrOnly and m.sectionData.episodes.count() = 0
-        seasons = seerrSeasonNodes()
-        if seasons.count() > 0 then addRail(posterSpec(tr("Seasons"), seasons, true, isSeerrAvailabilityBadgesEnabled()), "seerrSeason", seasons)
+    grouped = nouveauLayout.GroupEpisodesBySeason(m.sectionData.episodes)
+    m.seasonBuckets = grouped.buckets
+    ' Seerr's seasons join the selector beside the library's; a season the
+    ' library doesn't hold draws virtual episodes fetched from Seerr
+    m.seasonNumbers = isSeries() ? mergedSeasonNumbers(grouped.numbers) : grouped.numbers
+    if m.seasonNumbers.count() = 0
+        if m.top.seerrOnly
+            seasons = seerrSeasonNodes()
+            if seasons.count() > 0 then addRail(posterSpec(tr("Seasons"), seasons, true, isSeerrAvailabilityBadgesEnabled()), "seerrSeason", seasons)
+        end if
         return
     end if
-
-    grouped = nouveauLayout.GroupEpisodesBySeason(m.sectionData.episodes)
-    m.seasonNumbers = grouped.numbers
-    m.seasonBuckets = grouped.buckets
-    if m.seasonNumbers.count() = 0 then return
 
     nextUpSeason = invalid
     for each episode in m.sectionData.episodes
@@ -670,20 +675,20 @@ sub buildEpisodesSection()
         end if
     end for
 
-    m.activeSeason = nouveauLayout.EffectiveSeason(m.seasonNumbers, m.pickedSeason, nextUpSeason)
+    m.activeSeason = effectiveSeason(grouped.numbers, m.seasonNumbers, nextUpSeason)
 
     ' A series shows a selector, since it is the only page with more than one season
     ' to choose between
     showsSelector = isSeries() and m.seasonNumbers.count() >= 1
     if showsSelector
-        options = nouveauLayout.SeasonOptions(m.seasonNumbers, m.sectionData.seasons)
         tabs = []
         active = 0
         index = 0
-        totalSeasons = nouveauLayout.TotalSeasons(m.seasonNumbers, seerrSeasonNodes().count())
-        for each option in options
+        totalSeasons = nouveauLayout.TotalSeasons(m.seasonNumbers, seerrSeasonList().count())
+        watchedMap = virtualWatched.Read()
+        for each option in seasonTabOptions(m.seasonNumbers)
             bucket = m.seasonBuckets[option.id] ?? []
-            tabs.push({ id: option.id, label: nouveauLayout.SeasonTabLabel(option.label, option.id.toInt(), totalSeasons, bucket) })
+            tabs.push({ id: option.id, label: seasonTabLabel(option, totalSeasons, bucket, watchedMap) })
             if option.id = m.activeSeason.toStr() then active = index
             index++
         end for
@@ -697,8 +702,7 @@ sub buildEpisodesSection()
         m.seasonBar.visible = true
     end if
 
-    episodes = m.seasonBuckets[m.activeSeason.toStr()]
-    if not isValid(episodes) then episodes = []
+    episodes = episodesForSeason(m.activeSeason, m.seasonBuckets[m.activeSeason.toStr()] ?? [])
 
     title = invalid
     if not showsSelector then title = tr("Episodes")
@@ -1602,6 +1606,10 @@ sub selectRailItem()
 
     if rail.kind = "chapter"
         playFromChapter(item)
+    else if rail.kind = "episode" and isVirtualEpisode(item)
+        ' Nothing in the library to play yet, so OK asks Seerr for the season;
+        ' Options or a long-press OK marks the episode watched
+        startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
     else if rail.kind = "episode"
         ' The artwork plays it and the block underneath opens it, so the remote can
         ' do either without a menu in between
@@ -1634,6 +1642,7 @@ sub onSeasonActivated()
     index = m.seasonBar.activated
     if index < 0 or index >= m.seasonNumbers.count() then return
 
+    cancelVirtualSeasonSettle()
     m.pickedSeason = m.seasonNumbers[index]
     ' Set ahead of the rebuild, since the sections it lays out depend on the season's extras
     m.activeSeason = m.pickedSeason
@@ -1655,6 +1664,23 @@ sub onSeasonBarEscape()
     else if direction = "down"
         moveChain(1)
     end if
+end sub
+
+' The season selector was drawn from the library alone; once Seerr's payload
+' lands its seasons join it as virtual ones
+sub onVirtualSeasonsStale()
+    if m.top.seerrButtonsStale <> true then return
+    if not virtualEpisodesEnabled() or not isValid(m.seerrDetails) then return
+    if m.virtualSeasonsMergedFor = seerrTmdbId() or seerrSeasonList().count() = 0 then return
+    rebuildSections()
+end sub
+
+sub onVirtualSeasonSettled()
+    if virtualSeasonSettled() then rebuildSections()
+end sub
+
+sub onVirtualSeasonLoaded(event as object)
+    if cacheVirtualSeason(event) then rebuildSections()
 end sub
 
 ' ===== Action row =====
@@ -1784,6 +1810,30 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Long-press OK on a virtual episode marks it watched; a short press still
+    ' asks Seerr for its season, as on a season card
+    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
+        rail = m.rails[m.focusRail]
+        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+        if index >= 0 and index < rail.items.count() and isVirtualEpisode(rail.items[index])
+            if press
+                m.virtualEpisodeHoldClock = CreateObject("roTimespan")
+                return true
+            end if
+            heldMs = 0
+            if isValid(m.virtualEpisodeHoldClock) then heldMs = m.virtualEpisodeHoldClock.TotalMilliseconds()
+            m.virtualEpisodeHoldClock = invalid
+            if heldMs >= 600
+                item = rail.items[index]
+                nowWatched = toggleVirtualEpisodeWatched(item)
+                showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+                rebuildSections()
+                return true
+            end if
+            selectRailItem()
+            return true
+        end if
+    end if
     if not press then return false
     if key = KeyCode.BACK
         m.global.sceneManager.callFunc("popScene")
@@ -1808,6 +1858,15 @@ function onKeyEvent(key as string, press as boolean) as boolean
                 return showItemMenu(season, itemMenuPageOptions())
             end if
         end for
+        ' A virtual season has no library card menu; Options marks it watched
+        for each season in seerrSeasonList()
+            if season.number = m.activeSeason
+                nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
+                showItemMenuToast(season.name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+                rebuildSections()
+                return true
+            end if
+        end for
         return false
     end if
 
@@ -1817,6 +1876,13 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
         if index < 0 or index >= rail.items.count() then return false
+        if isVirtualEpisode(rail.items[index])
+            item = rail.items[index]
+            nowWatched = toggleVirtualEpisodeWatched(item)
+            showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+            rebuildSections()
+            return true
+        end if
         return showItemMenu(rail.items[index], itemMenuPageOptions())
     end if
 

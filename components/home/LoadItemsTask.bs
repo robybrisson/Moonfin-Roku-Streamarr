@@ -2701,6 +2701,17 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
             ownTitles = true
         else if chartType = "seerr_trending" or chartType = "trending"
             endpoint = "/api/v1/discover/trending"
+        else if chartType = "seerr_new_movies" or chartType = "newmovies" or chartType = "newMovies"
+            ' Newest released first, bounded to today (UTC) so a future-dated title
+            ' can't sort to the top of "new", as on webOS. Quoted keys, since Seerr
+            ' matches these names exactly and a bare key goes out lowercased.
+            endpoint = "/api/v1/discover/movies"
+            queryParams["sortBy"] = "primary_release_date.desc"
+            queryParams["primaryReleaseDateLte"] = Left(CreateObject("roDateTime").ToISOString(), 10)
+        else if chartType = "seerr_new_series" or chartType = "newseries" or chartType = "newSeries" or chartType = "newtv" or chartType = "newTv"
+            endpoint = "/api/v1/discover/tv"
+            queryParams["sortBy"] = "first_air_date.desc"
+            queryParams["firstAirDateLte"] = Left(CreateObject("roDateTime").ToISOString(), 10)
         else if chartType = "seerr_popular_movies" or chartType = "popularmovies" or chartType = "popularMovies"
             endpoint = "/api/v1/discover/movies"
         else if chartType = "seerr_upcoming_movies" or chartType = "upcomingmovies" or chartType = "upcomingMovies"
@@ -2714,7 +2725,11 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
             queryParams = { page: pageText }
             ownTitles = true
         end if
-        if not ownTitles then queryParams = { page: pageText, language: "en" }
+        ' Merged, not replaced: the New rows carry their sort and date bound above
+        if not ownTitles
+            queryParams.page = pageText
+            queryParams.language = "en"
+        end if
 
         ' The browse rows are tiles rather than media, so they build their own nodes, and
         ' they keep their curated order rather than being re-sorted by name.
@@ -3633,7 +3648,7 @@ end function
 ' capped at a third of the row, first slot always Seerr. Each row starts
 ' further down the ranked list so rows do not repeat the same titles.
 function mergeIndieIntoRow(results as object, chartType as string) as object
-    offsets = { seerr_trending: 0, trending: 0, seerr_popular_series: 6, popularseries: 6, seerr_upcoming_series: 12, upcomingseries: 12 }
+    offsets = { seerr_trending: 0, trending: 0, seerr_new_series: 6, newseries: 6, newtv: 6, seerr_popular_series: 12, popularseries: 12, seerr_upcoming_series: 18, upcomingseries: 18 }
     if not offsets.DoesExist(chartType) or results.Count() = 0 then return results
     limit = 20
     pool = indiearr.SortedCandidates(indiearr.Discover(200))

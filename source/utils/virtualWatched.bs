@@ -1,0 +1,298 @@
+import "pkg:/source/utils/config.bs"
+import "pkg:/source/utils/misc.bs"
+import "pkg:/source/utils/settingsSync.bs"
+
+' Watched state for seasons and episodes the library doesn't hold, so Jellyfin has
+' no item to hang PlayedItems on. It rides the Moonbase settings sync under the
+' same key and shape the LG client uses, so a season marked there shows here:
+'   virtualWatched = {"<tmdbId>": {"s": [seasonNumbers], "e": ["season-episode"]}}
+' A season in "s" counts every episode of it watched; "e" names single episodes.
+' The pre-sync device registry (streamarr_watched, "<tmdbId>:s<season>" = "1")
+' is merged in on read and cleared once the merged value has been pushed, so
+' marks made before sync existed follow the account instead of staying behind.
+namespace virtualWatched
+
+    const KEY = "virtualWatched"
+    const LEGACY_SECTION = "streamarr_watched"
+
+    ' The stored value as a clean map, whatever shape it arrived in. Entries that
+    ' name no season or episode are dropped, and both lists come back deduped
+    ' and in order, so two spellings of the same marks encode the same string.
+    function Parse(value as dynamic) as object
+        map = {}
+        parsed = value
+        if type(parsed) = "String" or type(parsed) = "roString"
+            if parsed.Trim() = "" then return map
+            parsed = ParseJson(parsed)
+        end if
+        if type(parsed) <> "roAssociativeArray" then return map
+
+        for each tmdbId in parsed
+            entry = parsed[tmdbId]
+            if type(entry) <> "roAssociativeArray" then continue for
+            seasons = virtualWatched.CleanSeasons(entry.s)
+            episodes = virtualWatched.CleanEpisodes(entry.e)
+            if seasons.count() > 0 or episodes.count() > 0
+                map[tmdbId] = { s: seasons, e: episodes }
+            end if
+        end for
+        return map
+    end function
+
+    ' inArray only matches strings, so number lists are searched by value here
+    function ContainsNumber(list as object, number as integer) as boolean
+        for each item in list
+            if virtualWatched.WholeNumber(item) = number then return true
+        end for
+        return false
+    end function
+
+    function CleanSeasons(value as dynamic) as object
+        seasons = []
+        if type(value) <> "roArray" then return seasons
+        for each item in value
+            number = virtualWatched.WholeNumber(item)
+            if number > 0 and not virtualWatched.ContainsNumber(seasons, number) then seasons.push(number)
+        end for
+        seasons.Sort()
+        return seasons
+    end function
+
+    function CleanEpisodes(value as dynamic) as object
+        episodes = []
+        if type(value) <> "roArray" then return episodes
+        for each item in value
+            markedEpisode = virtualWatched.EpisodeKeyOf(item)
+            if markedEpisode <> "" and not inArray(episodes, markedEpisode) then episodes.push(markedEpisode)
+        end for
+        ' "10-2" sorts before "2-1" as text, so order by the numbers in the key
+        for i = 1 to episodes.count() - 1
+            held = episodes[i]
+            j = i - 1
+            while j >= 0 and virtualWatched.EpisodeKeyAfter(episodes[j], held)
+                episodes[j + 1] = episodes[j]
+                j = j - 1
+            end while
+            episodes[j + 1] = held
+        end for
+        return episodes
+    end function
+
+    ' "season-episode" from a stored entry, or "" when it names neither
+    function EpisodeKeyOf(value as dynamic) as string
+        match = CreateObject("roRegex", "^(\d+)-(\d+)$", "").Match(toString(value).Trim())
+        if match.count() < 3 then return ""
+        season = match[1].ToInt()
+        episode = match[2].ToInt()
+        if season <= 0 or episode <= 0 then return ""
+        return season.toStr() + "-" + episode.toStr()
+    end function
+
+    function EpisodeKeyAfter(left as string, right as string) as boolean
+        leftParts = left.Split("-")
+        rightParts = right.Split("-")
+        if leftParts[0].ToInt() <> rightParts[0].ToInt() then return leftParts[0].ToInt() > rightParts[0].ToInt()
+        return leftParts[1].ToInt() > rightParts[1].ToInt()
+    end function
+
+    function WholeNumber(value as dynamic) as integer
+        if type(value) = "Integer" or type(value) = "roInt" or type(value) = "roInteger" then return value
+        if type(value) = "Float" or type(value) = "roFloat" or type(value) = "Double" or type(value) = "roDouble" then return Int(value)
+        text = toString(value).Trim()
+        if not CreateObject("roRegex", "^\d+$", "").IsMatch(text) then return 0
+        return text.ToInt()
+    end function
+
+    function Encode(map as object) as string
+        return FormatJson(virtualWatched.Parse(map))
+    end function
+
+    ' The marks as they stand, the legacy registry merged in. The session copy is
+    ' what a settings pull last wrote; the registry is the same value kept on the
+    ' device, read when the session has none (a screen before sign-in settles).
+    function Read() as object
+        stored = chainLookupReturn(sessionNow(), "user.settings.virtualWatched", invalid)
+        if not isValid(stored) then stored = get_user_setting(virtualWatched.KEY)
+        map = virtualWatched.Parse(stored)
+        for each legacy in virtualWatched.LegacyMarks()
+            virtualWatched.AddSeason(map, legacy.tmdbId, legacy.season)
+        end for
+        return map
+    end function
+
+    ' The pre-sync marks still on this device, as { tmdbId, season } each
+    function LegacyMarks() as object
+        marks = []
+        section = CreateObject("roRegistrySection", virtualWatched.LEGACY_SECTION)
+        for each legacyKey in section.GetKeyList()
+            if section.Read(legacyKey) <> "1" then continue for
+            match = CreateObject("roRegex", "^(\d+):s(\d+)$", "").Match(legacyKey)
+            if match.count() >= 3 and match[2].ToInt() > 0
+                marks.push({ tmdbId: match[1], season: match[2].ToInt() })
+            end if
+        end for
+        return marks
+    end function
+
+    ' An explicit unmark wins over a legacy mark that hasn't been cleared yet,
+    ' or the next read would merge it straight back in
+    sub DeleteLegacy(tmdbId as string, season as integer)
+        section = CreateObject("roRegistrySection", virtualWatched.LEGACY_SECTION)
+        section.Delete(tmdbId + ":s" + season.toStr())
+        section.Flush()
+    end sub
+
+    sub ClearLegacy()
+        section = CreateObject("roRegistrySection", virtualWatched.LEGACY_SECTION)
+        for each legacyKey in section.GetKeyList()
+            section.Delete(legacyKey)
+        end for
+        section.Flush()
+    end sub
+
+    ' Writes the marks here and pushes them through settings sync. When the
+    ' write carries the legacy marks over, they are cleared once the push is
+    ' confirmed; until then a read merges them again, so a failed push or a
+    ' pull of the older server value can't lose them.
+    sub Write(map as object, migrating = false as boolean)
+        encoded = virtualWatched.Encode(map)
+        set_user_setting(virtualWatched.KEY, encoded)
+
+        pushData = settingsSync.PreparePush(virtualWatched.KEY, encoded)
+        if not isValid(pushData) then return
+
+        if not isValid(m.virtualWatchedSyncTasks) then m.virtualWatchedSyncTasks = []
+        running = []
+        for each pending in m.virtualWatchedSyncTasks
+            if isStringEqual(pending.state, "run") then running.push(pending)
+        end for
+
+        task = CreateObject("roSGNode", "PostTask")
+        task.apiUrl = pushData.url
+        task.stringData = pushData.body
+        if migrating then task.observeField("responseCode", "onVirtualWatchedMigrated")
+        task.control = "RUN"
+        running.push(task)
+        m.virtualWatchedSyncTasks = running
+    end sub
+
+    ' Folds any legacy marks into the synced value once per screen. Read already
+    ' merges them for display; this is what gets them onto the server.
+    sub MigrateLegacy()
+        if m.virtualWatchedMigrated = true then return
+        m.virtualWatchedMigrated = true
+        if virtualWatched.LegacyMarks().count() = 0 then return
+        virtualWatched.Write(virtualWatched.Read(), true)
+    end sub
+
+    function EntryFor(map as object, tmdbId as string) as object
+        entry = map[tmdbId]
+        if type(entry) <> "roAssociativeArray"
+            entry = { s: [], e: [] }
+            map[tmdbId] = entry
+        end if
+        return entry
+    end function
+
+    sub AddSeason(map as object, tmdbId as string, season as integer)
+        if tmdbId = "" or season <= 0 then return
+        entry = virtualWatched.EntryFor(map, tmdbId)
+        if not virtualWatched.ContainsNumber(entry.s, season)
+            entry.s.push(season)
+            entry.s.Sort()
+        end if
+    end sub
+
+    ' A season counts watched when it's marked whole, or when every episode the
+    ' caller knows of is marked one by one
+    function IsSeasonWatched(map as object, tmdbId as string, season as integer, episodeCount = 0 as integer) as boolean
+        entry = map[tmdbId]
+        if type(entry) <> "roAssociativeArray" then return false
+        if virtualWatched.ContainsNumber(entry.s, season) then return true
+        if episodeCount <= 0 then return false
+        marked = 0
+        for each markedEpisode in entry.e
+            if markedEpisode.Split("-")[0].ToInt() = season then marked++
+        end for
+        return marked >= episodeCount
+    end function
+
+    function IsEpisodeWatched(map as object, tmdbId as string, season as integer, episode as integer) as boolean
+        entry = map[tmdbId]
+        if type(entry) <> "roAssociativeArray" then return false
+        if virtualWatched.ContainsNumber(entry.s, season) then return true
+        return inArray(entry.e, season.toStr() + "-" + episode.toStr())
+    end function
+
+    ' How many of a season's episodes count watched, for the season tab's tally
+    function WatchedEpisodeCount(map as object, tmdbId as string, season as integer, episodeCount as integer) as integer
+        entry = map[tmdbId]
+        if type(entry) <> "roAssociativeArray" then return 0
+        if virtualWatched.ContainsNumber(entry.s, season) then return episodeCount
+        marked = 0
+        for each markedEpisode in entry.e
+            if markedEpisode.Split("-")[0].ToInt() = season then marked++
+        end for
+        if marked > episodeCount and episodeCount > 0 then marked = episodeCount
+        return marked
+    end function
+
+    ' Marking a season whole drops its single-episode marks, which the season
+    ' mark now covers; unmarking it clears both, so the season starts clean
+    function SetSeasonWatched(map as object, tmdbId as string, season as integer, watched as boolean) as object
+        entry = virtualWatched.EntryFor(map, tmdbId)
+        seasons = []
+        for each number in entry.s
+            if number <> season then seasons.push(number)
+        end for
+        episodes = []
+        for each markedEpisode in entry.e
+            if markedEpisode.Split("-")[0].ToInt() <> season then episodes.push(markedEpisode)
+        end for
+        entry.s = seasons
+        entry.e = episodes
+        if watched then virtualWatched.AddSeason(map, tmdbId, season)
+        return map
+    end function
+
+    function MarkSeasonsUpTo(map as object, tmdbId as string, season as integer) as object
+        for n = 1 to season
+            virtualWatched.AddSeason(map, tmdbId, n)
+        end for
+        return map
+    end function
+
+    ' Toggling one episode of a season marked whole turns the season mark into
+    ' single marks for the episodes the caller can name, minus this one. With
+    ' no episode list to convert from, the season mark simply comes off.
+    function ToggleEpisode(map as object, tmdbId as string, season as integer, episode as integer, knownEpisodes = [] as object) as object
+        entry = virtualWatched.EntryFor(map, tmdbId)
+        markedEpisode = season.toStr() + "-" + episode.toStr()
+        if inArray(entry.e, markedEpisode)
+            kept = []
+            for each marked in entry.e
+                if marked <> markedEpisode then kept.push(marked)
+            end for
+            entry.e = kept
+        else if virtualWatched.ContainsNumber(entry.s, season)
+            virtualWatched.SetSeasonWatched(map, tmdbId, season, false)
+            entry = virtualWatched.EntryFor(map, tmdbId)
+            for each number in knownEpisodes
+                if number <> episode and number > 0 then entry.e.push(season.toStr() + "-" + number.toStr())
+            end for
+            entry.e = virtualWatched.CleanEpisodes(entry.e)
+        else
+            entry.e.push(markedEpisode)
+            entry.e = virtualWatched.CleanEpisodes(entry.e)
+        end if
+        return map
+    end function
+
+end namespace
+
+' The migration push landed, so the device-local marks it carried are cleared.
+' Runs in the host screen's scope, like the rest of the detail host helpers.
+sub onVirtualWatchedMigrated(event as object)
+    code = event.getData()
+    if code >= 200 and code < 300 then virtualWatched.ClearLegacy()
+end sub

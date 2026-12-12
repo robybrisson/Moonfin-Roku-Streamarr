@@ -69,6 +69,9 @@ namespace seerrDetailItem
         end if
         if isValidAndNotEmpty(details.backdropPath)
             item._externalBackdropUrl = urls.backdropW1280 + details.backdropPath
+        else if isValidAndNotEmpty(details.posterPath)
+            ' Sparse TMDB entries often have a poster but no backdrop; LG falls back to it
+            item._externalBackdropUrl = urls.posterW500 + details.posterPath
         end if
 
         return item

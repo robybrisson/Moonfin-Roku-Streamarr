@@ -62,7 +62,7 @@ namespace seerrHomeRows
 
     ' Discover's own rows, in order. The admin's sliders follow them.
     function DiscoverRowIds() as object
-        return ["seerr_shortcuts", "seerr_recent_requests", "seerr_watchlist", "seerr_recently_added", "seerr_trending", "seerr_popular_movies", "seerr_movie_genres", "seerr_upcoming_movies", "seerr_studios", "seerr_popular_series", "seerr_series_genres", "seerr_upcoming_series", "seerr_networks"]
+        return ["seerr_shortcuts", "seerr_recent_requests", "seerr_watchlist", "seerr_recently_added", "seerr_trending", "seerr_new_movies", "seerr_new_series", "seerr_popular_movies", "seerr_movie_genres", "seerr_upcoming_movies", "seerr_studios", "seerr_popular_series", "seerr_series_genres", "seerr_upcoming_series", "seerr_networks"]
     end function
 
     ' The shortcut tiles. Discover's own row leaves out the one that would open Discover again.

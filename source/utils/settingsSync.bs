@@ -163,6 +163,9 @@ namespace settingsSync
             ' is a different setting measured in seconds, so they cannot share a key
             { pluginKey: "nextUpTimeout", rokuKey: "playback.nextuptimeout", type: "intToStr" },
             { pluginKey: "seerrEnabled", rokuKey: "seerr.enabled", type: "bool" },
+            ' Watched marks for seasons/episodes the library doesn't hold, as the JSON
+            ' string the LG client stores: {"<tmdbId>":{"s":[seasons],"e":["season-episode"]}}
+            { pluginKey: "virtualWatched", rokuKey: "virtualWatched", type: "direct" },
             { pluginKey: "hiddenContinueWatchingItems", rokuKey: "ui.home.hiddenContinueWatchingItems", type: "direct" },
             { pluginKey: "hiddenNextUpSeries", rokuKey: "ui.home.hiddenNextUpSeries", type: "direct" },
             { pluginKey: "sinceYouWatchedSource", rokuKey: "ui.home.sinceYouWatchedSource", type: "direct" },
@@ -1112,6 +1115,8 @@ namespace settingsSync
 
     function PluginToRoku(pluginValue as dynamic, conversionType as string) as dynamic
         if conversionType = "direct"
+            ' A JSON-string setting (virtualWatched) can arrive already parsed
+            if type(pluginValue) = "roAssociativeArray" or type(pluginValue) = "roArray" then return FormatJson(pluginValue)
             return pluginValue.toStr()
         else if conversionType = "detailStyle"
             return normalizeDetailScreenStyleToken(pluginValue)

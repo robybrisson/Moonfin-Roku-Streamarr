@@ -9,6 +9,18 @@
     <AccountDialog id="accountDialog" visible="false" />
     <SeerrTagsDialog id="seerrTagsDialog" visible="false" />
     <NotificationBanner id="notificationBanner" />
+    <!-- In-app screensaver (Streamarr fork): black, with a dim logo and clock that
+         move every minute. BaseScene.bs owns the idle timer and shows/dismisses it;
+         it sits last so it covers every screen, under any dialog. -->
+    <Group id="screensaver" visible="false">
+      <Rectangle width="1920" height="1080" color="#000000" />
+      <Group id="screensaverMark" translation="[664, 430]" opacity="0.55">
+        <Poster uri="pkg:/images/logo.webp" width="592" height="134" />
+        <Label id="screensaverClock" translation="[0, 150]" width="592" horizAlign="center"
+          font="font:MediumSystemFont" color="#FFFFFF" />
+      </Group>
+    </Group>
+    <Timer id="idleTimer" repeat="true" duration="5" />
   </children>
   <interface>
     <field id="disableRemote" type="boolean" value="false" onchange="disableRemoteChanged" />

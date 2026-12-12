@@ -331,7 +331,10 @@ sub rebuildSections()
 
     if m.top.seerrOnly
         openSection("")
-        if isSeries() then addSeerrSeasons()
+        if isSeries()
+            addEpisodes(false)
+            addSeerrSeasons()
+        end if
     else if isSeries() or isSeason() or isEpisode()
         openSection(tr("Episodes"))
         addEpisodes(false)

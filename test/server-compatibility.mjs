@@ -313,6 +313,16 @@ for (const name of ['ShowPickedTheme', 'SeedDescriptionSwitches']) {
 }
 source += '\nend namespace\n';
 source += '\n' + await readFile('test/settings-sync-values.bs', 'utf8');
+// The rest of virtualWatched reaches for the registry and the session, which these tests don't have
+const virtualWatchedFile = await readFile('source/utils/virtualWatched.bs', 'utf8');
+source += '\nnamespace virtualWatched\n' + virtualWatchedFile.match(/^    const .+$/gm).join('\n') + '\n';
+for (const name of ['Parse', 'ContainsNumber', 'CleanSeasons', 'CleanEpisodes', 'EpisodeKeyOf', 'EpisodeKeyAfter', 'WholeNumber', 'Encode', 'EntryFor', 'AddSeason', 'IsSeasonWatched', 'IsEpisodeWatched', 'WatchedEpisodeCount', 'SetSeasonWatched', 'MarkSeasonsUpTo', 'ToggleEpisode']) {
+    const match = virtualWatchedFile.match(new RegExp(`^    (?:function|sub) ${name}\\([^]*?^    end (?:function|sub)`, 'm'));
+    assert.ok(match, `Missing virtualWatched.${name}`);
+    source += '\n' + match[0];
+}
+source += '\nend namespace\n';
+source += '\n' + await readFile('test/virtual-watched.bs', 'utf8');
 // The shared theme fixtures and the built in themes, handed to the theme test as text since it can't read files
 const brsString = (text) => '"' + text.replaceAll('"', '""') + '"';
 const brsThemeTable = (name, entries) => `\nfunction ${name}() as object\n    return {\n${entries.map(([key, text]) => `        ${brsString(key)}: ${brsString(JSON.stringify(JSON.parse(text)))}`).join(',\n')}\n    }\nend function\n`;
