@@ -108,10 +108,14 @@ namespace itemMenu
                 list.push(itemMenu.MakeEntry("viewDetails", tr("View Details"), itemMenu.ICONS + "info.webp"))
             end if
 
+            watchedNoun = ""
+            if itemType = "season" then watchedNoun = "Season "
+            if itemType = "episode" then watchedNoun = "Episode "
+            if itemType = "series" then watchedNoun = "Series "
             if played
-                list.push(itemMenu.MakeEntry("watched", tr("Mark as Unwatched"), itemMenu.ICONS + "visibility_off.webp"))
+                list.push(itemMenu.MakeEntry("watched", tr("Mark " + watchedNoun + "as Unwatched"), itemMenu.ICONS + "visibility_off.webp"))
             else
-                list.push(itemMenu.MakeEntry("watched", tr("Mark as Watched"), itemMenu.ICONS + "visibility.webp"))
+                list.push(itemMenu.MakeEntry("watched", tr("Mark " + watchedNoun + "as Watched"), itemMenu.ICONS + "visibility.webp"))
             end if
 
             ' A watched item with a resume point (a rewatch stopped part way) sits in Continue Watching too.

@@ -674,14 +674,16 @@ sub buildEpisodesSection()
 
     ' A series shows a selector, since it is the only page with more than one season
     ' to choose between
-    showsSelector = isSeries() and m.seasonNumbers.count() > 1
+    showsSelector = isSeries() and m.seasonNumbers.count() >= 1
     if showsSelector
         options = nouveauLayout.SeasonOptions(m.seasonNumbers, m.sectionData.seasons)
         tabs = []
         active = 0
         index = 0
+        totalSeasons = nouveauLayout.TotalSeasons(m.seasonNumbers, seerrSeasonNodes().count())
         for each option in options
-            tabs.push({ id: option.id, label: option.label })
+            bucket = m.seasonBuckets[option.id] ?? []
+            tabs.push({ id: option.id, label: nouveauLayout.SeasonTabLabel(option.label, option.id.toInt(), totalSeasons, bucket) })
             if option.id = m.activeSeason.toStr() then active = index
             index++
         end for
@@ -1796,6 +1798,15 @@ function onKeyEvent(key as string, press as boolean) as boolean
     if personDisplayOpen() then return true
 
     ' Chapters, extras, people and reviews have no card menu, and a Seerr card turns it down itself
+    if key = KeyCode.OPTIONS and m.focusZone = "seasons"
+        for each season in m.sectionData.seasons
+            if chainLookupReturn(season, "json.IndexNumber", -1) = m.activeSeason
+                return showItemMenu(season, itemMenuPageOptions())
+            end if
+        end for
+        return false
+    end if
+
     if key = KeyCode.OPTIONS and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count()
         rail = m.rails[m.focusRail]
         if rail.kind = "chapter" or rail.kind = "extra" or rail.kind = "person" or rail.kind = "reviews" then return false

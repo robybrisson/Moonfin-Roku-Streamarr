@@ -327,6 +327,31 @@ namespace nouveauLayout
         return options
     end function
 
+    ' Tab label naming where the viewer is: "Season 28 of 28 - 3/5 watched". A show with
+    ' one library season still says which season it is, so a 28-season show never looks
+    ' seasonless just because only the newest season is on the server.
+    function SeasonTabLabel(label as string, number as integer, totalSeasons as integer, episodes as object) as string
+        text = label
+        if totalSeasons > 1 and number > 0 then text = text + " of " + totalSeasons.toStr()
+        if isValid(episodes) and episodes.count() > 0
+            watched = 0
+            for each episode in episodes
+                if chainLookupReturn(episode, "json.UserData.Played", false) = true then watched++
+            end for
+            text = text + " - " + watched.toStr() + "/" + episodes.count().toStr() + " watched"
+        end if
+        return text
+    end function
+
+    ' Highest season number known, from library buckets or a Seerr season count
+    function TotalSeasons(numbers as object, knownCount as integer) as integer
+        total = knownCount
+        for each number in numbers
+            if number > total then total = number
+        end for
+        return total
+    end function
+
     ' Whichever season the viewer picked, else the one holding the episode they are
     ' up to, so a part watched show opens where they left off. A picked season can
     ' also stop existing, which happens when the episodes arrive after the first

@@ -703,12 +703,14 @@ sub addEpisodes(beside as boolean)
     m.activeSeason = nouveauLayout.EffectiveSeason(m.seasonNumbers, m.pickedSeason, arrivedIn)
 
     viewport = railViewport(beside)
-    if m.seasonNumbers.count() > 1
+    if m.seasonNumbers.count() >= 1
         tabs = []
         active = 0
+        totalSeasons = nouveauLayout.TotalSeasons(m.seasonNumbers, seerrSeasonList().count())
         for each option in nouveauLayout.SeasonOptions(m.seasonNumbers, m.sectionData.seasons)
             if option.id = m.activeSeason.toStr() then active = tabs.count()
-            tabs.push({ id: option.id, label: option.label })
+            bucket = m.seasonBuckets[option.id] ?? []
+            tabs.push({ id: option.id, label: nouveauLayout.SeasonTabLabel(option.label, option.id.toInt(), totalSeasons, bucket) })
         end for
         m.seasonBar.maxWidth = viewport
         m.seasonBar.escapeLeft = beside
@@ -743,7 +745,10 @@ sub addSeerrSeasons()
     for each season in seasons
         status = 0
         if badges then status = season.status
-        cards.push({ imageUrl: season.poster, title: season.name, subtitle: seerrSeasonNote(status, season.episodeCount), placeholder: season.name })
+        note = seerrSeasonNote(status, season.episodeCount)
+        if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
+        if isSeasonMarkedWatched(season.number) then note = note + " - " + tr("Watched")
+        cards.push({ imageUrl: season.poster, title: season.name, subtitle: note, placeholder: season.name })
     end for
 
     spec = { title: tr("Seasons"), component: "NouveauCaptionCard", gap: STAGE_POSTER_CARD_GAP, cardSize: [STAGE_POSTER_CARD_WIDTH, STAGE_POSTER_CARD_HEIGHT], stopsPerCard: 1, cards: cards }
@@ -1459,8 +1464,27 @@ end function
 ' The card menu for the title a row has in focus. On a collection's page it offers to take the title
 ' out of the collection.
 function openRailItemMenu() as boolean
+    ' Options on the season bar: mark this season watched/unwatched, via the season's
+    ' own card menu (Jellyfin PlayedItems on the season cascades to its episodes)
+    if m.focusZone = "seasons"
+        for each season in m.sectionData.seasons
+            if chainLookupReturn(season, "json.IndexNumber", -1) = m.activeSeason
+                return showItemMenu(season, itemMenuPageOptions())
+            end if
+        end for
+        return false
+    end if
     if m.focusZone <> "rail" or m.focusRail < 0 or m.focusRail >= m.rails.count() then return false
     rail = m.rails[m.focusRail]
+    if rail.kind = "seerrSeason"
+        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+        if index < 0 or index >= rail.items.count() then return false
+        season = rail.items[index]
+        nowWatched = toggleSeasonMarkedWatched(season.number)
+        showItemMenuToast(season.name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+        rebuildSections()
+        return true
+    end if
     if rail.kind <> "poster" and rail.kind <> "episode" then return false
     index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
     if index < 0 or index >= rail.items.count() then return false

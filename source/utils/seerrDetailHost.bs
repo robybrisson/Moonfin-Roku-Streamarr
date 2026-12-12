@@ -115,11 +115,40 @@ function seerrSeasonNodes() as object
         node.type = "Season"
         node.imageWidth = 200
         node.labelText = season.name
-        if season.episodeCount > 0 then node.subTitle = `${season.episodeCount} ${tr("episodes")}`
+        note = ""
+        if season.episodeCount > 0 then note = `${season.episodeCount} ${tr("episodes")}`
+        if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
+        if isSeasonMarkedWatched(season.number) then note = note + " - " + tr("Watched")
+        node.subTitle = note
         node.posterURL = season.poster
         nodes.push(node)
     end for
     return nodes
+end function
+
+' Watched state for seasons the library doesn't hold (SVU S1-27): persisted in the
+' device registry keyed by TMDB id + season, since Jellyfin has no virtual season
+' item to hang PlayedItems on. Library seasons use Jellyfin watched state instead.
+function watchedSeasonKey(season as integer) as string
+    return seerrTmdbId().toStr() + ":s" + season.toStr()
+end function
+
+function isSeasonMarkedWatched(season as integer) as boolean
+    if seerrTmdbId() <= 0 then return false
+    sec = CreateObject("roRegistrySection", "streamarr_watched")
+    return sec.Read(watchedSeasonKey(season)) = "1"
+end function
+
+function toggleSeasonMarkedWatched(season as integer) as boolean
+    sec = CreateObject("roRegistrySection", "streamarr_watched")
+    nowWatched = not isSeasonMarkedWatched(season)
+    if nowWatched
+        sec.Write(watchedSeasonKey(season), "1")
+    else
+        sec.Delete(watchedSeasonKey(season))
+    end if
+    sec.Flush()
+    return nowWatched
 end function
 
 ' A Seerr season card asks Seerr for that season rather than opening anything
