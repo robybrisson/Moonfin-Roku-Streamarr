@@ -62,7 +62,7 @@ namespace indiearr
     end function
 
     function Health() as boolean
-        got = indiearr.Request("GET", "/api/health", invalid, 4000)
+        got = indiearr.Request("GET", "/api/health", invalid, 8000)
         return isValid(got) and got.LookupCI("ok") = true
     end function
 

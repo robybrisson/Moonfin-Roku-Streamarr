@@ -2721,7 +2721,11 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
         if chartType = "seerr_studios" or chartType = "studios" then return sortedSeerrTiles(seerrTileRow("studio"))
         if chartType = "seerr_networks" or chartType = "networks"
             tiles = sortedSeerrTiles(seerrTileRow("network"))
-            if indiearr.Health() then tiles.push(youtubeNetworkTile())
+            ' YouTube first, not buried after 22 networks; visible when Indiearr
+            ' answers health OR discover (merge rows prove discover on device)
+            if indiearr.Health() or indiearr.Discover(1).Count() > 0
+                tiles.Unshift(youtubeNetworkTile())
+            end if
             return tiles
         end if
         if chartType = "seerr_movie_genres" or chartType = "genreMovies" then return sortedSeerrTiles(seerrGenreTileRow("movie"))
@@ -3718,7 +3722,19 @@ function youtubeNetworkTile() as object
     }
     tile.id = "indiearr-network-youtube"
     tile.name = "YouTube"
+    tile.title = "YouTube"
     tile.type = "IndiearrNetwork"
+    ' Artwork from the top indie candidate so the tile is not a blank card
+    pool = indiearr.SortedCandidates(indiearr.Discover(20))
+    if pool.Count() > 0
+        poster = toNormalizedString(pool[0].LookupCI("poster"))
+        if poster <> ""
+            tile.posterURL = poster
+            tile.widePosterURL = poster
+            tile.thumbnailURL = poster
+            tile.backdropURL = poster
+        end if
+    end if
     return tile
 end function
 

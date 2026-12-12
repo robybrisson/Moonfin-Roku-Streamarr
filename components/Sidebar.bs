@@ -719,13 +719,15 @@ sub collapseLibraries()
 end sub
 
 sub loadNavbarSettings()
-    m.shuffleButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_shuffle"], sessionNow().user.settings["show_shuffle_button"], true)
+    ' Streamarr fork: Surprise Me hard-hidden in nav regardless of settings/profile
+    m.shuffleButtonEnabled = false
     m.favoritesButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_favorites"], invalid, true)
     m.genresButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_genres"], invalid, true)
     m.liveTvButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_livetv"], invalid, true)
     m.librariesEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_libraries"], invalid, true)
     m.librariesIndividually = parseBoolSetting(sessionNow().user.settings["navbar.show_libraries_individually"], invalid, false)
-    m.seerrButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_seerr"], invalid, true)
+    ' Streamarr fork: Seerr is a source, not a screen — hard-hidden in nav regardless of settings/profile
+    m.seerrButtonEnabled = false
     m.messagesButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_messages"], invalid, false)
     m.friendsButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_friends"], invalid, false)
     m.syncPlayButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_syncplay"], invalid, true)
