@@ -596,6 +596,16 @@ namespace homeRowLayout
             set_user_setting("streamarr.fork.defaults.v4", "true")
         end if
 
+        ' v5: LG proportions — compact banner hero, no duplicate row info panel
+        ' under it, larger row posters. One-time; viewer can change after.
+        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v5"))
+            set_user_setting("ui.home.mediaBarMode", "banner")
+            set_user_setting("ui.home.rowInfoOverlay", "false")
+            set_user_setting("ui.posterSize", "large")
+            set_user_setting("ui.home.mergeContinueWatchingNextUp", "true")
+            set_user_setting("streamarr.fork.defaults.v5", "true")
+        end if
+
         if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))
             seerrOn = false
             for each id in placed

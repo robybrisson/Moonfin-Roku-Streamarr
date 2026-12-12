@@ -13,6 +13,7 @@ import "pkg:/source/utils/externalList.bs"
 import "pkg:/source/utils/homeCache.bs"
 import "pkg:/source/utils/HomeRecommendations.bs"
 import "pkg:/source/utils/homeRowLayout.bs"
+import "pkg:/source/utils/indiearr.bs"
 import "pkg:/source/utils/kidsMode.bs"
 import "pkg:/source/utils/libraryScope.bs"
 import "pkg:/source/utils/misc.bs"
@@ -1490,8 +1491,17 @@ function loadMergedContinueWatching() as object
         end for
     end if
 
-    sortedResults = sortServerResultsByDate(results)
-    return sortedResults
+    ' Streamarr fork, like the LG client: resume items first (newest first),
+    ' then Next Up (newest first), deduped above
+    resumeCount = resumeItemIds.Count()
+    resumeBlock = []
+    nextUpBlock = []
+    for i = 0 to results.Count() - 1
+        if i < resumeCount then resumeBlock.push(results[i]) else nextUpBlock.push(results[i])
+    end for
+    merged = sortServerResultsByDate(resumeBlock)
+    merged.Append(sortServerResultsByDate(nextUpBlock))
+    return merged
 end function
 
 ' sortServerResultsByDate: Sorts multi-server results by a date field (descending)
@@ -2709,7 +2719,11 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
         ' The browse rows are tiles rather than media, so they build their own nodes. Only the
         ' shortcuts keep their own order.
         if chartType = "seerr_studios" or chartType = "studios" then return sortedSeerrTiles(seerrTileRow("studio"))
-        if chartType = "seerr_networks" or chartType = "networks" then return sortedSeerrTiles(seerrTileRow("network"))
+        if chartType = "seerr_networks" or chartType = "networks"
+            tiles = sortedSeerrTiles(seerrTileRow("network"))
+            if indiearr.Health() then tiles.push(youtubeNetworkTile())
+            return tiles
+        end if
         if chartType = "seerr_movie_genres" or chartType = "genreMovies" then return sortedSeerrTiles(seerrGenreTileRow("movie"))
         if chartType = "seerr_series_genres" or chartType = "genreTv" then return sortedSeerrTiles(seerrGenreTileRow("tv"))
         if chartType = "seerr_shortcuts" or chartType = "shortcuts" then return seerrShortcutRow(chainLookupReturn(rowConfig, "withoutDiscover", false) = true)
@@ -2729,6 +2743,7 @@ function loadCustomDynamicList(listName as string, additionalData as dynamic) as
                 found = response.results
                 if ownTitles then found = hydrateSeerrRecords(found, endpoint = "/api/v1/request")
                 results = sortedRow("seerr", seerrMediaEntries(seerrHomeRows.Kept(found, ownTitles, seerrBlocksNsfw())))
+                if not ownTitles then results = mergeIndieIntoRow(results, chartType)
                 m.top.totalPages = seerrPageCount(response)
             end if
         end if
@@ -3616,6 +3631,95 @@ function seerrTileRow(browseType as string) as object
     end for
 
     return results
+end function
+
+' Indiearr candidates merged into the series Discover rows by metadata — no
+' separate Indiearr section. One indie card after every two Seerr titles,
+' capped at a third of the row, first slot always Seerr. Each row starts
+' further down the ranked list so rows do not repeat the same titles.
+function mergeIndieIntoRow(results as object, chartType as string) as object
+    offsets = { seerr_trending: 0, trending: 0, seerr_popular_series: 6, popularseries: 6, seerr_upcoming_series: 12, upcomingseries: 12 }
+    if not offsets.DoesExist(chartType) or results.Count() = 0 then return results
+    limit = 20
+    pool = indiearr.SortedCandidates(indiearr.Discover(200))
+    offset = offsets[chartType]
+    if offset >= pool.Count() then offset = 0
+    indieCount = Int(limit / 3)
+    if indieCount > pool.Count() - offset then indieCount = pool.Count() - offset
+    if indieCount <= 0 then return results
+    seerrCount = limit - indieCount
+    if seerrCount > results.Count() then seerrCount = results.Count()
+    out = []
+    si = 0
+    ii = 0
+    while out.Count() < seerrCount + indieCount
+        for k = 1 to 2
+            if si < seerrCount and out.Count() < limit
+                out.push(results[si])
+                si = si + 1
+            end if
+        end for
+        if ii < indieCount and out.Count() < limit
+            out.push(indieCardNode(pool[offset + ii]))
+            ii = ii + 1
+        end if
+        if si >= seerrCount and ii >= indieCount then exit while
+        if si >= seerrCount
+            while ii < indieCount and out.Count() < limit
+                out.push(indieCardNode(pool[offset + ii]))
+                ii = ii + 1
+            end while
+            exit while
+        end if
+    end while
+    return out
+end function
+
+' An Indiearr candidate as a Home card, shaped like a Seerr card so the row
+' draws it without special cases. The candidate rides on the node so
+' selecting it can open the indie title page.
+function indieCardNode(candidate as object) as object
+    card = newHomeCard()
+    poster = toNormalizedString(candidate.LookupCI("poster"))
+    json = {
+        Id: "indiearr-" + candidate.id,
+        name: candidate.title,
+        Type: "Series",
+        Overview: toNormalizedString(candidate.LookupCI("plot")),
+        Indiearr: true,
+        IndiearrCandidate: candidate
+    }
+    year = candidate.LookupCI("year")
+    if isValid(year) and Val(toNormalizedString(year)) > 0 then json.ProductionYear = Val(toNormalizedString(year))
+    genres = candidate.LookupCI("genres")
+    if type(genres) = "roArray" and genres.Count() > 0 then json.Genres = genres
+    rating = Val(toNormalizedString(candidate.LookupCI("rating")))
+    if rating > 0 then json.CommunityRating = rating / 10
+    ' json first: setting it rebuilds the node and would drop external art
+    card.json = json
+    card.id = json.Id
+    card.name = candidate.title
+    card.type = "Series"
+    if poster <> ""
+        card.posterURL = poster
+        card.backdropURL = poster
+    end if
+    return card
+end function
+
+' The YouTube tile at the end of the Networks row — the one visible
+' Indiearr seam. Opens the ranked indie catalogue.
+function youtubeNetworkTile() as object
+    tile = newHomeCard()
+    tile.json = {
+        Id: "indiearr-network-youtube",
+        name: "YouTube",
+        Type: "IndiearrNetwork"
+    }
+    tile.id = "indiearr-network-youtube"
+    tile.name = "YouTube"
+    tile.type = "IndiearrNetwork"
+    return tile
 end function
 
 ' Seerr names a backdrop per genre, which is what gives each tile its own artwork

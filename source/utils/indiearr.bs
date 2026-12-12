@@ -1,0 +1,162 @@
+import "pkg:/source/utils/config.bs"
+import "pkg:/source/utils/misc.bs"
+
+' Indiearr client + merge rules, mirroring the webOS fork. Candidates merge
+' into Seerr Discover rows by metadata — no separate Indiearr section; the
+' one visible seam is the YouTube tile at the end of the Networks row.
+' Every call fails soft: Indiearr absent leaves rows exactly as Seerr made
+' them. The address is auto-derived from the Jellyfin host (same box in the
+' common install) unless Settings overrides it.
+namespace indiearr
+
+    const PLACEHOLDER = "http://192.168.1.100:8904"
+    const DISCOVER_TTL_SECONDS = 600
+
+    function BaseUrl() as string
+        configured = get_user_setting("indiearr.address")
+        if isValidAndNotEmpty(configured) and configured <> indiearr.PLACEHOLDER
+            while Right(configured, 1) = "/"
+                configured = Left(configured, Len(configured) - 1)
+            end while
+            return configured
+        end if
+
+        server = chainLookupReturn(m.global, "session.server.url", "")
+        if not isValidAndNotEmpty(server) then return ""
+        host = server
+        schemeEnd = Instr(1, server, "://")
+        if schemeEnd > 0 then host = Mid(server, schemeEnd + 3)
+        colon = Instr(1, host, ":")
+        if colon > 0 then host = Left(host, colon - 1)
+        slash = Instr(1, host, "/")
+        if slash > 0 then host = Left(host, slash - 1)
+        if host = "" then return ""
+        return "http://" + host + ":8904"
+    end function
+
+    ' One JSON request with a hard timeout. Returns the parsed body or invalid.
+    function Request(method as string, path as string, body = invalid as dynamic, timeoutMs = 15000 as integer) as dynamic
+        base = indiearr.BaseUrl()
+        if base = "" then return invalid
+
+        transfer = CreateObject("roUrlTransfer")
+        port = CreateObject("roMessagePort")
+        transfer.SetMessagePort(port)
+        transfer.SetUrl(base + path)
+        transfer.AddHeader("Accept", "application/json")
+        if method = "POST"
+            transfer.AddHeader("Content-Type", "application/json")
+            payload = "{}"
+            if isValid(body) then payload = FormatJson(body)
+            if not transfer.AsyncPostFromString(payload) then return invalid
+        else
+            if not transfer.AsyncGetToString() then return invalid
+        end if
+
+        msg = Wait(timeoutMs, port)
+        if type(msg) <> "roUrlEvent" then return invalid
+        if msg.GetResponseCode() < 200 or msg.GetResponseCode() >= 300 then return invalid
+        text = msg.GetString()
+        if not isValidAndNotEmpty(text) then return invalid
+        return ParseJson(text)
+    end function
+
+    function Health() as boolean
+        got = indiearr.Request("GET", "/api/health", invalid, 4000)
+        return isValid(got) and got.LookupCI("ok") = true
+    end function
+
+    ' Ranked candidates, cached on the global node so the parallel row tasks
+    ' share one fetch. Followed candidates stay in the list; sorting drops them.
+    function Discover(limit = 200 as integer) as object
+        now = CreateObject("roDateTime").AsSeconds()
+        if isValid(m.global) and type(m.global) = "roSGNode" and m.global.hasField("indiearrDiscoverCache")
+            cache = m.global.indiearrDiscoverCache
+            if isValid(cache) and isValid(cache.candidates) and now - (cache.at ?? 0) < indiearr.DISCOVER_TTL_SECONDS
+                return cache.candidates
+            end if
+        end if
+
+        got = indiearr.Request("GET", "/api/discover?limit=" + limit.ToStr())
+        candidates = []
+        if isValid(got) and type(got.LookupCI("candidates")) = "roArray" then candidates = got.candidates
+
+        if isValid(m.global) and type(m.global) = "roSGNode"
+            if not m.global.hasField("indiearrDiscoverCache") then m.global.addField("indiearrDiscoverCache", "assocarray", false)
+            m.global.indiearrDiscoverCache = { at: now, candidates: candidates }
+        end if
+        return candidates
+    end function
+
+    function Follow(candidateId as string) as dynamic
+        return indiearr.Request("POST", "/api/follow", { candidate_id: candidateId }, 120000)
+    end function
+
+    ' Download-first: the server grabs the episode before answering, so a
+    ' first play can take minutes. Caller shows progress text.
+    function Play(candidateId as string) as dynamic
+        return indiearr.Request("POST", "/api/play", { candidate_id: candidateId }, 600000)
+    end function
+
+    ' English/French first, unknown next, other languages demoted. With no
+    ' language field, a mostly non-ASCII title is a strong non-EN/FR signal.
+    function LanguageRank(candidate as object) as integer
+        lang = LCase(Left(indiearr.AsText(candidate.LookupCI("language")), 2))
+        if lang = "en" or lang = "fr" then return 0
+        if lang <> "" then return 2
+        title = indiearr.AsText(candidate.LookupCI("title"))
+        if title = "" then return 1
+        bytes = CreateObject("roByteArray")
+        bytes.FromAsciiString(title)
+        wide = 0
+        for each b in bytes
+            if b >= 192 then wide = wide + 1
+        end for
+        if wide * 3 > Len(title) then return 2
+        return 1
+    end function
+
+    ' Quality-ranked, followed excluded — followed titles are library titles
+    ' already and surface through Continue Watching / Next Up / Recently Added.
+    function SortedCandidates(candidates as object) as object
+        pool = []
+        index = 0
+        for each c in candidates
+            if type(c) = "roAssociativeArray" and isValidAndNotEmpty(c.LookupCI("id")) and isValidAndNotEmpty(c.LookupCI("title")) and c.LookupCI("followed") <> true
+                pool.push({ c: c, i: index, rank: indiearr.LanguageRank(c), score: Val(indiearr.AsText(c.LookupCI("rating"))) })
+            end if
+            index = index + 1
+        end for
+        ' Insertion sort: pool is at most a few hundred and mostly ordered already
+        for i = 1 to pool.Count() - 1
+            entry = pool[i]
+            j = i - 1
+            while j >= 0 and indiearr.EntryBefore(entry, pool[j])
+                pool[j + 1] = pool[j]
+                j = j - 1
+            end while
+            pool[j + 1] = entry
+        end for
+        sorted = []
+        for each entry in pool
+            sorted.push(entry.c)
+        end for
+        return sorted
+    end function
+
+    function AsText(value as dynamic) as string
+        if not isValid(value) then return ""
+        t = LCase(type(value))
+        if t = "string" or t = "rostring" then return value
+        if t = "integer" or t = "roint" or t = "rointeger" or t = "longinteger" then return value.ToStr()
+        if t = "float" or t = "rofloat" or t = "double" or t = "rodouble" then return Str(value).Trim()
+        return ""
+    end function
+
+    function EntryBefore(a as object, b as object) as boolean
+        if a.rank <> b.rank then return a.rank < b.rank
+        if a.score <> b.score then return a.score > b.score
+        return a.i < b.i
+    end function
+
+end namespace

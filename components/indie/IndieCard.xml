@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="IndieCard" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="itemContentChanged" />
+    <field id="focusPercent" type="float" onChange="showFocus" />
+    <field id="itemHasFocus" type="boolean" onChange="showFocus" />
+  </interface>
+  <children>
+    <Rectangle id="placeholder" width="250" height="375" color="#252525" />
+    <Poster id="art" width="250" height="375" loadDisplayMode="scaleToZoom" />
+    <Rectangle id="ring" width="258" height="383" translation="[-4, -4]" color="#00000000" />
+    <Label id="title" translation="[0, 385]" width="250" maxLines="2" color="#FFFFFF" />
+    <Label id="subtitle" translation="[0, 445]" width="250" maxLines="1" color="#FFFFFF99" />
+  </children>
+</component>

@@ -1,0 +1,57 @@
+import "pkg:/source/api/baserequest.bs"
+import "pkg:/source/utils/indiearr.bs"
+import "pkg:/source/utils/misc.bs"
+
+sub init()
+    m.top.functionName = "execute"
+end sub
+
+sub execute()
+    request = m.top.request
+    if not isValid(request)
+        m.top.response = { success: false }
+        return
+    end if
+
+    action = request.action ?? ""
+    if action = "discover"
+        candidates = indiearr.SortedCandidates(indiearr.Discover(200))
+        m.top.response = { success: candidates.Count() > 0, candidates: candidates }
+    else if action = "follow"
+        got = indiearr.Follow(request.candidateId)
+        m.top.response = { success: isValid(got) }
+    else if action = "play"
+        m.top.response = playCandidate(request)
+    else
+        m.top.response = { success: false }
+    end if
+end sub
+
+' Download-first: Indiearr grabs the episode, then the library item plays
+' like any other. Poll Jellyfin search until the new item is indexed.
+function playCandidate(request as object) as object
+    got = indiearr.Play(request.candidateId)
+    if not isValid(got) then return { success: false }
+
+    title = request.title ?? ""
+    for attempt = 1 to 6
+        found = getJson(APIRequest("/Items", {
+            searchTerm: title,
+            IncludeItemTypes: "Series,Episode",
+            Recursive: "true",
+            Limit: "20"
+        }))
+        episodeId = ""
+        seriesId = ""
+        if isValid(found) and type(found.LookupCI("Items")) = "roArray"
+            for each item in found.Items
+                if item.LookupCI("Type") = "Episode" and episodeId = "" then episodeId = item.LookupCI("Id")
+                if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
+            end for
+        end if
+        if episodeId <> "" then return { success: true, episodeId: episodeId, seriesId: seriesId }
+        if seriesId <> "" and attempt = 6 then return { success: true, episodeId: "", seriesId: seriesId }
+        sleep(3000)
+    end for
+    return { success: true, episodeId: "", seriesId: "" }
+end function

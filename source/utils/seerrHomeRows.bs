@@ -33,7 +33,29 @@ namespace seerrHomeRows
     ' A Seerr title's card opens its Seerr page, from Home's rows or from Discover's
     function OpenCard(card as object) as boolean
         json = card.json
-        if not isValid(json) or not isValid(json.SeerrItem) then return false
+        if not isValid(json) then return false
+        ' Indiearr cards merged into Discover rows open the indie title page;
+        ' the YouTube Networks tile opens the ranked catalogue
+        if isStringEqual(json.Type, "IndiearrNetwork")
+            screen = CreateObject("roSGNode", "IndieCatalogueScreen")
+            if isValid(m.port)
+                screen.observeFieldScoped("selectedItem", m.port)
+                screen.observeField("quickPlayNode", m.port)
+            end if
+            m.global.sceneManager.callFunc("pushScene", screen)
+            return true
+        end if
+        if json.Indiearr = true and isValid(json.IndiearrCandidate)
+            screen = CreateObject("roSGNode", "IndieDetailScreen")
+            screen.candidate = json.IndiearrCandidate
+            if isValid(m.port)
+                screen.observeFieldScoped("selectedItem", m.port)
+                screen.observeField("quickPlayNode", m.port)
+            end if
+            m.global.sceneManager.callFunc("pushScene", screen)
+            return true
+        end if
+        if not isValid(json.SeerrItem) then return false
         ShowSeerrDetails(CreateMediaContentNode(json.SeerrItem))
         return true
     end function

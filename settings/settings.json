@@ -2618,6 +2618,14 @@
             "glyph": "movie_filter",
             "type": "string",
             "default": "http://192.168.1.100:8902"
+          },
+          {
+            "title": "Indiearr Address",
+            "description": "Where the Indiearr backend lives. Defaults to the Jellyfin server host on port 8904.",
+            "settingName": "indiearr.address",
+            "glyph": "movie_filter",
+            "type": "string",
+            "default": "http://192.168.1.100:8904"
           }
         ]
       },

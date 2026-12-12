@@ -452,6 +452,11 @@ namespace settingsSync
         for each mapping in mappings
             ' Streamarr fork: media bar mode is device-local (see MigrateStreamarrForkDefaults)
             if mapping.rokuKey = "ui.home.mediaBarMode" then continue for
+            ' Streamarr fork: merged Continue Watching is device-local too, so the
+            ' shared tv profile cannot split the row back apart
+            if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
+            if mapping.rokuKey = "ui.posterSize" then continue for
+            if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
             pluginValue = profile[mapping.pluginKey]
             if not isValid(pluginValue) then continue for
             if chainLookupReturn(mapping, "emptyKeepsLocal", false) and type(pluginValue) = "roArray" and pluginValue.Count() = 0 then continue for
@@ -631,6 +636,9 @@ namespace settingsSync
     function PreparePush(rokuKey as string, rokuValue as dynamic) as dynamic
         ' Streamarr fork: media bar mode is device-local, never pushed to the shared tv profile
         if rokuKey = "ui.home.mediaBarMode" then return invalid
+        if rokuKey = "ui.home.mergeContinueWatchingNextUp" then return invalid
+        if rokuKey = "ui.posterSize" then return invalid
+        if rokuKey = "ui.home.rowInfoOverlay" then return invalid
         if not settingsSync.IsSyncEnabled() then return invalid
 
         if Left(rokuKey, 10) = "seerr.row."
@@ -753,6 +761,9 @@ namespace settingsSync
         profileData = {}
         for each mapping in settingsSync.GetMappings()
             if mapping.rokuKey = "ui.home.mediaBarMode" then continue for
+            if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
+            if mapping.rokuKey = "ui.posterSize" then continue for
+            if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
             if not chainLookupReturn(mapping, "receiveOnly", false)
                 current = settingsSync.StoredValue(mapping.rokuKey, userSettings)
                 if isValid(current)

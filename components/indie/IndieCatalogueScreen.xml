@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ranked Indiearr catalogue behind the YouTube Networks tile. Candidates
+     normally merge into Discover rows; this is the full list. -->
+<component name="IndieCatalogueScreen" extends="JFScreen">
+  <interface>
+    <field id="selectedItem" type="node" alwaysNotify="true" />
+    <field id="quickPlayNode" type="node" alwaysNotify="true" />
+  </interface>
+  <children>
+    <Rectangle width="1920" height="1080" color="#101010" />
+    <Label id="heading" text="YouTube" translation="[100, 36]" color="#FFFFFF" />
+    <Label id="status" translation="[100, 100]" width="1720" color="#FFFFFFB3" />
+    <MarkupGrid id="grid"
+      itemComponentName="IndieCard"
+      translation="[100, 160]"
+      itemSize="[270, 500]"
+      itemSpacing="[20, 30]"
+      numColumns="6"
+      numRows="2"
+      vertFocusAnimationStyle="fixedFocus"
+      drawFocusFeedback="true" />
+    <Group id="holdFocus" focusable="true" />
+  </children>
+</component>

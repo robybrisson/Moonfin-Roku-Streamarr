@@ -53,6 +53,8 @@ sub onQuickPlayEvent(msg)
         return
     end if
 
+    if seerrHomeRows.OpenCard(itemNode) then return
+
     startLoadingSpinner()
     m.global.queueManager.callFunc("clear") ' empty queue/playlist
     m.global.queueManager.callFunc("resetShuffle") ' turn shuffle off

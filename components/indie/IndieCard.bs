@@ -1,0 +1,27 @@
+import "pkg:/source/utils/misc.bs"
+
+sub init()
+    m.art = m.top.findNode("art")
+    m.ring = m.top.findNode("ring")
+    m.title = m.top.findNode("title")
+    m.subtitle = m.top.findNode("subtitle")
+    m.title.font = fontOfSize(24, false)
+    m.subtitle.font = fontOfSize(20, false)
+end sub
+
+sub itemContentChanged()
+    node = m.top.itemContent
+    if not isValid(node) then return
+    m.art.uri = ""
+    if node.hasField("posterUrl") then m.art.uri = node.posterUrl
+    m.title.text = node.title ?? ""
+    if node.hasField("subtitle") then m.subtitle.text = node.subtitle
+end sub
+
+sub showFocus()
+    ' Focus ring drawn as four thin bars via blend on the rectangle outline:
+    ' simplest visible cue is scaling the art slightly and brightening title
+    focused = m.top.itemHasFocus = true or m.top.focusPercent > 0.5
+    m.title.color = focused ? "#FFFFFF" : "#FFFFFFCC"
+    m.art.opacity = focused ? 1.0 : 0.85
+end sub

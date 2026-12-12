@@ -1,0 +1,80 @@
+import "pkg:/source/utils/misc.bs"
+
+sub init()
+    m.top.overhangVisible = false
+    m.heading = m.top.findNode("heading")
+    m.status = m.top.findNode("status")
+    m.grid = m.top.findNode("grid")
+    m.holdFocus = m.top.findNode("holdFocus")
+    m.heading.font = fontOfSize(43, true)
+    m.status.font = fontOfSize(24, false)
+    m.status.text = tr("Loading...")
+    m.candidates = []
+    m.grid.content = CreateObject("roSGNode", "ContentNode")
+    m.grid.observeField("itemSelected", "onItemSelected")
+
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "discover" }
+    task.observeFieldScoped("response", "onDiscover")
+    task.control = "RUN"
+    m.task = task
+end sub
+
+sub OnScreenShown(_isReturning = false as boolean)
+    if m.grid.content.getChildCount() > 0
+        m.grid.setFocus(true)
+        m.top.lastFocus = m.grid
+    else
+        m.holdFocus.setFocus(true)
+        m.top.lastFocus = m.holdFocus
+    end if
+end sub
+
+sub onDiscover(event as object)
+    response = event.getData()
+    if not isValid(response) or response.success <> true
+        m.status.text = tr("Indiearr unavailable")
+        return
+    end if
+    m.candidates = response.candidates
+    content = CreateObject("roSGNode", "ContentNode")
+    for each c in m.candidates
+        node = content.createChild("ContentNode")
+        node.title = c.title
+        node.addField("posterUrl", "string", false)
+        node.posterUrl = c.poster ?? ""
+        node.addField("subtitle", "string", false)
+        bits = []
+        if isValid(c.year) then bits.push(c.year.ToStr())
+        if isValid(c.episode_count) then bits.push(c.episode_count.ToStr() + " " + tr("episodes"))
+        if isValidAndNotEmpty(c.creator) then bits.push(c.creator)
+        subtitle = ""
+        for each bit in bits
+            if subtitle <> "" then subtitle = subtitle + "  ·  "
+            subtitle = subtitle + bit
+        end for
+        node.subtitle = subtitle
+    end for
+    m.grid.content = content
+    m.status.text = m.candidates.Count().ToStr() + " " + tr("series, ranked by Indiearr")
+    m.grid.setFocus(true)
+    m.top.lastFocus = m.grid
+end sub
+
+sub onItemSelected()
+    index = m.grid.itemSelected
+    if index < 0 or index >= m.candidates.Count() then return
+    screen = CreateObject("roSGNode", "IndieDetailScreen")
+    screen.candidate = m.candidates[index]
+    screen.observeFieldScoped("selectedItem", "onRelaySelected")
+    screen.observeFieldScoped("quickPlayNode", "onRelayQuickPlay")
+    m.global.sceneManager.callFunc("pushScene", screen)
+end sub
+
+sub onRelaySelected(event as object)
+    if isValid(event.getData()) then m.top.selectedItem = event.getData()
+end sub
+
+sub onRelayQuickPlay(event as object)
+    if isValid(event.getData()) then m.top.quickPlayNode = event.getData()
+end sub

@@ -616,8 +616,8 @@ end sub
 ' through.
 const AYA_ROWS_TOP = 884
 
-' The banner card runs from the top of the screen to 543, and the rows follow it
-const BANNER_ROWS_TOP = 571
+' The banner card runs from the top of the screen to 474, and the rows follow it
+const BANNER_ROWS_TOP = 505
 
 ' With Peek Home Rows on, the rows sit low enough that only the first row's label and the
 ' top half of its cards show under the bar. The bar lays itself out above this line.

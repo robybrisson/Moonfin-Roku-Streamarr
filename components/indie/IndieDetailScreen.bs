@@ -1,0 +1,174 @@
+import "pkg:/source/enums/KeyCode.bs"
+import "pkg:/source/utils/misc.bs"
+
+sub init()
+    m.top.overhangVisible = false
+    m.backdrop = m.top.findNode("backdrop")
+    m.poster = m.top.findNode("poster")
+    m.title = m.top.findNode("title")
+    m.meta = m.top.findNode("meta")
+    m.rating = m.top.findNode("rating")
+    m.plot = m.top.findNode("plot")
+    m.buttons = m.top.findNode("buttons")
+    m.playFill = m.top.findNode("playFill")
+    m.playLabel = m.top.findNode("playLabel")
+    m.addFill = m.top.findNode("addFill")
+    m.addLabel = m.top.findNode("addLabel")
+    m.status = m.top.findNode("status")
+    m.title.font = fontOfSize(63, true)
+    m.meta.font = fontOfSize(26, true)
+    m.rating.font = fontOfSize(26, false)
+    m.plot.font = fontOfSize(28, false)
+    m.playLabel.font = fontOfSize(30, true)
+    m.addLabel.font = fontOfSize(30, true)
+    m.status.font = fontOfSize(26, false)
+    m.focusIndex = 0
+    m.busy = false
+    m.followed = false
+    drawButtons()
+end sub
+
+sub OnScreenShown(_isReturning = false as boolean)
+    m.buttons.setFocus(true)
+    m.top.lastFocus = m.buttons
+end sub
+
+sub candidateChanged()
+    c = m.top.candidate
+    if not isValid(c) then return
+    m.followed = c.followed = true
+    m.title.text = c.title ?? ""
+    m.plot.text = c.plot ?? ""
+    poster = c.poster ?? ""
+    m.poster.uri = poster
+    m.backdrop.uri = poster
+
+    bits = []
+    if isValid(c.year) then bits.push(c.year.ToStr())
+    if type(c.genres) = "roArray"
+        for each genre in c.genres
+            bits.push(genre)
+        end for
+    end if
+    if isValid(c.episode_count) then bits.push(c.episode_count.ToStr() + " " + tr("episodes"))
+    if isValidAndNotEmpty(c.creator) then bits.push(c.creator)
+    meta = ""
+    for each bit in bits
+        if meta <> "" then meta = meta + "  ·  "
+        meta = meta + bit
+    end for
+    m.meta.text = meta
+
+    ratingText = ""
+    if isValid(c.rating) and c.rating > 0 then ratingText = "★ " + Int(c.rating + 0.5).ToStr() + " Indiearr"
+    if isValid(c.popularity) and c.popularity >= 1000
+        views = c.popularity
+        if views >= 1000000
+            ratingText = ratingText + "   " + Str(Int(views / 100000) / 10).Trim() + "M " + tr("views")
+        else
+            ratingText = ratingText + "   " + Int(views / 1000).ToStr() + "K " + tr("views")
+        end if
+    end if
+    m.rating.text = ratingText + "   YouTube"
+    drawButtons()
+end sub
+
+sub drawButtons()
+    playText = tr("Play")
+    if m.busy then playText = m.busyText
+    m.playLabel.text = "▶  " + playText
+    m.addLabel.text = m.followed ? "✓  " + tr("In Library") : "+  " + tr("Add to Library")
+    m.playFill.color = m.focusIndex = 0 ? "#FFFFFF" : "#E6E6E6"
+    m.addFill.color = m.focusIndex = 1 ? "#FFFFFF59" : "#FFFFFF26"
+    m.playLabel.color = "#101010"
+    m.addLabel.color = "#FFFFFF"
+    if m.focusIndex = 0 then m.playFill.color = "#00A4DC"
+    if m.focusIndex = 0 then m.playLabel.color = "#FFFFFF"
+    if m.focusIndex = 1 then m.addFill.color = "#00A4DC"
+end sub
+
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = KeyCode.UP and m.focusIndex = 1
+        m.focusIndex = 0
+        drawButtons()
+        return true
+    end if
+    if key = KeyCode.DOWN and m.focusIndex = 0
+        m.focusIndex = 1
+        drawButtons()
+        return true
+    end if
+    if key = KeyCode.OK
+        if m.busy then return true
+        if m.focusIndex = 0 then startPlay() else startFollow()
+        return true
+    end if
+    return false
+end function
+
+sub startFollow()
+    c = m.top.candidate
+    if not isValid(c) or m.followed then return
+    m.busy = true
+    m.busyText = tr("Adding to library...")
+    drawButtons()
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "follow", candidateId: c.id }
+    task.observeFieldScoped("response", "onFollowDone")
+    task.control = "RUN"
+    m.task = task
+end sub
+
+sub onFollowDone(event as object)
+    m.busy = false
+    response = event.getData()
+    if isValid(response) and response.success = true
+        m.followed = true
+        m.status.text = tr("Added to library")
+    else
+        m.status.text = tr("Indiearr unavailable")
+    end if
+    drawButtons()
+end sub
+
+sub startPlay()
+    c = m.top.candidate
+    if not isValid(c) then return
+    m.busy = true
+    m.busyText = tr("Downloading episode...")
+    m.status.text = tr("Downloading episode...")
+    drawButtons()
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "play", candidateId: c.id, title: c.title }
+    task.observeFieldScoped("response", "onPlayDone")
+    task.control = "RUN"
+    m.task = task
+end sub
+
+sub onPlayDone(event as object)
+    m.busy = false
+    response = event.getData()
+    drawButtons()
+    if not isValid(response) or response.success <> true
+        m.status.text = tr("Indiearr unavailable")
+        return
+    end if
+    m.followed = true
+    drawButtons()
+    if isValidAndNotEmpty(response.episodeId)
+        node = CreateObject("roSGNode", "HomeData")
+        node.id = response.episodeId
+        node.type = "Episode"
+        node.json = { Id: response.episodeId, Type: "Episode" }
+        m.top.quickPlayNode = node
+    else if isValidAndNotEmpty(response.seriesId)
+        node = CreateObject("roSGNode", "HomeData")
+        node.id = response.seriesId
+        node.type = "Series"
+        node.json = { Id: response.seriesId, Type: "Series" }
+        m.top.selectedItem = node
+    else
+        m.status.text = tr("Added to library")
+    end if
+end sub
