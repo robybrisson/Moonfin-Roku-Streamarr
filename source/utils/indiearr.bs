@@ -100,11 +100,11 @@ namespace indiearr
 
     function Episodes(candidateId as string) as dynamic
         encoded = CreateObject("roUrlTransfer").Escape(candidateId)
-        return indiearr.Request("GET", "/api/series/" + encoded + "/episodes", invalid, 120000)
+        return indiearr.Request("GET", "/api/series/" + encoded + "/episodes", invalid, 20000)
     end function
 
     function Follow(candidateId as string) as dynamic
-        return indiearr.Request("POST", "/api/follow", { candidate_id: candidateId }, 120000)
+        return indiearr.Request("POST", "/api/follow", { candidate_id: candidateId }, 30000)
     end function
 
     ' Download-first: the server grabs the episode before answering, so a
@@ -114,7 +114,7 @@ namespace indiearr
         if isValid(season) then body.season = season
         if isValid(episode) then body.episode = episode
         if isValidAndNotEmpty(videoId) then body.video_id = videoId
-        return indiearr.Request("POST", "/api/play", body, 600000)
+        return indiearr.Request("POST", "/api/play", body, 180000)
     end function
 
     ' English/French first, unknown next, other languages demoted. With no

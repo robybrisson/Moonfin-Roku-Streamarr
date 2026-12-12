@@ -26,6 +26,7 @@ sub init()
     m.screensaverSeconds = 0
     m.screensaverSpot = 0
     m.idleSeconds = 0
+    m.loadingSeconds = 0
     m.focusSignature = invalid
     idleTimer = m.top.findNode("idleTimer")
     idleTimer.observeField("fire", "onIdleTimer")
@@ -39,6 +40,18 @@ sub noteActivity()
 end sub
 
 sub onIdleTimer()
+    ' Spinner watchdog: a load that never answers must not hold the remote
+    ' forever behind the invisible disable-remote dialog
+    if m.top.isLoading
+        m.loadingSeconds = m.loadingSeconds + IDLE_POLL_SECONDS
+        if m.loadingSeconds >= 45
+            m.loadingSeconds = 0
+            m.top.disableRemote = false
+            m.top.isLoading = false
+        end if
+    else
+        m.loadingSeconds = 0
+    end if
     if m.screensaverVisible
         ' A dialog, playback starting on its own (watch party, remote control), or a
         ' screen change under the saver takes it down without stealing focus back

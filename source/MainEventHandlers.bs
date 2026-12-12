@@ -176,6 +176,7 @@ sub onQuickPlayEvent(msg)
         m.global.queueManager.callFunc("playQueue")
         return
     end if
+    stopLoadingSpinner()
 end sub
 
 sub onJumpToEvent(msg)

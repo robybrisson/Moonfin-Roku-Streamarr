@@ -179,7 +179,10 @@ sub playQueue()
     end if
 
     nextItemMediaType = getItemType(nextItem)
-    if nextItemMediaType = "" then return
+    if nextItemMediaType = ""
+        stopLoadingSpinner()
+        return
+    end if
 
     if isChainValid(nextItem, "json.ExtraType")
         m.getLastKnownItemExtraType = nextItem.json.ExtraType
@@ -233,6 +236,7 @@ sub playQueue()
         CreateVideoPlayerView()
         return
     end if
+    stopLoadingSpinner()
 end sub
 
 ' Every way of starting playback comes through here. Nothing here waits on the network, so an

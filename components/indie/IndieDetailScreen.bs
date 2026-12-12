@@ -33,6 +33,7 @@ sub init()
     m.epIndex = 0
     m.busy = false
     m.followed = false
+    m.generation = 0
     m.poster.observeField("loadStatus", "onPosterLoaded")
     drawButtons()
 end sub
@@ -89,6 +90,13 @@ sub candidateChanged()
     loadEpisodes()
 end sub
 
+sub cancelTasks()
+    m.generation = m.generation + 1
+    m.busy = false
+    if isValid(m.task) then m.task.control = "STOP"
+    if isValid(m.episodesTask) then m.episodesTask.control = "STOP"
+end sub
+
 sub loadEpisodes()
     c = m.top.candidate
     m.episodes = []
@@ -97,7 +105,7 @@ sub loadEpisodes()
     m.episodesWarning.text = tr("Loading episodes...")
     drawEpisodes()
     task = CreateObject("roSGNode", "IndieTask")
-    task.request = { action: "episodes", candidateId: c.id ?? c.LookupCI("candidate_id") ?? "" }
+    task.request = { action: "episodes", candidateId: c.id ?? c.LookupCI("candidate_id") ?? "", generation: m.generation }
     task.observeFieldScoped("response", "onEpisodesDone")
     task.control = "RUN"
     m.episodesTask = task
@@ -105,6 +113,7 @@ end sub
 
 sub onEpisodesDone(event as object)
     response = event.getData()
+    if isValid(response) and isValid(response.generation) and response.generation <> m.generation then return
     m.episodes = []
     if not isValid(response) or response.success <> true or not isValid(response.data)
         m.episodesWarning.text = tr("Episode list unavailable")
@@ -210,6 +219,8 @@ end sub
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
     if key = KeyCode.BACK
+        cancelTasks()
+        stopLoadingSpinner()
         m.global.sceneManager.callFunc("popScene")
         return true
     end if
@@ -268,15 +279,16 @@ sub startFollow()
     m.busyText = tr("Adding to library...")
     drawButtons()
     task = CreateObject("roSGNode", "IndieTask")
-    task.request = { action: "follow", candidateId: c.id }
+    task.request = { action: "follow", candidateId: c.id, generation: m.generation }
     task.observeFieldScoped("response", "onFollowDone")
     task.control = "RUN"
     m.task = task
 end sub
 
 sub onFollowDone(event as object)
-    m.busy = false
     response = event.getData()
+    if isValid(response) and isValid(response.generation) and response.generation <> m.generation then return
+    m.busy = false
     if isValid(response) and response.success = true
         m.followed = true
         m.status.text = tr("Added to library")
@@ -294,7 +306,7 @@ sub startPlay(ep as dynamic)
     m.status.text = tr("Downloading episode...")
     drawButtons()
     task = CreateObject("roSGNode", "IndieTask")
-    request = { action: "play", candidateId: c.id, title: c.title }
+    request = { action: "play", candidateId: c.id, title: c.title, generation: m.generation }
     if isValid(ep)
         request.season = ep.LookupCI("season")
         request.episode = ep.LookupCI("episode")
@@ -308,8 +320,10 @@ sub startPlay(ep as dynamic)
 end sub
 
 sub onPlayDone(event as object)
-    m.busy = false
     response = event.getData()
+    if isValid(response) and isValid(response.generation) and response.generation <> m.generation then return
+    m.busy = false
+    stopLoadingSpinner()
     drawButtons()
     if not isValid(response) or response.success <> true
         m.status.text = tr("Indiearr unavailable")
@@ -321,7 +335,7 @@ sub onPlayDone(event as object)
         node = CreateObject("roSGNode", "HomeData")
         node.id = response.episodeId
         node.type = "Episode"
-        node.json = { Id: response.episodeId, Type: "Episode" }
+        node.json = { Id: response.episodeId, Type: "Episode", MediaType: "Video", Name: m.top.candidate.title }
         m.top.quickPlayNode = node
     else if isValidAndNotEmpty(response.seriesId)
         node = CreateObject("roSGNode", "HomeData")

@@ -14,20 +14,21 @@ sub execute()
     end if
 
     action = request.action ?? ""
+    response = { success: false }
     if action = "discover"
         candidates = indiearr.SortedCandidates(indiearr.Discover(200), true)
-        m.top.response = { success: candidates.Count() > 0, candidates: candidates }
+        response = { success: candidates.Count() > 0, candidates: candidates }
     else if action = "episodes"
         got = indiearr.Episodes(request.candidateId)
-        m.top.response = { success: isValid(got), data: got }
+        response = { success: isValid(got), data: got }
     else if action = "follow"
         got = indiearr.Follow(request.candidateId)
-        m.top.response = { success: isValid(got) }
+        response = { success: isValid(got) }
     else if action = "play"
-        m.top.response = playCandidate(request)
-    else
-        m.top.response = { success: false }
+        response = playCandidate(request)
     end if
+    response.generation = request.LookupCI("generation")
+    m.top.response = response
 end sub
 
 ' Download-first: Indiearr grabs the episode, then the library item plays
@@ -38,12 +39,12 @@ function playCandidate(request as object) as object
 
     title = request.title ?? ""
     for attempt = 1 to 6
-        found = getJson(APIRequest("/Items", {
+        found = getJsonWithin(APIRequest("/Items", {
             searchTerm: title,
             IncludeItemTypes: "Series,Episode",
             Recursive: "true",
             Limit: "20"
-        }))
+        }), 5000)
         episodeId = ""
         seriesId = ""
         if isValid(found) and type(found.LookupCI("Items")) = "roArray"
