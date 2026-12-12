@@ -457,6 +457,12 @@ namespace settingsSync
             if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
             if mapping.rokuKey = "ui.posterSize" then continue for
             if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
+            if mapping.rokuKey = "ui.home.rowsStyle" then continue for
+            if mapping.rokuKey = "ui.cardFocusExpansion" then continue for
+            if mapping.rokuKey = "ui.home.modernRowsPadding" then continue for
+            if mapping.rokuKey = "ui.home.classicRowsPadding" then continue for
+            if mapping.rokuKey = "navbar.show_seerr" then continue for
+            if mapping.rokuKey = "navbar.show_shuffle" then continue for
             pluginValue = profile[mapping.pluginKey]
             if not isValid(pluginValue) then continue for
             if chainLookupReturn(mapping, "emptyKeepsLocal", false) and type(pluginValue) = "roArray" and pluginValue.Count() = 0 then continue for
@@ -639,6 +645,12 @@ namespace settingsSync
         if rokuKey = "ui.home.mergeContinueWatchingNextUp" then return invalid
         if rokuKey = "ui.posterSize" then return invalid
         if rokuKey = "ui.home.rowInfoOverlay" then return invalid
+        if rokuKey = "ui.home.rowsStyle" then return invalid
+        if rokuKey = "ui.cardFocusExpansion" then return invalid
+        if rokuKey = "ui.home.modernRowsPadding" then return invalid
+        if rokuKey = "ui.home.classicRowsPadding" then return invalid
+        if rokuKey = "navbar.show_seerr" then return invalid
+        if rokuKey = "navbar.show_shuffle" then return invalid
         if not settingsSync.IsSyncEnabled() then return invalid
 
         if Left(rokuKey, 10) = "seerr.row."
@@ -764,6 +776,12 @@ namespace settingsSync
             if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
             if mapping.rokuKey = "ui.posterSize" then continue for
             if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
+            if mapping.rokuKey = "ui.home.rowsStyle" then continue for
+            if mapping.rokuKey = "ui.cardFocusExpansion" then continue for
+            if mapping.rokuKey = "ui.home.modernRowsPadding" then continue for
+            if mapping.rokuKey = "ui.home.classicRowsPadding" then continue for
+            if mapping.rokuKey = "navbar.show_seerr" then continue for
+            if mapping.rokuKey = "navbar.show_shuffle" then continue for
             if not chainLookupReturn(mapping, "receiveOnly", false)
                 current = settingsSync.StoredValue(mapping.rokuKey, userSettings)
                 if isValid(current)

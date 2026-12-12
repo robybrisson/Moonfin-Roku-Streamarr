@@ -5,7 +5,9 @@
 <component name="HomeRowTitle" extends="Group">
   <children>
     <Label id="icon" visible="false" vertAlign="center" />
-    <Label id="title" />
+    <Label id="title" color="#FFFFFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="34" />
+    </Label>
     <Group id="summary" visible="false">
       <Poster id="dotGlow" uri="pkg:/images/icons/circle.webp" width="24" height="24" blendColor="#22C55E" opacity="0.35" />
       <Poster id="dot" uri="pkg:/images/icons/circle.webp" width="14" height="14" translation="[5,5]" blendColor="#22C55E" />

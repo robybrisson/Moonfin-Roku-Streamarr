@@ -632,6 +632,8 @@ sub onLoadLibrariesComplete(msg as object)
     views = data.LookupCI("items")
     if isEmbyServer() then views = withoutHiddenViews(views, chainLookupReturn(m.global, "session.user.configuration.MyMediaExcludes", []))
     for each item in views
+        ' Streamarr fork: Streamarr library is plumbing, keep it out of nav
+        if LCase(item.LookupCI("name") ?? "") = "streamarr" then continue for
         libData = {
             id: item.LookupCI("Id"),
             name: item.LookupCI("name"),

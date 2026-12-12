@@ -124,7 +124,11 @@ end sub
 sub onSearchRowItemSelected()
     selectedItem = m.searchRow.selectedItem
     if isValid(selectedItem)
-        if selectedItem.isSeerrResult <> invalid and selectedItem.isSeerrResult = true
+        if selectedItem.isIndiearrResult <> invalid and selectedItem.isIndiearrResult = true
+            screen = CreateObject("roSGNode", "IndieDetailScreen")
+            screen.candidate = selectedItem.indiearrCandidate
+            m.global.sceneManager.callFunc("pushScene", screen)
+        else if selectedItem.isSeerrResult <> invalid and selectedItem.isSeerrResult = true
             ShowSeerrDetails(selectedItem)
         else
             m.top.selectedItem = selectedItem

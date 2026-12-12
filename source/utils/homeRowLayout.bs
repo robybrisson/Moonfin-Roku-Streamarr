@@ -592,7 +592,7 @@ namespace homeRowLayout
         if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v4"))
             set_user_setting("ui.home.mediaBarMode", "banner")
             set_user_setting("seerr.enabled", "true")
-            set_user_setting("navbar.show_seerr", "true")
+            set_user_setting("navbar.show_seerr", "false")
             set_user_setting("streamarr.fork.defaults.v4", "true")
         end if
 
@@ -604,6 +604,22 @@ namespace homeRowLayout
             set_user_setting("ui.posterSize", "large")
             set_user_setting("ui.home.mergeContinueWatchingNextUp", "true")
             set_user_setting("streamarr.fork.defaults.v5", "true")
+        end if
+
+        ' v6: tight Home, no focus expansion (Roby). Classic rows (v1) end the
+        ' modern/carousel focused-card widening and its info-room padding;
+        ' cardFocusExpansion off ends classic grow; row padding to minimum.
+        ' All device-local in settingsSync so the shared profile can't revert.
+        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v6"))
+            set_user_setting("ui.home.rowsStyle", "v1")
+            set_user_setting("ui.cardFocusExpansion", "false")
+            set_user_setting("ui.home.modernRowsPadding", "360")
+            set_user_setting("ui.home.classicRowsPadding", "10")
+            set_user_setting("screensaver.timeoutMinutes", "10")
+            ' Seerr is a source, not a screen; Surprise Me hidden too (Roby)
+            set_user_setting("navbar.show_seerr", "false")
+            set_user_setting("navbar.show_shuffle", "false")
+            set_user_setting("streamarr.fork.defaults.v6", "true")
         end if
 
         if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))

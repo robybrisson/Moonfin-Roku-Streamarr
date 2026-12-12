@@ -56,8 +56,11 @@ function getData()
 
     buckets = {}
     seerrItems = []
+    indieItems = []
     for each item in items
-        if item.isSeerrResult <> invalid and item.isSeerrResult = true
+        if item.isIndiearrResult <> invalid and item.isIndiearrResult = true
+            indieItems.push(item)
+        else if item.isSeerrResult <> invalid and item.isSeerrResult = true
             seerrItems.push(item)
         else if isValid(item.type)
             key = groupKeyFor(item.type)
@@ -106,6 +109,9 @@ function getData()
 
         if seerrItems.count() > 0
             appendRow(data, seerrName, seerrItems, searchGroups.ASPECT_POSTER)
+        end if
+        if indieItems.count() > 0
+            appendRow(data, "Indiearr", indieItems, searchGroups.ASPECT_POSTER)
         end if
     end if
 
