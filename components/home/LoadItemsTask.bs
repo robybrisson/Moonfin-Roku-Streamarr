@@ -3724,17 +3724,8 @@ function youtubeNetworkTile() as object
     tile.name = "YouTube"
     tile.title = "YouTube"
     tile.type = "IndiearrNetwork"
-    ' Artwork from the top indie candidate so the tile is not a blank card
-    pool = indiearr.SortedCandidates(indiearr.Discover(20))
-    if pool.Count() > 0
-        poster = toNormalizedString(pool[0].LookupCI("poster"))
-        if poster <> ""
-            tile.posterURL = poster
-            tile.widePosterURL = poster
-            tile.thumbnailURL = poster
-            tile.backdropURL = poster
-        end if
-    end if
+    ' White-on-black logo artwork, like the other network tiles
+    tile.posterURL = "pkg:/images/youtube-network-tile.png"
     return tile
 end function
 
