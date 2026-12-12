@@ -68,6 +68,7 @@ function editorRowsFor(kind as string, resetTo as dynamic) as object
     if kind = "rows"
         homeRowLayout.MigrateLegacySlots()
         homeRowLayout.MigrateSinceYouWatched()
+        homeRowLayout.MigrateStreamarrForkDefaults()
         stored = get_user_setting(homeRowLayout.ORDER_SETTING)
         off = buttonLayout.HiddenLookup(get_user_setting(homeRowLayout.HIDDEN_SETTING))
         if isValid(resetTo)

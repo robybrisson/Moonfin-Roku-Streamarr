@@ -2553,7 +2553,7 @@
             "settingName": "seerr.enabled",
             "glyph": "movie_filter",
             "type": "bool",
-            "default": "false"
+            "default": "true"
           },
           {
             "title": "NSFW Filter",
@@ -2604,6 +2604,20 @@
             "settingName": "seerr.accountSettings",
             "glyph": "account_circle_outlined",
             "children": []
+          }
+        ]
+      },
+      {
+        "title": "Streamarr",
+        "description": "Stream now, library later",
+        "children": [
+          {
+            "title": "Streamarr Address",
+            "description": "Where the Streamarr backend lives. Defaults to the Jellyfin server host on port 8902.",
+            "settingName": "streamarr.address",
+            "glyph": "movie_filter",
+            "type": "string",
+            "default": "http://192.168.1.100:8902"
           }
         ]
       },
@@ -10209,7 +10223,7 @@
             "settingName": "ui.itemdetail.style",
             "glyph": "movie_outlined",
             "type": "radio",
-            "default": "frost",
+            "default": "stage",
             "options": [
               {
                 "title": "Modern",

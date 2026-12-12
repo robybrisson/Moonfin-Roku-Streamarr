@@ -567,11 +567,75 @@ namespace homeRowLayout
         return rows
     end function
 
-    ' What a viewer who has never arranged anything starts with, matching the other clients.
-    ' Everything else in the catalogue is off until they turn it on.
+    ' Streamarr fork: the Home layout this fork ships with. Library rows first, then Seerr
+    ' Discover merged in by kind, Upcoming last. No Music rows, no My Library row (the left
+    ' nav carries libraries). Roku has no New Movies/New Series rows; Recently Added and
+    ' Popular cover that ground.
     function DefaultEnabled() as object
-        return ["resume", "nextup", "latestmedia"]
+        return ["resume", "nextup", "latestmedia", "seerr_trending", "seerr_recently_added", "seerr_popular_movies", "seerr_popular_series", "seerr_movie_genres", "seerr_series_genres", "seerr_networks", "seerr_studios", "seerr_upcoming_movies", "seerr_upcoming_series"]
     end function
+
+    ' Streamarr fork one-time migration. Stock fresh installs start with only
+    ' resume/nextup/latestmedia and write every other row to the hidden list, and a layout
+    ' pulled from the server profile can do the same, so Seerr Discover never appears.
+    ' Apply the fork layout once; after that, only re-apply if a pulled layout again leaves
+    ' every Seerr row off (suppression), never fighting a layout the viewer arranged with
+    ' Seerr rows in it. Sign-in and picked rows are untouched.
+    sub MigrateStreamarrForkDefaults()
+        placed = buttonLayout.ToIds(get_user_setting(homeRowLayout.ORDER_SETTING))
+        off = buttonLayout.ToIds(get_user_setting(homeRowLayout.HIDDEN_SETTING))
+
+        if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))
+            seerrOn = false
+            for each id in placed
+                if Left(LCase(id), 6) = "seerr_" and not inArray(off, id) then seerrOn = true
+            end for
+            if seerrOn then return
+        end if
+
+        order = homeRowLayout.DefaultEnabled()
+
+        ' Picked rows (collections/genres/playlists/sliders) keep their place after the fork rows
+        picked = homeRowLayout.DynamicLookup()
+        for each id in placed
+            if isValid(picked[LCase(id)]) and not inArray(order, id) and not inArray(off, id) then order.push(id)
+        end for
+
+        hidden = []
+        for each row in homeRowLayout.Catalogue()
+            if not inArray(order, row.id) then hidden.push(row.id)
+        end for
+        for each id in off
+            if isValid(picked[LCase(id)]) and not inArray(hidden, id) then hidden.push(id)
+        end for
+
+        set_user_setting(homeRowLayout.ORDER_SETTING, FormatJson(order))
+        set_user_setting(homeRowLayout.HIDDEN_SETTING, FormatJson(hidden))
+
+        ' Seerr Discover on, Stage details, matching the webOS fork
+        set_user_setting("seerr.enabled", "true")
+        toggles = homeRowLayout.RowToggles()
+        for each rowId in toggles
+            if Left(toggles[rowId], 10) = "seerr.row." then set_user_setting(toggles[rowId], "true")
+        end for
+        set_user_setting("ui.itemdetail.style", "stage")
+
+        ' Streamarr lives beside Jellyfin on the same host by default, so derive the
+        ' address from the server the viewer signed in to rather than shipping a LAN IP
+        if not isValidAndNotEmpty(get_user_setting("streamarr.address"))
+            server = homeRowLayout.ServerKey()
+            host = server
+            schemeEnd = Instr(1, server, "://")
+            if schemeEnd > 0 then host = Mid(server, schemeEnd + 3)
+            colon = Instr(1, host, ":")
+            if colon > 0 then host = Left(host, colon - 1)
+            slash = Instr(1, host, "/")
+            if slash > 0 then host = Left(host, slash - 1)
+            if host <> "" then set_user_setting("streamarr.address", "http://" + host + ":8902")
+        end if
+
+        set_user_setting("streamarr.fork.defaults.v1", "true")
+    end sub
 
     ' A row in neither list is one this app started offering after the viewer last arranged
     ' their layout, or one a layout from the server left out, and those start off.

@@ -35,9 +35,17 @@ sub begin(action as string)
         ShowRequestDialog(true, false)
     else if action = "seerrRequestCollection"
         ShowCollectionRequest()
-    else if action = "seerrRequest"
-        ' One button covers both tracks, so the dialog carries the switch between them
+    else if action = "seerrRequestOptions"
+        ' The full sheet: quality track, seasons, advanced server/profile/folder
         ShowRequestDialog(false, seerrButtons.OffersBothTracks(details, m.top.mediaType))
+    else if action = "seerrRequest"
+        ' Streamarr fork: Add to library is one click. HD at Seerr's default profile
+        ' (Flexible 1080p), all seasons unless a season page asked for its own.
+        m.oneClickAdd = true
+        startLoadingSpinner()
+        seasons = []
+        if m.top.requestSeason > 0 then seasons = [m.top.requestSeason]
+        SubmitRequest({ is4k: false, seasons: seasons })
     else if action = "seerrWatchlist"
         ToggleWatchlist()
     else if action = "seerrReportIssue"
@@ -814,9 +822,12 @@ end sub
 ' A request that goes through reads the title again quietly, and one that doesn't says why
 sub onRequestSubmitted(event as object)
     response = event.getData()
+    if m.oneClickAdd = true then stopLoadingSpinner()
+    m.oneClickAdd = false
     if isValid(response) and response.success = true
+        showItemMenuToast(tr("Added to library"))
         m.top.requestCompleted = true
         return
     end if
-    showItemMenuToast(FailureText(response, tr("Request failed")))
+    showItemMenuToast(FailureText(response, tr("Could not add to library")))
 end sub
