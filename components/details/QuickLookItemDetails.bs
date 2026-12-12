@@ -740,7 +740,7 @@ end sub
 ' The row slides only as far as it takes to show the focused card
 sub focusSeason(index as integer)
     m.seasonIndex = index
-    focusedInk = themeChrome.Token("onButtonFocused", "#000000FF")
+    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF"))
     for i = 0 to m.seasonParts.count() - 1
         part = m.seasonParts[i]
         focused = i = index
@@ -760,7 +760,7 @@ end sub
 sub showOpenFocus(focused as boolean)
     showSolidFocus(m.openFill, m.openBorder, focused, 0.25)
     m.openFill.opacity = focused ? 0.95 : 0
-    ink = focused ? themeChrome.Token("onButtonFocused", "#000000FF") : "#FFFFFF"
+    ink = focused ? themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF")) : "#FFFFFF"
     m.openLabel.color = ink
     m.openChevron.blendColor = ink
 end sub

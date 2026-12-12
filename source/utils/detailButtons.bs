@@ -147,6 +147,15 @@ namespace detailButtons
             buttonGroup.observeField("focusedChild", "onButtonFocusChanged")
             m.keptModernButtons[config.id] = buttonGroup
         end if
+        ' A kept button carries its last page's state; reset it so a focused/
+        ' leading/span pill from another title can't render dark-on-dark here
+        buttonGroup.highlighted = false
+        buttonGroup.leading = false
+        buttonGroup.labelBelow = false
+        buttonGroup.frosted = false
+        buttonGroup.spanWidth = 0
+        buttonGroup.scaledRadius = 0
+        buttonGroup.scale = [1, 1]
         buttonGroup.iconUri = config.icon
         buttonGroup.labelText = config.label
         buttonGroup.detailText = config.detail ?? ""

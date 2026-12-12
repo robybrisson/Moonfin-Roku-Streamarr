@@ -118,7 +118,7 @@ sub markFocus(index as integer)
 
     m.focusIndex = index
     focusedFill = themeChrome.Token("buttonFocused", "#FFFFFF")
-    focusedInk = themeChrome.Token("onButtonFocused", "#000000FF")
+    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF"))
     ringColor = coreFocusColor()
     for i = 0 to m.rows.count() - 1
         row = m.rows[i]

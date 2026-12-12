@@ -53,7 +53,7 @@ namespace themeChrome
         chip.background = themeChrome.WithAlpha(themeChrome.Token("buttonNormal", "#FFFFFF", themeSettings), "0F")
         chip.focusBackground = themeChrome.WithAlpha(themeChrome.Token("buttonFocused", "#FFFFFF", themeSettings), "F2")
         chip.color = themeChrome.Token("onButtonNormal", "#FFFFFFFF", themeSettings)
-        chip.focusColor = themeChrome.Token("onButtonFocused", "#000000FF", themeSettings)
+        chip.focusColor = themeChrome.ContrastInk(chip.focusBackground, themeChrome.Token("onButtonFocused", "#000000FF", themeSettings))
         chip.borderColor = "#FFFFFF59"
         chip.focusBorderColor = coreFocusColor(themeSettings)
     end sub
@@ -74,6 +74,32 @@ namespace themeChrome
         if themeChrome.IsActive(themeSettings) then value = themeSettings[`ui.theme.${name}`]
 
         return formatSceneGraphColor(value, fallback)
+    end function
+
+    ' Ink that stays readable on a fill: a synced/custom theme can pair a dark
+    ' focused fill with dark ink (Play text invisible on its pill), so flip to
+    ' black or white when the pair's luminance is too close.
+    function ContrastInk(fill as string, ink as string) as string
+        fillLum = themeChrome.ColorLuminance(fill)
+        inkLum = themeChrome.ColorLuminance(ink)
+        if fillLum < 0 or inkLum < 0 then return ink
+        diff = fillLum - inkLum
+        if diff < 0 then diff = -diff
+        if diff >= 0.35 then return ink
+        if fillLum > 0.5 then return "#000000FF"
+        return "#FFFFFFFF"
+    end function
+
+    function ColorLuminance(color as string) as float
+        hex = color
+        if Left(hex, 1) = "#" then hex = Mid(hex, 2)
+        if Left(hex, 2) = "0x" or Left(hex, 2) = "0X" then hex = Mid(hex, 3)
+        if Len(hex) = 8 then hex = Mid(hex, 3)
+        if Len(hex) <> 6 then return -1
+        r = Val("&H" + Mid(hex, 1, 2)) / 255.0
+        g = Val("&H" + Mid(hex, 3, 2)) / 255.0
+        b = Val("&H" + Mid(hex, 5, 2)) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
     end function
 
     function SurfaceVariant() as string
@@ -372,8 +398,8 @@ namespace themeChrome
     end function
 
     function Contrast(a as object, b as object) as float
-        la = themeChrome.Luminance(a)
-        lb = themeChrome.Luminance(b)
+        la = themeChrome.ColorLuminance(a)
+        lb = themeChrome.ColorLuminance(b)
         if la < lb then return (lb + 0.05) / (la + 0.05)
         return (la + 0.05) / (lb + 0.05)
     end function

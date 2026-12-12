@@ -343,9 +343,12 @@ sub showPoster(itemData as object)
     end if
 
     url = external
+    m.posterRetry = ""
     m.posterFallbackUrl = ""
     if seriesId <> "" and seriesTag <> ""
         m.posterFallbackUrl = minimalistRules.ImageUrlFor(itemData, seriesId, ImageType.PRIMARY, seriesTag, width, m.posterHeight)
+    else if isValidAndNotEmpty(chainLookupReturn(itemData, "ParentBackdropItemId", "")) and isValidAndNotEmpty(chainLookupReturn(itemData, "ParentBackdropImageTags", invalid))
+        m.posterFallbackUrl = minimalistRules.ImageUrlFor(itemData, itemData.ParentBackdropItemId, ImageType.BACKDROP, itemData.ParentBackdropImageTags[0], width, m.posterHeight)
     end if
     if showsSeries
         url = m.posterFallbackUrl
@@ -368,7 +371,16 @@ end sub
 
 ' The favorite and watched badges and how far in it is, the way the other poster screens mark one
 sub onStagePosterLoaded()
-    if LCase(m.posterImage.loadStatus) = "failed" and isValidAndNotEmpty(m.posterFallbackUrl) and m.posterImage.uri <> m.posterFallbackUrl
+    if LCase(m.posterImage.loadStatus) <> "failed" then return
+    ' Retry chain: untagged own image (stale tag), then series poster/backdrop
+    uri = m.posterImage.uri
+    tagAt = Instr(1, uri, "Tag=")
+    if tagAt > 0 and m.posterRetry <> "untagged"
+        m.posterRetry = "untagged"
+        m.posterImage.uri = Left(uri, tagAt - 1)
+        return
+    end if
+    if isValidAndNotEmpty(m.posterFallbackUrl) and uri <> m.posterFallbackUrl
         m.posterImage.uri = m.posterFallbackUrl
     end if
 end sub
@@ -1026,6 +1038,7 @@ sub applyStageBackdrop()
     if amount > 1 then amount = 1
     if amount < 0 then amount = 0
     m.backdropScrim.opacity = STAGE_MIN_SCRIM + amount * STAGE_SCRIM_RANGE
+    if m.backdropScrim.opacity > 0.72 then m.backdropScrim.opacity = 0.72
     m.backdrop.visible = get_user_setting_bool("ui.itemdetail.showBackdrop", true)
     for each layer in [m.backdropVignette, m.backdropTopScrim, m.backdropBottomScrim, m.backdropLeftScrim]
         layer.visible = false

@@ -239,7 +239,7 @@ function chipLabel(parent as object, font as object, text as string, x as float,
 end function
 
 sub showFocus()
-    focusedInk = themeChrome.Token("onButtonFocused", "#000000FF")
+    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF"))
     for i = 0 to m.parts.count() - 1
         chip = m.parts[i]
         focused = i = m.top.focusIndex

@@ -110,7 +110,7 @@ sub applyRestingColours()
     themeSettings = themeChrome.UserSettings()
     m.bg.blendColor = themeChrome.Token("buttonNormal", "#FFFFFF", themeSettings)
     m.bg.opacity = RESTING_FILL_OPACITY
-    ink = themeChrome.Token("onButtonNormal", "#FFFFFFFF", themeSettings)
+    ink = themeChrome.ContrastInk("#101010FF", themeChrome.Token("onButtonNormal", "#FFFFFFFF", themeSettings))
     m.icon.blendColor = ink
     inkLabels(ink)
 end sub
@@ -252,7 +252,7 @@ sub onHighlightChanged()
         themeSettings = chainLookupReturn(currentSession, "user.settings", invalid)
         m.bg.blendColor = themeChrome.Token("buttonFocused", "#FFFFFF", themeSettings)
         m.bg.opacity = FOCUSED_FILL_OPACITY
-        ink = themeChrome.Token("onButtonFocused", "#000000FF", themeSettings)
+        ink = themeChrome.ContrastInk(m.bg.blendColor, themeChrome.Token("onButtonFocused", "#000000FF", themeSettings))
         m.icon.blendColor = ink
         inkLabels(ink)
         m.border.visible = false
