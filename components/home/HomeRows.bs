@@ -730,7 +730,11 @@ function getExpectedRowContribution(sectionName as string) as integer
 
         m.filteredLatest = []
         for each library in filterNodeArray(m.libraryData, "id", excludeList)
-            if not (isValid(library.json) and library.json.IsGameLibrary = true) then m.filteredLatest.push(library)
+            ' Streamarr fork Home law: Recently Added is movies/shows only. Music,
+            ' home-videos and photo libraries get no Home rows (they also pushed the
+            ' Seerr Discover rows far down the page, one row per library).
+            colType = LCase(toNormalizedString(library.collectionType ?? ""))
+            if (colType = "movies" or colType = "tvshows") and not (isValid(library.json) and library.json.IsGameLibrary = true) then m.filteredLatest.push(library)
         end for
 
         ' When merging, libraries sharing a collection type collapse into a single row. Recently

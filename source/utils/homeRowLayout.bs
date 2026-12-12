@@ -585,6 +585,17 @@ namespace homeRowLayout
         placed = buttonLayout.ToIds(get_user_setting(homeRowLayout.ORDER_SETTING))
         off = buttonLayout.ToIds(get_user_setting(homeRowLayout.HIDDEN_SETTING))
 
+        ' v4: Featured carousel (banner media bar) on top, then the row stack. The mode
+        ' is device-local in this fork (settingsSync neither pulls nor pushes it) so the
+        ' shared tv profile cannot change it under us. Seerr and its nav button are
+        ' forced on for existing signed-in profiles too, not just fresh installs.
+        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v4"))
+            set_user_setting("ui.home.mediaBarMode", "banner")
+            set_user_setting("seerr.enabled", "true")
+            set_user_setting("navbar.show_seerr", "true")
+            set_user_setting("streamarr.fork.defaults.v4", "true")
+        end if
+
         if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))
             seerrOn = false
             for each id in placed

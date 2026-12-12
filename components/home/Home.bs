@@ -8,6 +8,7 @@ import "pkg:/source/enums/ItemType.bs"
 import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/enums/TaskControl.bs"
 import "pkg:/source/utils/config.bs"
+import "pkg:/source/utils/homeRowLayout.bs"
 import "pkg:/source/utils/deviceCapabilities.bs"
 import "pkg:/source/utils/kidsMode.bs"
 import "pkg:/source/utils/misc.bs"
@@ -32,6 +33,10 @@ sub init()
     m.postTask = createObject("roSGNode", "PostTask")
 
     rowStackInit()
+
+    ' Streamarr fork defaults (incl. media bar off) must land before the media bar
+    ' decision below; the row build that also runs them happens too late for it
+    homeRowLayout.MigrateStreamarrForkDefaults()
 
     ' Initialize media bar enabled state using the shared helper in HomeRows
     m.isMediaBarEnabled = m.homeRows.callFunc("isFeaturedMediaEnabled")
