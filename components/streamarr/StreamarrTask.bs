@@ -1,0 +1,111 @@
+import "pkg:/source/api/baserequest.bs"
+import "pkg:/source/utils/misc.bs"
+import "pkg:/source/utils/streamarr.bs"
+
+sub init()
+    m.top.functionName = "execute"
+end sub
+
+sub execute()
+    request = m.top.request
+    if not isValid(request)
+        m.top.response = { success: false }
+        return
+    end if
+    action = request.action ?? ""
+    if action = "streams"
+        m.top.response = loadStreams(request)
+    else if action = "play"
+        m.top.response = playStream(request)
+    else if action = "status"
+        got = streamarr.Status(request.LookupCI("jobId"))
+        m.top.response = { success: isValid(got), data: got }
+    else
+        m.top.response = { success: false }
+    end if
+end sub
+
+' The episode to stream: the page's own when it stands for one, else the next
+' missing monitored episode, S01E01 when nothing says otherwise (LG parity).
+function loadStreams(request as object) as object
+    lookup = request.lookup
+    if lookup.isTv = true and lookup.season <= 0
+        lookup.season = 1
+        lookup.episode = 1
+        episodes = streamarr.Episodes(lookup.LookupCI("tvdbId"))
+        if type(episodes) = "roArray"
+            bestSeason = 999
+            bestEpisode = 999
+            for each ep in episodes
+                if ep.LookupCI("has_file") = false and ep.LookupCI("monitored") = true
+                    s = ep.LookupCI("season") ?? 999
+                    e = ep.LookupCI("episode") ?? 999
+                    if s < bestSeason or (s = bestSeason and e < bestEpisode)
+                        bestSeason = s
+                        bestEpisode = e
+                        lookup.episodeTitle = ep.LookupCI("title") ?? ""
+                    end if
+                end if
+            end for
+            if bestSeason <> 999
+                lookup.season = bestSeason
+                lookup.episode = bestEpisode
+            end if
+        end if
+    end if
+    got = streamarr.Streams(lookup)
+    if not isValid(got) or type(got.LookupCI("streams")) <> "roArray"
+        return { success: false, lookup: lookup }
+    end if
+    return { success: true, lookup: lookup, streams: got.streams, autoPick: got.LookupCI("auto_pick") }
+end function
+
+' Play the chosen stream; the backend buffers, writes the .strm, refreshes
+' Jellyfin and adds the title to the library. If the .strm item is not
+' indexed yet, poll Jellyfin search for it so playback still goes through
+' Jellyfin transcoding.
+function playStream(request as object) as object
+    lookup = request.lookup
+    got = streamarr.Play(lookup, request.infoHash ?? "")
+    if not isValid(got) then return { success: false }
+    itemId = got.LookupCI("jellyfin_item_id") ?? ""
+    if not isValidAndNotEmpty(itemId) and got.LookupCI("streamable") = true
+        itemId = findStreamItem(lookup)
+    end if
+    return {
+        success: isValidAndNotEmpty(itemId) or got.LookupCI("already_owned") = true,
+        itemId: itemId,
+        data: got
+    }
+end function
+
+function findStreamItem(lookup as object) as string
+    for attempt = 1 to 6
+        found = getJson(APIRequest("/Items", {
+            searchTerm: lookup.title,
+            Recursive: "true",
+            Limit: "30"
+        }))
+        if isValid(found) and type(found.LookupCI("Items")) = "roArray"
+            for each item in found.Items
+                path = item.LookupCI("Path") ?? ""
+                if Instr(1, LCase(path), ".strm") > 0
+                    if lookup.isTv <> true then return item.LookupCI("Id") ?? ""
+                    if item.LookupCI("ParentIndexNumber") = lookup.season and item.LookupCI("IndexNumber") = lookup.episode
+                        return item.LookupCI("Id") ?? ""
+                    end if
+                    ' .strm episodes may not carry season/episode numbers; title tag decides
+                    tag = "s" + Pad2(lookup.season) + "e" + Pad2(lookup.episode)
+                    if Instr(1, LCase(path), tag) > 0 then return item.LookupCI("Id") ?? ""
+                end if
+            end for
+        end if
+        sleep(3000)
+    end for
+    return ""
+end function
+
+function Pad2(n as integer) as string
+    if n < 10 then return "0" + n.ToStr()
+    return n.ToStr()
+end function

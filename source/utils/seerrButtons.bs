@@ -38,6 +38,10 @@ namespace seerrButtons
         offersHd = seerrButtons.Requestable(hdStatus)
         offers4k = seerrButtons.Requestable(status4k) and CanRequest4K(GetCurrentUserSeerrPermissions(), mediaType)
 
+        ' Streamarr fork: Play first — stream now via Streamarr (which also adds
+        ' the title to the library), stream sheet on press. LG parity.
+        offered.push(seerrButtons.Entry("streamarrPlay", "pkg:/images/icons/detail_play.webp", tr("Play"), "streamarrPlay"))
+
         ' Streamarr fork: Add to library is one click at the default (HD) profile. The 4K
         ' track and the full options sheet sit beside it, never in front of it.
         button = seerrButtons.TrackButton("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("HD"), hdStatus, offersHd, "seerrRequest")

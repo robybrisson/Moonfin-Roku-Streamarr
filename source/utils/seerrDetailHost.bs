@@ -180,6 +180,7 @@ sub startSeerrRequest(action as string, season = 0 as integer)
         m.seerrRequests = CreateObject("roSGNode", "SeerrRequestController")
         m.seerrRequests.observeField("requestCompleted", "onSeerrRequestCompleted")
         m.seerrRequests.observeField("watchlistState", "onSeerrWatchlistToggled")
+        m.seerrRequests.observeField("quickPlayNode", "onStreamarrQuickPlay")
         m.top.appendChild(m.seerrRequests)
     end if
 
@@ -261,6 +262,12 @@ sub onSeerrWatchlistToggled(event as object)
     m.seerrDetails.onUserWatchlist = event.getData()
     m.seerrRequests.details = m.seerrDetails
     m.top.seerrButtonsStale = true
+end sub
+
+' Streamarr Play resolved to a Jellyfin item; hand it to the scene player
+sub onStreamarrQuickPlay(event as object)
+    node = event.getData()
+    if isValid(node) and m.top.hasField("quickPlayNode") then m.top.quickPlayNode = node
 end sub
 
 sub onSeerrRequestCompleted()

@@ -1,0 +1,122 @@
+import "pkg:/source/utils/config.bs"
+import "pkg:/source/utils/misc.bs"
+
+' Streamarr client, mirroring the webOS fork. Play streams now and adds the
+' title to the library (Flexible 1080p) on the backend; playback goes through
+' the Jellyfin .strm item so Jellyfin transcodes codecs Roku can't handle
+' (DTS/TrueHD). Address auto-derived from the Jellyfin host unless Settings
+' overrides it. Every call fails soft.
+namespace streamarr
+
+    const PLACEHOLDER = "http://192.168.1.100:8902"
+
+    function BaseUrl() as string
+        configured = get_user_setting("streamarr.address")
+        if isValidAndNotEmpty(configured) and configured <> streamarr.PLACEHOLDER
+            while Right(configured, 1) = "/"
+                configured = Left(configured, Len(configured) - 1)
+            end while
+            return configured
+        end if
+        server = chainLookupReturn(m.global, "session.server.url", "")
+        if not isValidAndNotEmpty(server) then return ""
+        host = server
+        schemeEnd = Instr(1, server, "://")
+        if schemeEnd > 0 then host = Mid(server, schemeEnd + 3)
+        colon = Instr(1, host, ":")
+        if colon > 0 then host = Left(host, colon - 1)
+        slash = Instr(1, host, "/")
+        if slash > 0 then host = Left(host, slash - 1)
+        if host = "" then return ""
+        return "http://" + host + ":8902"
+    end function
+
+    function Request(method as string, path as string, body = invalid as dynamic, timeoutMs = 60000 as integer) as dynamic
+        base = streamarr.BaseUrl()
+        if base = "" then return invalid
+        transfer = CreateObject("roUrlTransfer")
+        port = CreateObject("roMessagePort")
+        transfer.SetMessagePort(port)
+        transfer.SetUrl(base + path)
+        transfer.AddHeader("Accept", "application/json")
+        if method = "POST"
+            transfer.AddHeader("Content-Type", "application/json")
+            payload = "{}"
+            if isValid(body) then payload = FormatJson(body)
+            if not transfer.AsyncPostFromString(payload) then return invalid
+        else
+            if not transfer.AsyncGetToString() then return invalid
+        end if
+        msg = Wait(timeoutMs, port)
+        if type(msg) <> "roUrlEvent" then return invalid
+        if msg.GetResponseCode() < 200 or msg.GetResponseCode() >= 300 then return invalid
+        text = msg.GetString()
+        if not isValidAndNotEmpty(text) then return invalid
+        return ParseJson(text)
+    end function
+
+    function Escape(value as dynamic) as string
+        return CreateObject("roUrlTransfer").Escape(streamarr.AsText(value))
+    end function
+
+    function Streams(lookup as object) as dynamic
+        path = "/api/streams?title=" + streamarr.Escape(lookup.title)
+        if isValidAndNotEmpty(lookup.LookupCI("imdb")) then path += "&imdb=" + streamarr.Escape(lookup.imdb)
+        if isValid(lookup.LookupCI("tmdbId")) and lookup.tmdbId > 0 then path += "&tmdb_id=" + lookup.tmdbId.ToStr()
+        if lookup.isTv = true
+            path += "&season=" + lookup.season.ToStr() + "&episode=" + lookup.episode.ToStr()
+        else
+            path += "&movie=1"
+        end if
+        return streamarr.Request("GET", path, invalid, 120000)
+    end function
+
+    ' wait_seconds bounds the backend buffer wait; the sheet polls status after
+    function Play(lookup as object, infoHash as string) as dynamic
+        body = { title: lookup.title, wait_seconds: 45 }
+        if isValidAndNotEmpty(lookup.LookupCI("imdb")) then body.imdb = lookup.imdb
+        if isValid(lookup.LookupCI("tmdbId")) and lookup.tmdbId > 0 then body.tmdb_id = lookup.tmdbId
+        if isValid(lookup.LookupCI("tvdbId")) and lookup.tvdbId > 0 then body.tvdb_id = lookup.tvdbId
+        if lookup.isTv = true
+            body.season = lookup.season
+            body.episode = lookup.episode
+        end if
+        if infoHash <> "" then body.info_hash = infoHash
+        return streamarr.Request("POST", "/api/play", body, 180000)
+    end function
+
+    function Status(jobId as dynamic) as dynamic
+        if not isValid(jobId) then return invalid
+        return streamarr.Request("GET", "/api/status?job_id=" + streamarr.Escape(jobId), invalid, 15000)
+    end function
+
+    function Episodes(tvdbId as dynamic) as dynamic
+        if not isValid(tvdbId) or tvdbId <= 0 then return invalid
+        return streamarr.Request("GET", "/api/episodes?tvdb_id=" + tvdbId.ToStr(), invalid, 30000)
+    end function
+
+    function FormatSize(bytes as dynamic) as string
+        n = Val(streamarr.AsText(bytes))
+        if n <= 0 then return ""
+        if n >= 1000000000 then return Str(Int(n / 10000000 + 0.5) / 100).Trim() + " GB"
+        if n >= 1000000 then return Int(n / 1000000 + 0.5).ToStr() + " MB"
+        return Int(n / 1000 + 0.5).ToStr() + " KB"
+    end function
+
+    function FormatSpeed(bytesPerSec as dynamic) as string
+        n = Val(streamarr.AsText(bytesPerSec))
+        if n <= 0 then return ""
+        if n >= 1000000 then return Str(Int(n / 100000 + 0.5) / 10).Trim() + " MB/s"
+        return Int(n / 1000 + 0.5).ToStr() + " KB/s"
+    end function
+
+    function AsText(value as dynamic) as string
+        if not isValid(value) then return ""
+        t = LCase(type(value))
+        if t = "string" or t = "rostring" then return value
+        if t = "integer" or t = "roint" or t = "rointeger" or t = "longinteger" then return value.ToStr()
+        if t = "float" or t = "rofloat" or t = "double" or t = "rodouble" then return Str(value).Trim()
+        return ""
+    end function
+
+end namespace

@@ -41,6 +41,7 @@ namespace buttonLayout
     ' what decides where a button nobody placed ends up.
     function DetailButtons() as object
         return [
+            { id: "streamarrPlay", label: "Play" },
             { id: "seerrRequest", label: "Add to Library" },
             { id: "seerrRequest4k", label: "Add to Library (4K)" },
             { id: "shuffle", label: "Shuffle" },
