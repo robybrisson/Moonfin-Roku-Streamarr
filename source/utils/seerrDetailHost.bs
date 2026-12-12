@@ -25,6 +25,13 @@ sub onSeerrTargetChanged()
     m.seerrDetailsTask.control = "RUN"
 end sub
 
+' Streamarr fork: a partly-available series still has library episodes to play.
+' Seerr's mediaInfo names the Jellyfin series, so its episodes can merge into
+' this page instead of the page pretending nothing is watchable.
+function seerrLibrarySeriesId() as string
+    return toString(chainLookupReturn(m.seerrDetails, "mediaInfo.jellyfinMediaId", ""))
+end function
+
 sub onSeerrDetailsLoaded(event as object)
     response = event.getData()
     if not response.success or not isValid(response.data)

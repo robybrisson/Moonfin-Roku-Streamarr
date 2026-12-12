@@ -246,6 +246,7 @@ sub loadSections()
         people = splitCastAndCrew(seerrPeople())
         m.sectionData.cast = people.cast
         m.sectionData.crew = people.crew
+        if isSeries() and seerrLibrarySeriesId() <> "" then startSeriesEpisodesTask(seerrLibrarySeriesId(), itemData, "onSeriesEpisodesLoaded")
         rebuildSections()
         return
     end if
@@ -537,7 +538,10 @@ sub addSections(itemData as object)
 
     startBlock("episodes")
     if m.top.seerrOnly
-        if isSeries() then addSeerrSeasons()
+        if isSeries()
+            if m.sectionData.episodes.count() > 0 then addEpisodes(true)
+            addSeerrSeasons()
+        end if
     else if isSeries() or isSeason()
         addEpisodes(true)
     else if isEpisode()

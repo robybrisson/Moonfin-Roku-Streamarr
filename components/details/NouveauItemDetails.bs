@@ -399,6 +399,7 @@ sub loadSections()
         people = splitCastAndCrew(seerrPeople())
         m.sectionData.cast = people.cast
         m.sectionData.crew = people.crew
+        if isSeries() and seerrLibrarySeriesId() <> "" then startSeriesEpisodesTask(seerrLibrarySeriesId(), itemData, "onSeriesEpisodesLoaded")
         rebuildSections()
         return
     end if
@@ -648,8 +649,9 @@ sub dropUnusedRails()
 end sub
 
 sub buildEpisodesSection()
-    ' A show only Seerr has lists the seasons it can be asked for
-    if m.top.seerrOnly
+    ' A show only Seerr has lists the seasons it can be asked for. A partly-available
+    ' show also lists its library episodes first, playable like a library page.
+    if m.top.seerrOnly and m.sectionData.episodes.count() = 0
         seasons = seerrSeasonNodes()
         if seasons.count() > 0 then addRail(posterSpec(tr("Seasons"), seasons, true, isSeerrAvailabilityBadgesEnabled()), "seerrSeason", seasons)
         return
@@ -708,6 +710,11 @@ sub buildEpisodesSection()
         cards: episodeCards(episodes),
         leadsSection: true
     }, "episode", episodes)
+
+    if m.top.seerrOnly
+        seasons = seerrSeasonNodes()
+        if seasons.count() > 0 then addRail(posterSpec(tr("Seasons"), seasons, true, isSeerrAvailabilityBadgesEnabled()), "seerrSeason", seasons)
+    end if
 end sub
 
 function episodeCards(episodes as object) as object

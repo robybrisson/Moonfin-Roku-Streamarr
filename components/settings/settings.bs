@@ -3635,10 +3635,10 @@ sub settingSelected()
                     { settingName: "tmdb.trendingtvdaily", title: "TMDb Trending TV Daily", id: "tmdb_trending_tv_daily" },
                     { settingName: "tmdb.trendingtvweekly", title: "TMDb Trending TV Weekly", id: "tmdb_trending_tv_weekly" },
                     { settingName: "tmdb.trendingallweekly", title: "TMDb Trending All Weekly", id: "tmdb_trending_all_weekly" },
-                    { settingName: "seerr.row.popular_movies", title: "Seerr Popular Movies", id: "seerr_popular_movies" },
-                    { settingName: "seerr.row.popular_tv", title: "Seerr Popular TV Shows", id: "seerr_popular_series" },
-                    { settingName: "seerr.row.upcoming_movies", title: "Seerr Upcoming Movies", id: "seerr_upcoming_movies" },
-                    { settingName: "seerr.row.upcoming_tv", title: "Seerr Upcoming TV Shows", id: "seerr_upcoming_series" }
+                    { settingName: "seerr.row.popular_movies", title: "Popular Movies", id: "seerr_popular_movies" },
+                    { settingName: "seerr.row.popular_tv", title: "Popular Series", id: "seerr_popular_series" },
+                    { settingName: "seerr.row.upcoming_movies", title: "Upcoming Movies", id: "seerr_upcoming_movies" },
+                    { settingName: "seerr.row.upcoming_tv", title: "Upcoming Series", id: "seerr_upcoming_series" }
                 ]
 
                 for each optInRow in optInRowOptions
@@ -3648,7 +3648,7 @@ sub settingSelected()
                 end for
 
                 if normalizeBoolSettingValue(getUserSettingValue("seerr.row.trending", false))
-                    filteredOptions.push({ title: "Seerr Trending", id: "seerr_trending" })
+                    filteredOptions.push({ title: "Trending", id: "seerr_trending" })
                 end if
 
                 radioOptions = filteredOptions
