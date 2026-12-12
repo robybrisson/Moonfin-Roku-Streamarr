@@ -506,6 +506,10 @@ end sub
 ' Display What's New dialog to user with an OK button
 sub whatsNewDialog()
     if not isValid(m.scene) or isValid(m.scene.findNode("whatsNewOverlay")) then return
+    ' No notes for this version (fork builds bump past upstream) means no dialog,
+    ' rather than an empty panel over the page
+    notes = ReadAsciiFile("pkg:/source/static/whatsNew/" + m.global.app.version.ToStr().Trim() + ".md")
+    if notes.Trim() = "" then return
 
     dialog = createObject("roSGNode", "WhatsNewDialog")
     dialog.id = "whatsNewOverlay"
