@@ -1,7 +1,7 @@
 ' Fork-owned (streamarr-fork): hold menu hooks for the Minimalist detail screen.
 ' Imported by components/details/MinimalistItemDetails.bs, so it runs in that file's scope. Upstream never touches this file.
 
-' Up out of the tabs lands on the buttons, and down carries on into the rail
+' Holding OK on a season tab opens its hold menu.
 sub onSeasonHeld()
     index = m.seasonBar.heldIndex
     if index < 0 or index >= m.seasonNumbers.count() then return

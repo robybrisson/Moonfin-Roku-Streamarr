@@ -1,7 +1,7 @@
 ' Fork-owned (streamarr-fork): Stage detail screen poster and Seerr refresh handlers.
 ' Imported by components/details/StageItemDetails.bs, so it runs in that file's scope. Upstream never touches this file.
 
-' The favorite and watched badges and how far in it is, the way the other poster screens mark one
+' A poster that fails to load retries untagged, then falls back to the series art.
 sub onStagePosterLoaded()
     if LCase(m.posterImage.loadStatus) <> "failed" then return
     ' Retry chain: untagged own image (stale tag), then series poster/backdrop
