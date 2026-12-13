@@ -187,6 +187,7 @@ function layoutElement(element as object, y as integer) as integer
     if kind = "label" then return layoutLabel(element, y)
     if kind = "text" then return layoutLabel({ text: element.text, size: 14, color: "#FFFFFFB3", wrap: true }, y)
     if kind = "quota" then return layoutQuota(element, y)
+    if kind = "bar" then return layoutBar(element, y)
     if kind = "banner" then return layoutBanner(element, y)
     if kind = "field" then return layoutField(element, y)
     if kind = "buttons" then return layoutButtons(element, y)
@@ -403,6 +404,23 @@ function layoutLabel(element as object, y as integer) as integer
         label.ellipsizeOnBoundary = true
     end if
     return label.boundingRect().height
+end function
+
+' A thin progress bar across the body: element.value 0 to 1, filled in the accent.
+function layoutBar(element as object, y as integer) as integer
+    height = px(10)
+    group = m.body.createChild("Group")
+    group.translation = [m.bodyX, y]
+    addPoster(group, "pkg:/images/login/fill13.9.png", 0, 0, m.bodyWidth, height, "#FFFFFF26")
+    value = element.value ?? 0
+    if value < 0 then value = 0
+    if value > 1 then value = 1
+    filled = Int(m.bodyWidth * value)
+    if filled > 0
+        if filled < height then filled = height
+        addPoster(group, "pkg:/images/login/fill13.9.png", 0, 0, filled, height, m.accent)
+    end if
+    return height
 end function
 
 function layoutQuota(element as object, y as integer) as integer

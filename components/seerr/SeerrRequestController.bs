@@ -827,6 +827,7 @@ sub StartStreamarrRace()
     m.streamBusy = true
     m.streamIndex = -1
     m.streamLive = invalid
+    m.streamBar = -1
     m.streamStatusText = tr("Testing streams to find one that starts soon and keeps playing...")
     RenderStreamarrList()
     task = CreateObject("roSGNode", "StreamarrTask")
@@ -842,6 +843,7 @@ sub ShowStreamarrList()
     m.streamRacing = false
     m.streamBusy = false
     m.streamLive = invalid
+    m.streamBar = -1
     m.sheet.focusId = "cancel"
     ShowSheet([
         { kind: "spinner" },
@@ -908,6 +910,8 @@ sub RenderStreamarrList()
     if m.streamBusy
         elements.push({ kind: "spinner" })
         elements.push({ kind: "label", text: m.streamStatusText, size: 14, wrap: true, gap: 12 })
+        ' How full the start buffer is (the leading stream while racing)
+        if m.streamBar <> invalid and m.streamBar >= 0 then elements.push({ kind: "bar", value: m.streamBar, gap: 12 })
         ' Who is connected, the combined speed and the buffer still to go, live while it starts
         if type(m.streamLive) = "roArray"
             for each line in m.streamLive
@@ -981,6 +985,7 @@ sub StartStreamarrPlay(index as integer)
     task.observeField("response", "onStreamarrPlayed")
     task.observeField("progress", "onStreamarrProgress")
     m.streamLive = invalid
+    m.streamBar = -1
     task.control = TaskControl.RUN
     m.streamTask = task
     ' Buffering stats while the backend waits: poll the job once we know it
@@ -1007,6 +1012,7 @@ sub onStreamarrProgress(event as object)
         end if
     end if
     m.streamLive = lines
+    m.streamBar = streamarr.BufferFraction(data)
     RenderStreamarrList()
 end sub
 

@@ -213,6 +213,13 @@ namespace streamarr
         head = tr("Leading streams")
         if phase = "racing" then head = head + " · " + elapsed.ToStr() + "s"
         lines = [head]
+        ' The buffer the leading stream has so far, against what starting needs
+        buf = race.LookupCI("buffer")
+        if type(buf) = "roAssociativeArray"
+            got = streamarr.FormatSize(Val(streamarr.AsText(buf.LookupCI("downloaded"))))
+            if got = "" then got = "0 MB"
+            lines.push(tr("Buffered") + " " + got + " " + tr("of") + " " + streamarr.FormatSize(Val(streamarr.AsText(buf.LookupCI("need")))) + " " + tr("needed to start") + " · " + tr("leading stream"))
+        end if
         for each c in candidates
             bits = []
             name = ""
@@ -265,6 +272,30 @@ namespace streamarr
     ' The buffering screen's two lines from a /api/status "live" block: who is connected and the
     ' combined speed, then how much must still download before playback starts. A newer server
     ' sends its own target and ETA; for an older one the target is estimated as 50 MB.
+    ' How full the start buffer is, 0 to 1, for the bar: the leading stream's while racing,
+    ' then the picked one's. -1 when nothing is known yet.
+    function BufferFraction(live as dynamic) as float
+        if type(live) <> "roAssociativeArray" then return -1
+        race = live.LookupCI("race")
+        if type(race) = "roAssociativeArray" and race.LookupCI("phase") <> "picked"
+            buf = race.LookupCI("buffer")
+            if type(buf) <> "roAssociativeArray" then return -1
+            need = Val(streamarr.AsText(buf.LookupCI("need")))
+            if need <= 0 then return -1
+            got = Val(streamarr.AsText(buf.LookupCI("downloaded")))
+        else
+            need = 52428800
+            if isValid(live.LookupCI("buffer_target")) then need = Val(streamarr.AsText(live.buffer_target))
+            if need <= 0 then return -1
+            got = Val(streamarr.AsText(live.LookupCI("downloaded")))
+            if isValid(live.LookupCI("buffer_left")) then got = need - Val(streamarr.AsText(live.buffer_left))
+        end if
+        f = got / need
+        if f < 0 then f = 0
+        if f > 1 then f = 1
+        return f
+    end function
+
     function BufferLines(live as dynamic) as object
         if type(live) <> "roAssociativeArray" then return []
         race = live.LookupCI("race")
