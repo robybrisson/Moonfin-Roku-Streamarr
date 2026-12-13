@@ -164,7 +164,9 @@ namespace detailButtons
         buttonGroup.buttonIndex = buttonIndex
         ' Play, or Resume where there is somewhere to resume from, leads the row and grows to
         ' fit its label rather than scrolling it
-        buttonGroup.primary = buttonIndex = 0 and (config.id = "resumeButton" or config.id = "playButton")
+        ' Streamarr fork: the Streamarr Play that leads a Seerr title is a Play too, so it gets the
+        ' same white-pill-with-dark-ink focus (it was taking a synced theme's light ink on white)
+        buttonGroup.primary = buttonIndex = 0 and (config.id = "resumeButton" or config.id = "playButton" or config.id = "streamarrPlayButton")
         return buttonGroup
     end function
 

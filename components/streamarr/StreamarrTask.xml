@@ -3,5 +3,7 @@
     <interface>
         <field id="request" type="assocarray" />
         <field id="response" type="assocarray" alwaysNotify="true" />
+        <!-- Streamarr fork: the job's live torrent numbers on each poll while a stream starts -->
+        <field id="progress" type="assocarray" alwaysNotify="true" />
     </interface>
 </component>

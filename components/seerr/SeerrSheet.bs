@@ -135,7 +135,7 @@ sub render()
         m.panelBorder.visible = false
     else
         m.panelFill.uri = "pkg:/images/playback/panel33.9.png"
-        m.panelFill.blendColor = playbackOverlay.WithAlpha(surface, 230)
+        m.panelFill.blendColor = playbackOverlay.WithAlpha(surface, 255) ' Streamarr fork: solid, so the page behind no longer reads through the dialog
         m.panelBorder.uri = "pkg:/images/playback/panelborder33.9.png"
         m.panelBorder.blendColor = palette.chipBorder
         m.panelBorder.visible = true

@@ -120,6 +120,9 @@ namespace streamarr
             sleep(1500)
             st = streamarr.Status(jobId)
             if type(st) = "roAssociativeArray"
+                ' A task that asks for them gets the live numbers for its buffering screen
+                live = st.LookupCI("live")
+                if type(live) = "roAssociativeArray" and type(m.top) = "roSGNode" and m.top.hasField("progress") then m.top.progress = live
                 state = st.LookupCI("state")
                 if state = "ready"
                     result = st.LookupCI("result")
@@ -179,6 +182,51 @@ namespace streamarr
         if n <= 0 then return ""
         if n >= 1000000 then return Str(Int(n / 100000 + 0.5) / 10).Trim() + " MB/s"
         return Int(n / 1000 + 0.5).ToStr() + " KB/s"
+    end function
+
+    ' The buffering screen's two lines from a /api/status "live" block: who is connected and the
+    ' combined speed, then how much must still download before playback starts. A newer server
+    ' sends its own target and ETA; for an older one the target is estimated as 50 MB.
+    function BufferLines(live as dynamic) as object
+        if type(live) <> "roAssociativeArray" then return []
+        seeds = Val(streamarr.AsText(live.LookupCI("num_seeds")))
+        peers = Val(streamarr.AsText(live.LookupCI("num_peers")))
+        swarm = Val(streamarr.AsText(live.LookupCI("swarm_seeds"))) + Val(streamarr.AsText(live.LookupCI("swarm_peers")))
+        speedValue = Val(streamarr.AsText(live.LookupCI("dlspeed")))
+        speed = streamarr.FormatSpeed(speedValue)
+        if speed = "" then speed = "0 KB/s"
+        connected = tr("Connected to") + " " + Int(seeds).ToStr() + " " + tr("seeds and") + " " + Int(peers).ToStr() + " " + tr("peers")
+        if swarm > 0 then connected = connected + " (" + Int(swarm).ToStr() + " " + tr("in the swarm") + ")"
+        connected = connected + " · " + speed
+
+        downloaded = Val(streamarr.AsText(live.LookupCI("downloaded")))
+        target = 52428800
+        if isValid(live.LookupCI("buffer_target")) then target = Val(streamarr.AsText(live.buffer_target))
+        left = target - downloaded
+        if isValid(live.LookupCI("buffer_left")) then left = Val(streamarr.AsText(live.buffer_left))
+        if left < 0 then left = 0
+        done = target - left
+        doneText = streamarr.FormatSize(done)
+        if doneText = "" then doneText = "0 MB"
+        buffer = tr("Buffered") + " " + doneText + " " + tr("of") + " " + streamarr.FormatSize(target) + " " + tr("needed to start")
+        eta = -1
+        if live.DoesExist("start_eta")
+            if isValid(live.start_eta) then eta = Val(streamarr.AsText(live.start_eta))
+        else if left = 0
+            eta = 0
+        else if speedValue > 0
+            eta = Int(left / speedValue + 0.999)
+        end if
+        if left = 0
+            buffer = buffer + " · " + tr("almost ready")
+        else if eta < 0
+            buffer = buffer + " · " + tr("waiting for data")
+        else if eta >= 60
+            buffer = buffer + " · " + tr("about") + " " + Int(eta / 60).ToStr() + "m " + (Int(eta) mod 60).ToStr() + "s " + tr("to go")
+        else
+            buffer = buffer + " · " + tr("about") + " " + Int(eta).ToStr() + "s " + tr("to go")
+        end if
+        return [connected, buffer]
     end function
 
     function AsText(value as dynamic) as string

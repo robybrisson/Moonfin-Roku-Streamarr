@@ -113,7 +113,13 @@ sub applyRestingColours()
     ' Play/Resume rests on dark glass with white ink, like LG, whatever a
     ' synced theme pairs its normal-button tokens as
     ink = themeChrome.ContrastInk("#101010FF", themeChrome.Token("onButtonNormal", "#FFFFFFFF", themeSettings))
-    if m.top.primary then ink = "#FFFFFFFF"
+    if m.top.primary
+        ' Streamarr fork: a 22% wash of a light theme color under white ink washed out over bright
+        ' backdrops; Play rests on dark glass instead, as on LG
+        m.bg.blendColor = "#101010"
+        m.bg.opacity = 0.6
+        ink = "#FFFFFFFF"
+    end if
     m.icon.blendColor = ink
     inkLabels(ink)
 end sub
