@@ -21,6 +21,7 @@ sub execute()
         ' Play without choosing: the server races the best few streams as its
         ' indexers answer and keeps the fastest
         lookup = chooseEpisode(request.lookup)
+        m.top.progress = { lookup: lookup }
         response = playStream({ lookup: lookup, infoHash: "" })
         response.lookup = lookup
         m.top.response = response

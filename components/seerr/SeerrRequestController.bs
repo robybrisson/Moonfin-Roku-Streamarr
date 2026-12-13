@@ -827,7 +827,7 @@ sub StartStreamarrRace()
     m.streamBusy = true
     m.streamIndex = -1
     m.streamLive = invalid
-    m.streamStatusText = tr("Finding the fastest stream...")
+    m.streamStatusText = tr("Finding a stream that can start within a few minutes...")
     RenderStreamarrList()
     task = CreateObject("roSGNode", "StreamarrTask")
     task.request = { action: "race", lookup: m.streamLookup }
@@ -900,7 +900,7 @@ end function
 
 sub RenderStreamarrList()
     elements = []
-    if m.streamLookup.isTv = true
+    if m.streamLookup.isTv = true and m.streamLookup.season > 0
         ep = "S" + m.streamLookup.season.ToStr() + "E" + m.streamLookup.episode.ToStr()
         if isValidAndNotEmpty(m.streamLookup.LookupCI("episodeTitle")) then ep += " — " + m.streamLookup.episodeTitle
         elements.push({ kind: "subtitle", text: ep })
@@ -992,12 +992,18 @@ sub onStreamarrProgress(event as object)
     if m.sheetKind <> "streamarr" or not m.streamBusy then return
     if not event.getRoSGNode().isSameNode(m.streamTask) then return
     data = event.getData()
+    ' The episode the race is for, known once the task has picked it
+    if type(data) = "roAssociativeArray" and type(data.LookupCI("lookup")) = "roAssociativeArray"
+        m.streamLookup = data.lookup
+        RenderStreamarrList()
+        return
+    end if
     lines = streamarr.BufferLines(data)
     if lines.count() = 0 then return
     if m.streamRacing = true and type(data) = "roAssociativeArray"
         race = data.LookupCI("race")
         if type(race) = "roAssociativeArray" and race.LookupCI("phase") = "picked" and isValidAndNotEmpty(race.LookupCI("winner"))
-            m.streamStatusText = tr("Fastest stream found. Buffering") + " " + race.winner + "..."
+            m.streamStatusText = tr("Found one. Buffering") + " " + race.winner + "..."
         end if
     end if
     m.streamLive = lines
