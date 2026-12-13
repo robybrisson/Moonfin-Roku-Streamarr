@@ -1,0 +1,19 @@
+' Fork-owned (streamarr-fork): opens an Indiearr (YouTube) title on the stock detail screen.
+' Upstream never touches this file. See indieDetailFork.bs for how the screen fills it in.
+import "pkg:/source/utils/misc.bs"
+import "pkg:/source/utils/screenPicker.bs"
+
+namespace indieDetail
+    ' The detail screen the viewer's style picks for a series, set up for one Indiearr candidate.
+    ' Only Nouveau and Stage draw episode cards for a title outside the library, so another style
+    ' opens an Indiearr title on Stage. The caller observes and pushes it, as it did before.
+    function CreateScreen(candidate as object) as object
+        screenName = screenPicker.ScreenFor("series")
+        if not inArray(["NouveauItemDetails", "StageItemDetails"], screenName) then screenName = "StageItemDetails"
+        screen = CreateObject("roSGNode", screenName)
+        if screen.hasField("itemType") then screen.itemType = "series"
+        id = toString(candidate.id ?? candidate.LookupCI("candidate_id") ?? "")
+        screen.seerrTarget = { tmdbId: "indie-" + id, mediaType: "tv", source: "indie", candidate: candidate }
+        return screen
+    end function
+end namespace

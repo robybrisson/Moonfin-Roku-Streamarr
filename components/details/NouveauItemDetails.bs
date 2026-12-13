@@ -719,7 +719,7 @@ sub buildEpisodesSection()
     }, "episode", episodes)
     ' streamarr-fork
 
-    if m.top.seerrOnly
+    if m.top.seerrOnly and not isIndieTitle()
         seasons = seerrSeasonNodes()
         if seasons.count() > 0 then addRail(posterSpec(tr("Seasons"), seasons, true, isSeerrAvailabilityBadgesEnabled()), "seerrSeason", seasons)
     end if
@@ -1623,7 +1623,7 @@ sub selectRailItem()
     else if rail.kind = "episode" and isVirtualEpisode(item)
         ' Nothing in the library to play yet, so OK asks Seerr for the season;
         ' Options or a long-press OK marks the episode watched
-        startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
+        if not openVirtualEpisode(item) then startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
     else if rail.kind = "episode"
         ' The artwork plays it and the block underneath opens it, so the remote can
         ' do either without a menu in between

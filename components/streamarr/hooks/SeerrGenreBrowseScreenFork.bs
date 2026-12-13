@@ -1,5 +1,6 @@
 ' Fork-owned (streamarr-fork): the Indiearr (YouTube) catalogue inside the shared Seerr browse grid.
 ' Imported by components/seerr/SeerrGenreBrowseScreen.bs, so it runs in that file's scope. Upstream never touches this file.
+import "pkg:/source/streamarr/indieDetailOpen.bs"
 
 ' Streamarr fork: the YouTube Networks tile opens this grid on Indiearr's ranked catalogue, so
 ' YouTube looks like every other network. Indiearr has no Seerr sort or filters, so the Sort &
@@ -58,8 +59,7 @@ end sub
 sub openIndieTitle(node as object)
     candidate = node.indieCandidate
     if not isValid(candidate) then return
-    screen = CreateObject("roSGNode", "IndieDetailScreen")
-    screen.candidate = candidate
+    screen = indieDetail.CreateScreen(candidate)
     screen.observeFieldScoped("selectedItem", "onIndieRelaySelected")
     screen.observeFieldScoped("quickPlayNode", "onIndieRelayQuickPlay")
     m.global.sceneManager.callFunc("pushScene", screen)

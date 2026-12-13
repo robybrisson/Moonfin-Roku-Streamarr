@@ -15,6 +15,7 @@ sub onSeerrTargetChanged()
     if not isValid(target) or not isValidAndNotEmpty(target.tmdbId) then return
 
     m.top.seerrOnly = true
+    if indieTargetChanged(target) then return ' streamarr-fork: an Indiearr title
     EnsureSeerrPublicSettings()
     EnsureSeerrUserSettings()
 
@@ -129,6 +130,7 @@ function requestsSeerrSeason(item as dynamic) as boolean
 end function
 
 sub startSeerrRequest(action as string, season = 0 as integer)
+    if indieAction(action, season) then return ' streamarr-fork: Indiearr title actions
     if not isValid(m.seerrRequests)
         m.seerrRequests = CreateObject("roSGNode", "SeerrRequestController")
         m.seerrRequests.observeField("requestCompleted", "onSeerrRequestCompleted")

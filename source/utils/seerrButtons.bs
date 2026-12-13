@@ -24,6 +24,7 @@ namespace seerrButtons
     function Candidates(details as object, mediaType as string, arrQueue = invalid as dynamic) as object
         offered = []
         if not isValid(details) or mediaType = "person" then return offered
+        if details._indie = true then return seerrButtons.IndieActions(details) ' streamarr-fork: Indiearr title
         if mediaType = "collection"
             if seerrButtons.CollectionRequestable(details) then offered.push(seerrButtons.Entry("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("Add Collection to Library"), "seerrRequestCollection")) ' streamarr-fork: wording
             return offered

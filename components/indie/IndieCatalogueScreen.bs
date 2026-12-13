@@ -1,4 +1,5 @@
 import "pkg:/source/utils/misc.bs"
+import "pkg:/source/streamarr/indieDetailOpen.bs"
 
 sub init()
     m.top.overhangVisible = false
@@ -77,8 +78,7 @@ end sub
 sub onItemSelected()
     index = m.grid.itemSelected
     if index < 0 or index >= m.candidates.Count() then return
-    screen = CreateObject("roSGNode", "IndieDetailScreen")
-    screen.candidate = m.candidates[index]
+    screen = indieDetail.CreateScreen(m.candidates[index])
     screen.observeFieldScoped("selectedItem", "onRelaySelected")
     screen.observeFieldScoped("quickPlayNode", "onRelayQuickPlay")
     m.global.sceneManager.callFunc("pushScene", screen)

@@ -1,5 +1,6 @@
 ' Fork-owned (streamarr-fork): Indiearr cards and the YouTube network tile on Seerr's rows.
 ' Imported by source/utils/seerrHomeRows.bs. Upstream never touches this file.
+import "pkg:/source/streamarr/indieDetailOpen.bs"
 
 namespace seerrHomeRows
     ' Indiearr cards merged into Discover rows open the indie title page;
@@ -19,8 +20,7 @@ namespace seerrHomeRows
             return true
         end if
         if json.Indiearr = true and isValid(json.IndiearrCandidate)
-            screen = CreateObject("roSGNode", "IndieDetailScreen")
-            screen.candidate = json.IndiearrCandidate
+            screen = indieDetail.CreateScreen(json.IndiearrCandidate)
             if isValid(m.port)
                 screen.observeFieldScoped("selectedItem", m.port)
                 screen.observeField("quickPlayNode", m.port)

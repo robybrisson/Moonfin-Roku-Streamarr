@@ -764,6 +764,7 @@ end sub
 ' A series that's only in Seerr has nothing to play yet, so its seasons are cards that open the
 ' request dialog
 sub addSeerrSeasons()
+    if isIndieTitle() then return ' streamarr-fork: an Indiearr title's seasons are its tabs
     seasons = seerrSeasonList()
     if seasons.count() = 0 then return
     m.seerrSeasonsShown = true ' streamarr-fork
@@ -1672,7 +1673,7 @@ sub selectRailItem()
     if rail.kind = "episode" and isVirtualEpisode(item)
         ' Nothing in the library to play yet, so OK asks Seerr for the season;
         ' Options or a long-press OK marks the episode watched
-        startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
+        if not openVirtualEpisode(item) then startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
     else if rail.kind = "episode"
         ' The episode already on screen plays rather than opening its own page again
         if picksItemOnScreen(item)

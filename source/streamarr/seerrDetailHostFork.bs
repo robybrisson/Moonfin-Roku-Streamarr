@@ -5,6 +5,7 @@ import "pkg:/components/itemMenu/itemMenuToastHost.bs"
 import "pkg:/source/api/baserequest.bs"
 import "pkg:/source/utils/tvKeyboard.bs"
 import "pkg:/source/utils/virtualWatched.bs"
+import "pkg:/source/streamarr/indieDetailFork.bs"
 
 ' Sparse detail (no overview/backdrop) often means TMDB only holds it in the
 ' original language; refetch in that language and merge missing fields (LG parity).
@@ -81,6 +82,7 @@ sub setSeasonMarkedWatched(season as integer, watched as boolean)
     map = virtualWatched.SetSeasonWatched(virtualWatched.Read(), seerrTmdbId(), season, watched)
     virtualWatched.Write(map)
     refreshVirtualEpisodeWatched(season)
+    indieMirrorWatched(season, invalid, watched)
 end sub
 
 function toggleSeasonMarkedWatched(season as integer, episodeCount = 0 as integer) as boolean
@@ -107,6 +109,7 @@ function toggleVirtualEpisodeWatched(item as object) as boolean
     end if
     virtualWatched.Write(map)
     refreshVirtualEpisodeWatched(season)
+    indieMirrorWatched(season, episode, virtualWatched.IsEpisodeWatched(map, seerrTmdbId(), season, episode))
     return virtualWatched.IsEpisodeWatched(map, seerrTmdbId(), season, episode)
 end function
 
@@ -536,7 +539,7 @@ function openEpisodeHoldMenu(item as object, options = {} as object) as boolean
 
     entries = []
     itemId = toString(chainLookupReturn(item, "json.Id", ""))
-    if not isVirtualEpisode(item) and itemId <> "" and Left(itemId, 6) <> "seerr-"
+    if (not isVirtualEpisode(item) and itemId <> "" and Left(itemId, 6) <> "seerr-") or (isVirtualEpisode(item) and isIndieTitle())
         entries.push(holdMenuEntry("play", tr("Play"), "pkg:/images/icons/detail_play.webp"))
     end if
     if watched
@@ -621,6 +624,7 @@ end sub
 sub playHoldMenuEpisode(subject as object)
     item = subject.item
     if not isValid(item) then return
+    if openVirtualEpisode(item) then return
     if subject.playViaSelected = true and m.top.hasField("selected")
         m.top.selected = item
         return
@@ -773,6 +777,8 @@ end function
 ' a season the viewer has moved off is never drawn.
 sub fetchVirtualSeason(season as integer)
     if seerrTmdbId() = "" or season <= 0 then return
+    ' An Indiearr title's seasons are all cached when its page is built
+    if isIndieTitle() then return
     if m.virtualEpisodeFetching = virtualEpisodeCacheKey(season) then return
 
     if isValid(m.virtualEpisodeTask) then m.virtualEpisodeTask.unobserveField("response")

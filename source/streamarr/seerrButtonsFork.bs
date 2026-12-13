@@ -2,6 +2,14 @@
 ' Imported by source/utils/seerrButtons.bs. Upstream never touches this file.
 
 namespace seerrButtons
+    ' An Indiearr (YouTube) title: the same Play pill, then Add to Library, which reads In Library
+    ' once the series is followed. Both go to Indiearr (see indieDetailFork.bs).
+    function IndieActions(details as object) as object
+        followed = details._indieFollowed = true
+        add = seerrButtons.Toggled("seerrRequest", followed ? "pkg:/images/icons/check_white.webp" : "pkg:/images/icons/detail_request.webp", followed ? tr("In Library") : tr("Add to Library"), "seerrRequest", followed)
+        return [seerrButtons.Entry("streamarrPlay", "pkg:/images/icons/detail_play.webp", tr("Play"), "streamarrPlay"), add]
+    end function
+
     ' Play first, then one-click Add to library (HD), the 4K track, and More Options.
     ' Replaces stock's single Request button for titles that can still be requested.
     sub PushForkActions(offered as object, hdStatus as dynamic, status4k as dynamic, offersHd as boolean, offers4k as boolean)

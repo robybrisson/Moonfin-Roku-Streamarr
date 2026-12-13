@@ -17,7 +17,7 @@ Fork-owned (upstream never has these files, so they never conflict):
 | `source/streamarr/*.bs` | Fork logic pulled out of upstream `source/` files. `<name>Fork.bs` belongs to `source/.../<name>.bs` and is imported by it (same namespace where the upstream file uses one). |
 | `components/streamarr/hooks/*.bs` | Fork logic pulled out of upstream components. `<Component>Fork.bs` is imported by `<Component>.bs`, so it runs in that component's scope (`m` is the component). |
 | `components/streamarr/StreamarrTask.*` | Streamarr backend calls. |
-| `components/indie/*` | Indiearr (YouTube) catalogue, title page and task. |
+| `components/indie/*` | Indiearr (YouTube) catalogue and task. An Indiearr title opens on the stock detail screen (`source/streamarr/indieDetailOpen.bs`, filled in by `source/streamarr/indieDetailFork.bs`). |
 | `source/utils/streamarr.bs`, `source/utils/indiearr.bs`, `source/utils/virtualWatched.bs` | Fork helpers: Streamarr/Indiearr clients and synced watched marks for seasons the library doesn't hold. |
 | `images/youtube-network-tile.png`, `source/static/whatsNew/3.1.*.md` | Fork assets and release notes. |
 | `test/virtual-watched.bs` | Fork test. |
