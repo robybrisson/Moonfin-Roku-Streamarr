@@ -482,40 +482,29 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' at the overlay, for a press the bar never took.
     if key = KeyCode.OK and m.zone = "tabs"
         if press
-            m.seasonHoldClock = CreateObject("roTimespan")
             m.seasonHoldIndex = m.seasonBar.focusIndex
+            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.numbers.count()
+                armHoldMenu({ kind: "season", seasonNumber: m.numbers[m.seasonHoldIndex], options: { selectable: true } })
+            end if
             return true
         end if
-        heldMs = 0
-        if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
-        m.seasonHoldClock = invalid
+        if not holdMenuArmed() then return true
+        if disarmHoldMenu() then return true
         index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
         if index < 0 or index >= m.numbers.count() then return true
-        if heldMs >= 600
-            openSeasonHoldMenu(m.numbers[index], { selectable: true })
-        else
-            m.seasonBar.selectedIndex = index
-        end if
+        m.seasonBar.selectedIndex = index
         return true
     end if
     ' Holding OK on an episode row opens its menu; a short press plays it
     if key = KeyCode.OK and m.zone = "rows"
         if press
-            m.holdClock = CreateObject("roTimespan")
             m.holdEpisode = invalid
             if m.focusIndex < m.visuals.count() then m.holdEpisode = m.visuals[m.focusIndex].episode
+            if isValid(m.holdEpisode) then armHoldMenu({ kind: "episode", item: m.holdEpisode, options: { playViaSelected: true } })
             return true
         end if
-        heldMs = 0
-        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
-        m.holdClock = invalid
-        if isValid(m.holdEpisode)
-            if heldMs >= 600
-                openEpisodeHoldMenu(m.holdEpisode, { playViaSelected: true })
-            else
-                m.top.selected = m.holdEpisode
-            end if
-        end if
+        if not holdMenuArmed() then return true
+        if not disarmHoldMenu() and isValid(m.holdEpisode) then m.top.selected = m.holdEpisode
         return true
     end if
     if not press then return false

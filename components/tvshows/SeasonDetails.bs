@@ -666,19 +666,12 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' Holding OK on an episode opens its menu; a short press opens it.
     if key = KeyCode.OK and m.episodeList.isInFocusChain() and not m.overflowMenu.visible
         if press
-            m.holdClock = CreateObject("roTimespan")
             m.holdItem = getFocusedItem()
+            if isValid(m.holdItem) then armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
             return true
         end if
-        heldMs = 0
-        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
-        m.holdClock = invalid
-        focusedItem = m.holdItem ?? getFocusedItem()
-        if heldMs >= 600
-            if isValid(focusedItem) then openEpisodeHoldMenu(focusedItem)
-        else if isValid(focusedItem)
-            m.top.selectedItem = focusedItem
-        end if
+        if not holdMenuArmed() then return true
+        if not disarmHoldMenu() and isValid(m.holdItem) then m.top.selectedItem = m.holdItem
         return true
     end if
     if not press then return false
@@ -813,7 +806,16 @@ end sub
 ' their checks show the mark; Select Season is never offered here, the
 ' page already is the season.
 sub holdMenuChanged()
+    heldIndex = m.episodeList.itemFocused
+    listHadFocus = m.episodeList.isInFocusChain()
     updateObjects()
+    ' Replacing the list content resets its focus; put the remote back
+    if listHadFocus and isValid(m.episodeList.content) and m.episodeList.content.getChildCount() > 0
+        if heldIndex < 0 then heldIndex = 0
+        if heldIndex > m.episodeList.content.getChildCount() - 1 then heldIndex = m.episodeList.content.getChildCount() - 1
+        m.episodeList.jumpToItem = heldIndex
+        m.episodeList.setFocus(true)
+    end if
 end sub
 
 sub holdMenuSelectSeason(_seasonNumber as integer)

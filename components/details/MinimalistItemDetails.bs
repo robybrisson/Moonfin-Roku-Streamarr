@@ -500,10 +500,20 @@ end sub
 ' The hold menu's hooks (see seerrDetailHost). A show only Seerr has lists
 ' its seasons in the rail, so those redraw in the rail's place.
 sub holdMenuChanged()
+    heldStop = m.episodeRail.focusedStop
+    railHadFocus = m.episodeRail.isInFocusChain()
+    barHadFocus = m.seasonBar.visible and m.seasonBar.isInFocusChain()
     if m.railCards.count() > 0 and chainLookupReturn(m.railCards[0], "json.SeerrSeason", false) = true
         showSeerrSeasons()
     else
         rebuildEpisodes()
+    end if
+    ' The redraw must not move the remote: back to the same card, or the bar
+    if railHadFocus and heldStop >= 0
+        if heldStop > m.episodeRail.stopCount - 1 then heldStop = m.episodeRail.stopCount - 1
+        if heldStop >= 0 then m.episodeRail.callFunc("focusStop", heldStop)
+    else if barHadFocus
+        m.seasonBar.setFocus(true)
     end if
 end sub
 
@@ -824,48 +834,38 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' page, for a press the bar never took.
     if key = KeyCode.OK and m.seasonBar.visible and m.seasonBar.isInFocusChain() and not m.overflowMenu.visible and not m.extrasModal.visible
         if press
-            m.seasonHoldClock = CreateObject("roTimespan")
             m.seasonHoldIndex = m.seasonBar.focusIndex
+            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.seasonNumbers.count()
+                armHoldMenu({ kind: "season", seasonNumber: m.seasonNumbers[m.seasonHoldIndex], options: { selectable: true } })
+            end if
             return true
         end if
-        heldMs = 0
-        if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
-        m.seasonHoldClock = invalid
+        if not holdMenuArmed() then return true
+        if disarmHoldMenu() then return true
         index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
         if index < 0 or index >= m.seasonNumbers.count() then return true
-        if heldMs >= 600
-            openSeasonHoldMenu(m.seasonNumbers[index], { selectable: true })
-        else
-            m.seasonBar.selectedIndex = index
-            m.seasonBar.activated = index
-        end if
+        m.seasonBar.selectedIndex = index
+        m.seasonBar.activated = index
         return true
     end if
     ' Holding OK on an episode (or a Seerr season card) opens its menu;
     ' a short press still opens it, as before
     if key = KeyCode.OK and m.episodeRail.isInFocusChain() and not m.overflowMenu.visible and not m.extrasModal.visible
         if press
-            m.holdClock = CreateObject("roTimespan")
             index = m.episodeRail.focusedStop
             m.holdItem = invalid
             if index >= 0 and index < m.railCards.count() then m.holdItem = m.railCards[index]
-            return true
-        end if
-        heldMs = 0
-        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
-        m.holdClock = invalid
-        if heldMs < 600
-            openFocusedEpisode()
-            return true
-        end if
-        if isValid(m.holdItem)
-            item = m.holdItem
-            if chainLookupReturn(item, "json.SeerrSeason", false) = true
-                openSeasonHoldMenu(chainLookupReturn(item, "json.IndexNumber", 0))
-            else
-                openEpisodeHoldMenu(item)
+            if isValid(m.holdItem)
+                if chainLookupReturn(m.holdItem, "json.SeerrSeason", false) = true
+                    armHoldMenu({ kind: "season", seasonNumber: chainLookupReturn(m.holdItem, "json.IndexNumber", 0), options: {} })
+                else
+                    armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
+                end if
             end if
+            return true
         end if
+        if not holdMenuArmed() then return true
+        if not disarmHoldMenu() then openFocusedEpisode()
         return true
     end if
     if not press then return false

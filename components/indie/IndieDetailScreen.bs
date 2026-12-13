@@ -327,6 +327,12 @@ function indieSeasonWatched(season as integer) as boolean
     return count > 0
 end function
 
+sub onIndieHoldTimerFire()
+    if not isValid(m.holdEpisode) then return
+    m.holdFired = true
+    openIndieHoldMenu(m.holdEpisode)
+end sub
+
 sub openIndieHoldMenu(ep as object)
     if not isValid(ep) or isValid(m.indieHoldMenuPanel) then return
     season = ep.LookupCI("season") ?? 1
@@ -347,6 +353,7 @@ sub openIndieHoldMenu(ep as object)
     m.indieHoldMenuPanel.menuTitle = ep.LookupCI("title") ?? ""
     m.indieHoldMenuPanel.entries = entries
     m.indieHoldMenuPanel.returnFocus = m.buttons
+    m.indieHoldMenuPanel.requireOkRelease = true
     m.indieHoldMenuPanel.observeField("chosen", "onIndieHoldMenuChosen")
     m.indieHoldMenuPanel.observeField("dismissed", "onIndieHoldMenuDismissed")
     m.top.getScene().appendChild(m.indieHoldMenuPanel)
@@ -384,21 +391,31 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' Holding OK on an episode opens its menu; a short press plays it
     if key = KeyCode.OK and m.zone = 1
         if press
-            m.holdClock = CreateObject("roTimespan")
             m.holdEpisode = invalid
+            m.holdFired = false
             if m.episodes.Count() > 0 then m.holdEpisode = m.episodes[m.epIndex]
+            if isValid(m.holdEpisode)
+                if not isValid(m.holdTimer)
+                    m.holdTimer = CreateObject("roSGNode", "Timer")
+                    m.holdTimer.duration = 0.6
+                    m.holdTimer.repeat = false
+                    m.holdTimer.observeField("fire", "onIndieHoldTimerFire")
+                end if
+                m.holdTimer.control = "stop"
+                m.holdTimer.control = "start"
+            end if
             return true
         end if
-        heldMs = 0
-        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
-        m.holdClock = invalid
-        if isValid(m.holdEpisode)
-            if heldMs >= 600
-                openIndieHoldMenu(m.holdEpisode)
-            else if not m.busy
-                startPlay(m.holdEpisode)
-            end if
+        ' A release with nothing armed is the menu pick letting go; swallow it
+        if not isValid(m.holdEpisode) and m.holdFired <> true then return true
+        if isValid(m.holdTimer) then m.holdTimer.control = "stop"
+        if m.holdFired = true
+            m.holdFired = false
+            m.holdEpisode = invalid
+            return true
         end if
+        if isValid(m.holdEpisode) and not m.busy then startPlay(m.holdEpisode)
+        m.holdEpisode = invalid
         return true
     end if
     if not press then return false

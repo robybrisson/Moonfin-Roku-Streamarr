@@ -1569,6 +1569,9 @@ sub restoreFocus(zone as string, rail as integer, stopIndex as integer)
         if m.rails[rail].node.callFunc("focusStop", stopIndex >= 0 ? stopIndex : 0)
             m.focusZone = "rail"
             m.focusRail = rail
+            m.top.lastFocus = m.rails[rail].node
+            setLastFocus(m.rails[rail].node)
+            pinTo(sectionTopFor(rail))
             return
         end if
     end if
@@ -1582,7 +1585,12 @@ sub restoreFocus(zone as string, rail as integer, stopIndex as integer)
     end if
 
     if zone = "seasons" and m.seasonBar.visible
+        m.focusZone = "seasons"
+        m.focusRail = -1
         m.seasonBar.setFocus(true)
+        m.top.lastFocus = m.seasonBar
+        setLastFocus(m.seasonBar)
+        pinTo(m.seasonBar.translation[1])
         return
     end if
 
@@ -1845,21 +1853,18 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' bar's release being delivered back to it.
     if key = KeyCode.OK and m.focusZone = "seasons" and m.seasonBar.visible and not m.overflowMenu.visible
         if press
-            m.seasonHoldClock = CreateObject("roTimespan")
             m.seasonHoldIndex = m.seasonBar.focusIndex
+            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.seasonNumbers.count()
+                armHoldMenu({ kind: "season", seasonNumber: m.seasonNumbers[m.seasonHoldIndex], options: { selectable: true } })
+            end if
             return true
         end if
-        heldMs = 0
-        if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
-        m.seasonHoldClock = invalid
+        if not holdMenuArmed() then return true
+        if disarmHoldMenu() then return true
         index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
         if index < 0 or index >= m.seasonNumbers.count() then return true
-        if heldMs >= 600
-            openSeasonHoldMenu(m.seasonNumbers[index], { selectable: true })
-        else
-            m.seasonBar.selectedIndex = index
-            m.seasonBar.activated = index
-        end if
+        m.seasonBar.selectedIndex = index
+        m.seasonBar.activated = index
         return true
     end if
     ' Holding OK on a Seasons card opens the season menu; a short press
@@ -1869,19 +1874,12 @@ function onKeyEvent(key as string, press as boolean) as boolean
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
         if index >= 0 and index < rail.items.count()
             if press
-                m.seasonHoldClock = CreateObject("roTimespan")
                 m.seasonHoldItem = rail.items[index]
+                armHoldMenu({ kind: "season", seasonNumber: chainLookupReturn(m.seasonHoldItem, "json.IndexNumber", 0), options: {} })
                 return true
             end if
-            heldMs = 0
-            if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
-            m.seasonHoldClock = invalid
-            if heldMs >= 600
-                season = m.seasonHoldItem ?? rail.items[index]
-                openSeasonHoldMenu(chainLookupReturn(season, "json.IndexNumber", 0))
-            else
-                selectRailItem()
-            end if
+            if not holdMenuArmed() then return true
+            if not disarmHoldMenu() then selectRailItem()
             return true
         end if
     end if
@@ -1892,18 +1890,12 @@ function onKeyEvent(key as string, press as boolean) as boolean
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
         if index >= 0 and index < rail.items.count()
             if press
-                m.episodeHoldClock = CreateObject("roTimespan")
                 m.episodeHoldItem = rail.items[index]
+                armHoldMenu({ kind: "episode", item: m.episodeHoldItem, options: {} })
                 return true
             end if
-            heldMs = 0
-            if isValid(m.episodeHoldClock) then heldMs = m.episodeHoldClock.TotalMilliseconds()
-            m.episodeHoldClock = invalid
-            if heldMs >= 600
-                openEpisodeHoldMenu(m.episodeHoldItem ?? rail.items[index])
-                return true
-            end if
-            selectRailItem()
+            if not holdMenuArmed() then return true
+            if not disarmHoldMenu() then selectRailItem()
             return true
         end if
     end if

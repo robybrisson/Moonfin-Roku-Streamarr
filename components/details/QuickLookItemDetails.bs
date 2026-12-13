@@ -822,7 +822,6 @@ function onKeyEvent(key as string, press as boolean) as boolean
     ' press still picks it, as before
     if key = KeyCode.OK and not m.closing and (m.focusZone = "seasons" or (m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and (m.rails[m.focusRail].kind = "episode" or m.rails[m.focusRail].kind = "seerrSeason")))
         if press
-            m.holdClock = CreateObject("roTimespan")
             m.holdZone = m.focusZone
             m.holdSeasonIndex = m.seasonIndex
             m.holdRailKind = ""
@@ -833,26 +832,21 @@ function onKeyEvent(key as string, press as boolean) as boolean
                 index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
                 if index >= 0 and index < rail.items.count() then m.holdItem = rail.items[index]
             end if
+            if m.holdZone = "seasons"
+                if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
+                    armHoldMenu({ kind: "season", seasonNumber: m.seasons[m.holdSeasonIndex].number, options: { selectable: true } })
+                end if
+            else if isValid(m.holdItem)
+                if m.holdRailKind = "seerrSeason"
+                    armHoldMenu({ kind: "season", seasonNumber: m.holdItem.number, options: {} })
+                else
+                    armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
+                end if
+            end if
             return true
         end if
-        heldMs = 0
-        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
-        m.holdClock = invalid
-        if heldMs < 600
-            pickStop()
-            return true
-        end if
-        if m.holdZone = "seasons"
-            if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
-                openSeasonHoldMenu(m.seasons[m.holdSeasonIndex].number, { selectable: true })
-            end if
-        else if isValid(m.holdItem)
-            if m.holdRailKind = "seerrSeason"
-                openSeasonHoldMenu(m.holdItem.number)
-            else
-                openEpisodeHoldMenu(m.holdItem)
-            end if
-        end if
+        if not holdMenuArmed() then return true
+        if not disarmHoldMenu() then pickStop()
         return true
     end if
     if not press then return false

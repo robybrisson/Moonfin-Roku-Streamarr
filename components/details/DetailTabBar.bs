@@ -260,6 +260,9 @@ function onKeyEvent(key as string, press as boolean) as boolean
             m.holdClock = invalid
             return true
         end if
+        ' A release with no press timed here is the hold menu's pick letting
+        ' go over the bar; it must not activate the tab and redraw the page
+        if not isValid(m.holdClock) then return true
         heldMs = 0
         if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
         m.holdClock = invalid

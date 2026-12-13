@@ -243,6 +243,52 @@ sub notifyHoldMenuChanged()
     m.top.callFunc("holdMenuChanged")
 end sub
 
+' The hold timer: the menu opens while OK is still down, at 600ms, not on
+' the release. A screen arms it on the press with what the menu is for and
+' disarms it on the release; disarm answers true when the menu already
+' opened, so that release is swallowed instead of landing as a short press.
+' A release with nothing armed (the menu's own pick releasing over the
+' page) must likewise never read as a short press: it used to play the
+' episode the viewer had just marked watched.
+sub armHoldMenu(pending as object)
+    ' A repeat of the press already being timed is the same press; re-arming
+    ' would only push the menu later. A press after the menu opened is new.
+    if isValid(m.holdMenuPending) and m.holdMenuFired <> true then return
+    m.holdMenuPending = pending
+    m.holdMenuFired = false
+    if not isValid(m.holdMenuTimer)
+        m.holdMenuTimer = CreateObject("roSGNode", "Timer")
+        m.holdMenuTimer.duration = 0.6
+        m.holdMenuTimer.repeat = false
+        m.holdMenuTimer.observeField("fire", "onHoldMenuTimerFire")
+    end if
+    m.holdMenuTimer.control = "stop"
+    m.holdMenuTimer.control = "start"
+end sub
+
+function disarmHoldMenu() as boolean
+    if isValid(m.holdMenuTimer) then m.holdMenuTimer.control = "stop"
+    fired = m.holdMenuFired = true
+    m.holdMenuPending = invalid
+    m.holdMenuFired = false
+    return fired
+end function
+
+function holdMenuArmed() as boolean
+    return isValid(m.holdMenuPending) or m.holdMenuFired = true
+end function
+
+sub onHoldMenuTimerFire()
+    pending = m.holdMenuPending
+    if not isValid(pending) then return
+    m.holdMenuFired = true
+    if pending.kind = "season"
+        openSeasonHoldMenu(pending.seasonNumber, pending.options ?? {})
+    else
+        openEpisodeHoldMenu(pending.item, pending.options ?? {})
+    end if
+end sub
+
 sub holdWatchedToast(name as string, nowWatched as boolean)
     showItemMenuToast(name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
 end sub
@@ -627,6 +673,7 @@ sub showHoldMenu(title as string, entries as object, options as object)
     m.holdMenuPanel.menuTitle = title
     m.holdMenuPanel.entries = entries
     m.holdMenuPanel.returnFocus = returnFocus
+    m.holdMenuPanel.requireOkRelease = true
     m.holdMenuPanel.observeField("chosen", "onHoldMenuChosen")
     m.holdMenuPanel.observeField("dismissed", "onHoldMenuDismissed")
     m.top.getScene().appendChild(m.holdMenuPanel)
