@@ -91,6 +91,12 @@ sub RenderStreamarrList()
     if m.streamBusy
         elements.push({ kind: "spinner" })
         elements.push({ kind: "label", text: m.streamStatusText, size: 14, wrap: true, gap: 12 })
+        ' Who is connected, the combined speed and the buffer still to go, live while it starts
+        if type(m.streamLive) = "roArray"
+            for each line in m.streamLive
+                elements.push({ kind: "label", text: line, size: 14, wrap: true, gap: 6, color: "#FFFFFFD9" })
+            end for
+        end if
         items = [{ id: "cancel", label: tr("Cancel") }, { id: "keepWaiting", label: tr("Keep waiting"), primary: true }]
         if m.streamIndex + 1 < m.streamList.count()
             items.push({ id: "tryNext", label: tr("Try next stream") })
@@ -149,10 +155,22 @@ sub StartStreamarrPlay(index as integer)
         infoHash: m.streamList[index].LookupCI("infoHash") ?? ""
     }
     task.observeField("response", "onStreamarrPlayed")
+    task.observeField("progress", "onStreamarrProgress")
+    m.streamLive = invalid
     task.control = TaskControl.RUN
     m.streamTask = task
     ' Buffering stats while the backend waits: poll the job once we know it
     m.streamPolls = 0
+end sub
+
+' A poll's live numbers: redraw the busy sheet with them (focus stays where it was)
+sub onStreamarrProgress(event as object)
+    if m.sheetKind <> "streamarr" or not m.streamBusy then return
+    if not event.getRoSGNode().isSameNode(m.streamTask) then return
+    lines = streamarr.BufferLines(event.getData())
+    if lines.count() = 0 then return
+    m.streamLive = lines
+    RenderStreamarrList()
 end sub
 
 sub onStreamarrPlayed(event as object)

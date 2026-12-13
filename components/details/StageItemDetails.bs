@@ -165,7 +165,9 @@ sub init()
     m.seasonBar.segmentPadX = 24
     m.seasonBar.textSize = 24
     m.seasonBar.thumbColor = themeChrome.Accent()
-    m.seasonBar.thumbInk = themeChrome.OnAccent()
+    ' Streamarr fork: white on the default cyan is about 2.9:1, so the open season's word takes
+    ' near-black on a bright accent
+    m.seasonBar.thumbInk = themeChrome.ColorLuminance(m.seasonBar.thumbColor) > 0.45 ? "#0A0A0AFF" : "#FFFFFFFF"
     m.posterProgress.color = themeChrome.Accent()
 
     m.logoImage.observeField("loadStatus", "onStageLogoLoaded")

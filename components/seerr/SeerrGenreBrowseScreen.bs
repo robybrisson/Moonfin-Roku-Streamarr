@@ -768,7 +768,7 @@ end sub
 sub ShowSettingsDialog()
     size = PosterSize()
     elements = [
-        { kind: "heading", text: tr("Seerr Settings").Replace("Seerr", GetSeerrDisplayName()) },
+        { kind: "heading", text: tr("Settings") },
         { kind: "subtitle", text: tr("Poster Size") },
         { kind: "divider", color: "#FFFFFF14" }
     ]
