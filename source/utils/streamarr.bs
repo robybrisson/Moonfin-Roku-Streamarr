@@ -122,7 +122,18 @@ namespace streamarr
             if type(st) = "roAssociativeArray"
                 ' A task that asks for them gets the live numbers for its buffering screen
                 live = st.LookupCI("live")
-                if type(live) = "roAssociativeArray" and type(m.top) = "roSGNode" and m.top.hasField("progress") then m.top.progress = live
+                race = st.LookupCI("race")
+                if type(race) = "roAssociativeArray" and type(m.top) = "roSGNode" and m.top.hasField("progress")
+                    ' Race to play: the candidates until one wins, then that one's buffer
+                    if race.LookupCI("phase") = "picked" and type(live) = "roAssociativeArray"
+                        live.race = race
+                        m.top.progress = live
+                    else
+                        m.top.progress = { race: race }
+                    end if
+                else if type(live) = "roAssociativeArray" and type(m.top) = "roSGNode" and m.top.hasField("progress")
+                    m.top.progress = live
+                end if
                 state = st.LookupCI("state")
                 if state = "ready"
                     result = st.LookupCI("result")
@@ -184,11 +195,55 @@ namespace streamarr
         return Int(n / 1000 + 0.5).ToStr() + " KB/s"
     end function
 
+    ' "Finding the fastest stream": one line for the race, one per candidate
+    ' (★ marks the one ahead), from /api/status "race".
+    function RaceLines(race as dynamic) as object
+        if type(race) <> "roAssociativeArray" then return []
+        found = Int(Val(streamarr.AsText(race.LookupCI("found"))))
+        phase = race.LookupCI("phase") ?? ""
+        candidates = race.LookupCI("candidates")
+        if type(candidates) <> "roArray" then candidates = []
+        if phase = "searching" or candidates.count() = 0
+            line = tr("Searching your indexers")
+            if found > 0 then line = line + " · " + found.ToStr() + " " + tr("found")
+            return [line]
+        end if
+        elapsed = Int(Val(streamarr.AsText(race.LookupCI("elapsed"))))
+        window = Int(Val(streamarr.AsText(race.LookupCI("window"))))
+        head = tr("Racing") + " " + candidates.count().ToStr() + " " + tr("streams")
+        if window > 0 and phase = "racing" then head = head + " · " + elapsed.ToStr() + "s " + tr("of") + " " + window.ToStr() + "s"
+        if found > 0 then head = head + " · " + found.ToStr() + " " + tr("found")
+        lines = [head]
+        for each c in candidates
+            bits = []
+            name = ""
+            if isValidAndNotEmpty(c.LookupCI("resolution")) then name = c.resolution
+            if isValidAndNotEmpty(c.LookupCI("group")) then name = name + (name = "" ? "" : " ") + c.group
+            if name = "" then name = tr("stream")
+            if c.LookupCI("leading") = true then name = "★ " + name
+            bits.push(name)
+            bits.push(Int(Val(streamarr.AsText(c.LookupCI("num_seeds")))).ToStr() + " " + tr("seeds") + ", " + Int(Val(streamarr.AsText(c.LookupCI("num_peers")))).ToStr() + " " + tr("peers"))
+            speed = streamarr.FormatSpeed(c.LookupCI("dlspeed"))
+            if speed = "" then speed = "0 KB/s"
+            bits.push(speed)
+            got = streamarr.FormatSize(c.LookupCI("downloaded"))
+            if got <> "" then bits.push(got)
+            line = ""
+            for each bit in bits
+                line = line + (line = "" ? "" : " · ") + bit
+            end for
+            lines.push(line)
+        end for
+        return lines
+    end function
+
     ' The buffering screen's two lines from a /api/status "live" block: who is connected and the
     ' combined speed, then how much must still download before playback starts. A newer server
     ' sends its own target and ETA; for an older one the target is estimated as 50 MB.
     function BufferLines(live as dynamic) as object
         if type(live) <> "roAssociativeArray" then return []
+        race = live.LookupCI("race")
+        if type(race) = "roAssociativeArray" and race.LookupCI("phase") <> "picked" then return streamarr.RaceLines(race)
         seeds = Val(streamarr.AsText(live.LookupCI("num_seeds")))
         peers = Val(streamarr.AsText(live.LookupCI("num_peers")))
         swarm = Val(streamarr.AsText(live.LookupCI("swarm_seeds"))) + Val(streamarr.AsText(live.LookupCI("swarm_peers")))
