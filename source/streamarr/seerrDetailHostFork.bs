@@ -685,6 +685,8 @@ end function
 ' Seerr has opens on its first season.
 function effectiveSeason(libraryNumbers as object, mergedNumbers as object, nextUpSeason as dynamic) as integer
     if isValid(m.pickedSeason) and virtualWatched.ContainsNumber(mergedNumbers, m.pickedSeason) then return m.pickedSeason
+    ' The oldest unwatched episode's season, downloaded or not
+    if isValid(nextUpSeason) and virtualWatched.ContainsNumber(mergedNumbers, nextUpSeason) then return nextUpSeason
     if libraryNumbers.count() > 0 then return nouveauLayout.EffectiveSeason(libraryNumbers, invalid, nextUpSeason)
     return nouveauLayout.EffectiveSeason(mergedNumbers, invalid, nextUpSeason)
 end function
@@ -768,6 +770,71 @@ function withMissingEpisodes(libraryBucket as object, virtualEpisodes as object)
         end if
     end for
     return merged
+end function
+
+' ===== Where a show opens =====
+'
+' A series opens on its oldest aired episode not yet watched, whether the
+' library holds it or not: the season selector on its season, the rail on it.
+
+function todayIsoDate() as string
+    return Left(CreateObject("roDateTime").ToISOString(), 10)
+end function
+
+' A library episode is on disk, so it has aired; a virtual one by its air date
+function episodeHasAired(item as dynamic) as boolean
+    if not isVirtualEpisode(item) then return true
+    aired = Left(toString(chainLookupReturn(item, "json.PremiereDate", "")), 10)
+    return aired <> "" and aired <= todayIsoDate()
+end function
+
+function episodeUnwatched(item as dynamic) as boolean
+    return chainLookupReturn(item, "json.UserData.Played", false) <> true and episodeHasAired(item)
+end function
+
+' The first card a rail should open on: its oldest aired unwatched episode, else -1
+function firstUnwatchedIndex(episodes as object) as integer
+    for i = 0 to episodes.count() - 1
+        if episodeUnwatched(episodes[i]) then return i
+    end for
+    return -1
+end function
+
+' The season holding the oldest aired unwatched episode. A library season is
+' judged by its own episodes, plus its gaps once Seerr's list is cached; a
+' season only Seerr has, by its episodes once cached, else by its air date and
+' the watched marks kept for it. invalid when nothing aired is left unwatched.
+function oldestUnwatchedSeason(buckets as object, numbers as object) as dynamic
+    if not virtualEpisodesEnabled() then return invalid
+    seerrSeasons = {}
+    for each season in seerrSeasonList()
+        seerrSeasons[season.number.toStr()] = season
+    end for
+    today = todayIsoDate()
+    watchedMap = invalid
+    for each number in numbers
+        if number <= 0 then continue for
+        library = buckets[number.toStr()] ?? []
+        cached = invalid
+        if isValid(m.virtualEpisodeCache) and m.virtualEpisodeCache.DoesExist(virtualEpisodeCacheKey(number)) then cached = m.virtualEpisodeCache[virtualEpisodeCacheKey(number)]
+        seasonRun = library
+        if isValid(cached)
+            if library.count() > 0
+                seasonRun = withMissingEpisodes(library, cached)
+            else
+                seasonRun = cached
+            end if
+        end if
+        if firstUnwatchedIndex(seasonRun) >= 0 then return number
+        if library.count() = 0 and not isValid(cached)
+            season = seerrSeasons[number.toStr()]
+            if isValid(season) and season.airDate <> "" and Left(season.airDate, 10) <= today
+                if not isValid(watchedMap) then watchedMap = virtualWatched.Read()
+                if not isSeasonMarkedWatched(number, season.episodeCount, watchedMap) then return number
+            end if
+        end if
+    end for
+    return invalid
 end function
 
 ' OK on an episode the library doesn't hold streams it through Streamarr,

@@ -717,6 +717,9 @@ sub addEpisodes(beside as boolean)
     if isEpisode()
         arrivedIn = nouveauLayout.SeasonOf(m.top.itemContent)
     else
+        arrivedIn = oldestUnwatchedSeason(grouped.buckets, m.seasonNumbers) ' streamarr-fork
+    end if
+    if not isValid(arrivedIn) and not isEpisode()
         for each episode in m.sectionData.episodes
             if chainLookupReturn(episode, "id", "") = m.sectionData.nextUpId
                 arrivedIn = nouveauLayout.SeasonOf(episode)
@@ -757,6 +760,11 @@ sub addEpisodes(beside as boolean)
     ' An episode's own season opens the rail on it, and any other season at its start
     card = m.episodeCard
     built = minimalistRules.EpisodeCards(episodes, card.width, currentId, m.top.seerrOnly, true)
+    ' streamarr-fork: a series or season opens its rail on the oldest aired unwatched episode
+    if currentId = ""
+        unwatchedAt = firstUnwatchedIndex(episodes)
+        if unwatchedAt >= 0 then built.startIndex = unwatchedAt
+    end if
     addRail({ title: "", component: "MinimalistEpisodeCard", gap: card.gap, cardSize: [card.width, card.height], stopsPerCard: 1, cards: built.cards, viewport: viewport, textScale: card.textScale, startIndex: built.startIndex }, "episode", episodes)
     tagRail(beside)
 end sub

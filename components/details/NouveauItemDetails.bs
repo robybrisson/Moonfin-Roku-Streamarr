@@ -668,12 +668,15 @@ sub buildEpisodesSection()
     end if
 
     nextUpSeason = invalid
-    for each episode in m.sectionData.episodes
-        if chainLookupReturn(episode, "id", "") = m.sectionData.nextUpId
-            nextUpSeason = nouveauLayout.SeasonOf(episode)
-            exit for
-        end if
-    end for
+    if isSeries() then nextUpSeason = oldestUnwatchedSeason(grouped.buckets, m.seasonNumbers) ' streamarr-fork
+    if not isValid(nextUpSeason)
+        for each episode in m.sectionData.episodes
+            if chainLookupReturn(episode, "id", "") = m.sectionData.nextUpId
+                nextUpSeason = nouveauLayout.SeasonOf(episode)
+                exit for
+            end if
+        end for
+    end if
 
     m.activeSeason = effectiveSeason(grouped.numbers, m.seasonNumbers, nextUpSeason) ' streamarr-fork
 
