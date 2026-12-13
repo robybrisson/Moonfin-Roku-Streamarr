@@ -827,7 +827,7 @@ sub StartStreamarrRace()
     m.streamBusy = true
     m.streamIndex = -1
     m.streamLive = invalid
-    m.streamStatusText = tr("Finding a stream that can start within a few minutes...")
+    m.streamStatusText = tr("Testing streams for about a minute to find one that starts soon and keeps playing...")
     RenderStreamarrList()
     task = CreateObject("roSGNode", "StreamarrTask")
     task.request = { action: "race", lookup: m.streamLookup }

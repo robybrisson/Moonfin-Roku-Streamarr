@@ -232,6 +232,8 @@ namespace streamarr
             else if c.LookupCI("need") <> invalid
                 bits.push(tr("no data yet"))
             end if
+            if c.LookupCI("keeps_up") = false then bits.push(tr("too slow to keep playing"))
+            if c.LookupCI("good") = true then bits.push("✓")
             line = ""
             for each bit in bits
                 line = line + (line = "" ? "" : " · ") + bit
