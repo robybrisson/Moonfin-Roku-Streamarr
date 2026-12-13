@@ -715,15 +715,71 @@ end function
 ' else Seerr's once fetched. An unfetched virtual season starts its fetch and
 ' draws nothing yet; the rail appears when the answer lands.
 function episodesForSeason(season as integer, libraryBucket as object) as object
-    if libraryBucket.count() > 0 then return libraryBucket
     if not virtualEpisodesEnabled() or seerrTmdbId() = "" then return libraryBucket
 
     cacheKey = virtualEpisodeCacheKey(season)
     if isValid(m.virtualEpisodeCache) and m.virtualEpisodeCache.DoesExist(cacheKey)
-        return m.virtualEpisodeCache[cacheKey]
+        if libraryBucket.count() = 0 then return m.virtualEpisodeCache[cacheKey]
+        return withMissingEpisodes(libraryBucket, m.virtualEpisodeCache[cacheKey])
     end if
+    ' A season the library partly holds draws its own episodes now and gains
+    ' the missing ones when Seerr's list lands
     fetchVirtualSeason(season)
-    return []
+    return libraryBucket
+end function
+
+' A partly held season: the library's episodes, plus Seerr's for the numbers
+' the library lacks that have already aired, in episode order
+function withMissingEpisodes(libraryBucket as object, virtualEpisodes as object) as object
+    held = {}
+    for each episode in libraryBucket
+        first = chainLookupReturn(episode, "json.IndexNumber", invalid)
+        if isValid(first)
+            last = chainLookupReturn(episode, "json.IndexNumberEnd", first)
+            if not isValid(last) or last < first then last = first
+            for n = first to last
+                held[n.toStr()] = true
+            end for
+        end if
+    end for
+
+    today = Left(CreateObject("roDateTime").ToISOString(), 10)
+    merged = []
+    for each episode in libraryBucket
+        merged.push(episode)
+    end for
+    for each episode in virtualEpisodes
+        number = chainLookupReturn(episode, "json.IndexNumber", 0)
+        aired = Left(toString(chainLookupReturn(episode, "json.PremiereDate", "")), 10)
+        if not held.DoesExist(number.toStr()) and aired <> "" and aired <= today
+            ' Slot it in before the first library episode numbered after it
+            at = merged.count()
+            for i = 0 to merged.count() - 1
+                if chainLookupReturn(merged[i], "json.IndexNumber", 0) > number
+                    at = i
+                    exit for
+                end if
+            end for
+            merged.push(episode)
+            for i = merged.count() - 1 to at + 1 step -1
+                merged[i] = merged[i - 1]
+            end for
+            merged[at] = episode
+        end if
+    end for
+    return merged
+end function
+
+' OK on an episode the library doesn't hold streams it through Streamarr,
+' which also adds it to the library
+function streamVirtualEpisode(item as dynamic) as boolean
+    if not isVirtualEpisode(item) or seerrMediaType() <> "tv" then return false
+    season = chainLookupReturn(item, "json.ParentIndexNumber", 0)
+    episode = chainLookupReturn(item, "json.IndexNumber", 0)
+    if season <= 0 or episode <= 0 then return false
+    m.streamarrEpisode = { season: season, episode: episode }
+    startSeerrRequest("streamarrPlay")
+    return true
 end function
 
 ' Focus moving along the season selector: only the season it settles on is

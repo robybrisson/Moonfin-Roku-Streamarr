@@ -1621,8 +1621,8 @@ sub selectRailItem()
         playFromChapter(item)
     ' streamarr-fork
     else if rail.kind = "episode" and isVirtualEpisode(item)
-        ' Nothing in the library to play yet, so OK asks Seerr for the season;
-        ' Options or a long-press OK marks the episode watched
+        ' Nothing in the library to play yet, so OK streams it through Streamarr
+        ' (an Indiearr title downloads it); Options or a long-press OK marks it watched
         if not openVirtualEpisode(item) then startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
     else if rail.kind = "episode"
         ' The artwork plays it and the block underneath opens it, so the remote can

@@ -162,6 +162,12 @@ sub startSeerrRequest(action as string, season = 0 as integer)
             m.seerrRequests.initialSeason = json.IndexNumber ?? 0
         end if
     end if
+    ' streamarr-fork: Play on an episode the library doesn't hold streams that one
+    if isValid(m.streamarrEpisode)
+        m.seerrRequests.initialSeason = m.streamarrEpisode.season
+        m.seerrRequests.initialEpisode = m.streamarrEpisode.episode
+        m.streamarrEpisode = invalid
+    end if
     ' On Silo, Report Issue is only ever Silo's: a button left over from a status that was since
     ' cleared does nothing rather than open Seerr's form, which Silo answers as if filed
     if action = "seerrReportIssue" and isSiloServer() and not isValid(m.siloIssueStatus) then return

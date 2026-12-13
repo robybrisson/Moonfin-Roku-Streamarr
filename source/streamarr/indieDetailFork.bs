@@ -159,7 +159,8 @@ end function
 
 ' OK on an episode card. Answers true when it was an Indiearr episode, now downloading to play.
 function openVirtualEpisode(item as object) as boolean
-    if not isIndieTitle() or not isVirtualEpisode(item) then return false
+    if not isVirtualEpisode(item) then return false
+    if not isIndieTitle() then return streamVirtualEpisode(item)
     startIndiePlay(item)
     return true
 end function
