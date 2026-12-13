@@ -569,7 +569,7 @@ sub runAction(action as string)
         itemMenuShowArtwork(seasonMenuSubject())
     else if action = "adminControls"
         itemMenuShowIdentify(seasonMenuSubject(), false)
-    else if Left(action, 5) = "seerr"
+    else if Left(action, 5) = "seerr" or action = "streamarrPlay"
         startSeerrRequest(action)
     end if
 end sub

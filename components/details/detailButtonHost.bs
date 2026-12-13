@@ -89,7 +89,7 @@ end sub
 function cappedButtonCount(buttons as object, styleCap as object) as integer
     leading = 0
     for each button in buttons
-        if button.id <> "resumeButton" and button.id <> "restartButton" and button.id <> "playButton" and button.id <> "collectionItemsButton" and button.id <> "collectionsButton" and button.id <> "extrasButton" then exit for
+        if button.id <> "resumeButton" and button.id <> "restartButton" and button.id <> "playButton" and button.id <> "streamarrPlayButton" and button.id <> "collectionItemsButton" and button.id <> "collectionsButton" and button.id <> "extrasButton" then exit for
         leading++
     end for
 
@@ -382,8 +382,8 @@ sub addButton(config as object)
     ' so the Restart circle paired with Resume never shows as a second Play
     if config.id = "restartButton" then return
     ' A Seerr title has nothing in the library behind it, so only the actions that reach
-    ' Seerr itself are worth offering
-    if m.top.seerrOnly and Left(config.id, 5) <> "seerr" then return
+    ' Seerr itself are worth offering — plus Streamarr Play, which is the point of the page
+    if m.top.seerrOnly and Left(config.id, 5) <> "seerr" and config.id <> "streamarrPlayButton" then return
     appendButtonNode(config)
 end sub
 
@@ -626,7 +626,7 @@ sub handleButtonSelect()
 end sub
 
 sub runButtonAction(buttonAction as string)
-    if Left(buttonAction, 5) = "seerr"
+    if Left(buttonAction, 5) = "seerr" or buttonAction = "streamarrPlay"
         startSeerrRequest(buttonAction)
         return
     end if
