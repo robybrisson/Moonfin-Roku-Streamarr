@@ -9,8 +9,8 @@ namespace homeRowsPreview
 
     ' HomeRows' title band and the room it keeps under the cards, in Classic, in Modern and in a
     ' Modern row of widening cards, which grows for ratings
-    const TITLE_BAND = 56
-    const CLASSIC_ROOM = 118
+    const TITLE_BAND = 44
+    const CLASSIC_ROOM = 96
     const MODERN_ROOM = 123
     const MODERN_INFO_ROOM = 292
     const MODERN_RATINGS_ROOM = 14
