@@ -303,9 +303,8 @@ function seasonTabOptions(numbers as object) as object
     return options
 end function
 
-' "Season 28 of 28 - 3/5 watched", counting a virtual season's marks against
-' the episode count Seerr lists until its episodes have been fetched
-function seasonTabLabel(option as object, totalSeasons as integer, libraryBucket as object, watchedMap as object) as string
+' "Season 28 of 28" — LG shows no watched count on season labels
+function seasonTabLabel(option as object, totalSeasons as integer, libraryBucket as object, _watchedMap as object) as string
     number = option.id.ToInt()
     if libraryBucket.count() > 0 then return nouveauLayout.SeasonTabLabel(option.label, number, totalSeasons, libraryBucket)
 
@@ -314,12 +313,6 @@ function seasonTabLabel(option as object, totalSeasons as integer, libraryBucket
 
     text = option.label
     if totalSeasons > 1 and number > 0 then text = text + " of " + totalSeasons.toStr()
-    for each season in seerrSeasonList()
-        if season.number = number and season.episodeCount > 0
-            watched = virtualWatched.WatchedEpisodeCount(watchedMap, seerrTmdbId(), number, season.episodeCount)
-            text = text + " - " + watched.toStr() + "/" + season.episodeCount.toStr() + " watched"
-        end if
-    end for
     return text
 end function
 

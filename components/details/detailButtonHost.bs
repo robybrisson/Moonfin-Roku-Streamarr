@@ -378,6 +378,9 @@ sub updateButtonVisibility(itemData as object)
 end sub
 
 sub addButton(config as object)
+    ' Single Play in every style (LG parity): Resume/Play is the lead pill,
+    ' so the Restart circle paired with Resume never shows as a second Play
+    if config.id = "restartButton" then return
     ' A Seerr title has nothing in the library behind it, so only the actions that reach
     ' Seerr itself are worth offering
     if m.top.seerrOnly and Left(config.id, 5) <> "seerr" then return

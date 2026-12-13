@@ -31,6 +31,8 @@ sub init()
     idleTimer = m.top.findNode("idleTimer")
     idleTimer.observeField("fire", "onIdleTimer")
     idleTimer.control = "start"
+    m.spinnerTimer = m.top.findNode("spinnerTimer")
+    m.spinnerTimer.observeField("fire", "onSpinnerTimer")
 end sub
 
 sub noteActivity()
@@ -229,7 +231,18 @@ end sub
 
 ' Triggered when the isLoading boolean component field is changed
 sub isLoadingChanged()
-    m.spinner.visible = m.top.isLoading
+    ' LG shows skeletons, not a center spinner, so a fast load never flashes
+    ' one here either: only a load still running after 800ms earns the spinner
+    if m.top.isLoading
+        m.spinnerTimer.control = "start"
+    else
+        m.spinnerTimer.control = "stop"
+        m.spinner.visible = false
+    end if
+end sub
+
+sub onSpinnerTimer()
+    if m.top.isLoading then m.spinner.visible = true
 end sub
 
 sub onJumpToChange()

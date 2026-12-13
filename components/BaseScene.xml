@@ -21,6 +21,7 @@
       </Group>
     </Group>
     <Timer id="idleTimer" repeat="true" duration="5" />
+    <Timer id="spinnerTimer" repeat="false" duration="0.8" />
   </children>
   <interface>
     <field id="disableRemote" type="boolean" value="false" onchange="disableRemoteChanged" />

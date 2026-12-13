@@ -110,7 +110,10 @@ sub applyRestingColours()
     themeSettings = themeChrome.UserSettings()
     m.bg.blendColor = themeChrome.Token("buttonNormal", "#FFFFFF", themeSettings)
     m.bg.opacity = RESTING_FILL_OPACITY
+    ' Play/Resume rests on dark glass with white ink, like LG, whatever a
+    ' synced theme pairs its normal-button tokens as
     ink = themeChrome.ContrastInk("#101010FF", themeChrome.Token("onButtonNormal", "#FFFFFFFF", themeSettings))
+    if m.top.primary then ink = "#FFFFFFFF"
     m.icon.blendColor = ink
     inkLabels(ink)
 end sub
@@ -253,6 +256,12 @@ sub onHighlightChanged()
         m.bg.blendColor = themeChrome.Token("buttonFocused", "#FFFFFF", themeSettings)
         m.bg.opacity = FOCUSED_FILL_OPACITY
         ink = themeChrome.ContrastInk(m.bg.blendColor, themeChrome.Token("onButtonFocused", "#000000FF", themeSettings))
+        ' LG's focused Play is a white pill with near-black ink; force that
+        ' pair so a synced theme can never wash the word out
+        if m.top.primary
+            m.bg.blendColor = "#FFFFFF"
+            ink = "#0A0A12FF"
+        end if
         m.icon.blendColor = ink
         inkLabels(ink)
         m.border.visible = false
@@ -261,6 +270,7 @@ sub onHighlightChanged()
         m.borderFocus.blendColor = coreFocusColor(themeSettings)
         targetWidth = m.top.labelBelow ? m.collapsedWidth : expandedWidth
         m.labelOpacityInterp.keyValue = [m.text.opacity, m.top.labelBelow ? 0 : 1]
+        if m.top.primary and not m.top.labelBelow then m.labelOpacityInterp.keyValue = [1, 1]
         if not m.top.labelBelow then startMarquee()
     else
         stopMarquee()
@@ -269,6 +279,7 @@ sub onHighlightChanged()
         applyRestingColours()
         targetWidth = m.top.leading ? expandedWidth : m.collapsedWidth
         m.labelOpacityInterp.keyValue = [m.text.opacity, m.top.leading ? 1 : 0]
+        if m.top.primary and m.top.leading then m.labelOpacityInterp.keyValue = [1, 1]
     end if
 
     m.bgWidthInterp.keyValue = [m.bg.width, targetWidth]
@@ -317,7 +328,11 @@ sub drawFrosted()
 
         m.bg.width = width
         m.bg.opacity = 0.86
-        ink = themeChrome.Token("onButtonFocused", "#000000FF", themeSettings)
+        ink = themeChrome.ContrastInk(m.bg.blendColor, themeChrome.Token("onButtonFocused", "#000000FF", themeSettings))
+        if focused and m.top.primary
+            m.bg.blendColor = "#FFFFFF"
+            ink = "#0A0A12FF"
+        end if
         if not focused
             m.bg.blendColor = themeChrome.Accent(themeSettings)
             ink = themeChrome.OnAccent(themeSettings)
