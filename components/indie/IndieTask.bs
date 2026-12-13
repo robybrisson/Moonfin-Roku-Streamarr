@@ -49,21 +49,23 @@ function playCandidate(request as object) as object
         seriesId = ""
         if isValid(found) and type(found.LookupCI("Items")) = "roArray"
             for each item in found.Items
-                if item.LookupCI("Type") = "Episode"
+                if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
+            end for
+            for each item in found.Items
+                if item.LookupCI("Type") = "Episode" and (seriesId = "" or item.LookupCI("SeriesId") = seriesId or item.LookupCI("SeriesName") = title)
                     wantSeason = request.LookupCI("season")
                     wantEpisode = request.LookupCI("episode")
                     if isValid(wantSeason) and isValid(wantEpisode)
-                        if item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode then episodeId = item.LookupCI("Id")
+                        if item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode and episodeId = "" then episodeId = item.LookupCI("Id")
                     else if episodeId = ""
                         episodeId = item.LookupCI("Id")
                     end if
                 end if
-                if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
             end for
         end if
         if episodeId <> "" then return { success: true, episodeId: episodeId, seriesId: seriesId }
         if seriesId <> "" and attempt = 6 then return { success: true, episodeId: "", seriesId: seriesId }
         sleep(3000)
     end for
-    return { success: true, episodeId: "", seriesId: "" }
+    return { success: false, episodeId: "", seriesId: "" }
 end function

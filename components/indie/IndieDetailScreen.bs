@@ -44,6 +44,10 @@ sub onPosterLoaded()
     end if
 end sub
 
+sub OnScreenClosed()
+    cancelTasks()
+end sub
+
 sub OnScreenShown(_isReturning = false as boolean)
     m.buttons.setFocus(true)
     m.top.lastFocus = m.buttons

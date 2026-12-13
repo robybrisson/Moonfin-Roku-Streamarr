@@ -10,6 +10,7 @@ sub init()
     m.status.font = fontOfSize(24, false)
     m.status.text = tr("Loading...")
     m.candidates = []
+    m.closed = false
     m.grid.content = CreateObject("roSGNode", "ContentNode")
     m.grid.observeField("itemSelected", "onItemSelected")
 
@@ -30,7 +31,13 @@ sub OnScreenShown(_isReturning = false as boolean)
     end if
 end sub
 
+sub OnScreenClosed()
+    m.closed = true
+    if isValid(m.task) then m.task.control = "STOP"
+end sub
+
 sub onDiscover(event as object)
+    if m.closed then return
     response = event.getData()
     if not isValid(response) or response.success <> true
         m.status.text = tr("Indiearr unavailable")

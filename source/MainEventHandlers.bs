@@ -930,12 +930,19 @@ sub onSelectedItemEvent(msg)
     end if
 
     if isValid(selectedItem)
-        ' Online recommendation cards open the Seerr detail screen
-        if seerrHomeRows.OpenCard(selectedItem) then return
+        ' Online recommendation cards open the Seerr detail screen. Clear the
+        ' debounce state first, or the same card can't be reopened after Back
+        if seerrHomeRows.OpenCard(selectedItem)
+            m.lastActiveScene = invalid
+            m.lastSelectedItemId = invalid
+            return
+        end if
 
         ' The upcoming rows' See All card opens the month grid at today
         if isValid(selectedItem.json) and isStringEqual(selectedItem.json.Type, "CalendarSeeAll")
             m.global.sceneManager.callFunc("pushScene", CreateObject("roSGNode", "CalendarMonthScreen"))
+            m.lastActiveScene = invalid
+            m.lastSelectedItemId = invalid
             return
         end if
 
@@ -944,6 +951,8 @@ sub onSelectedItemEvent(msg)
         ' page needs to show the release and its request state.
         if isValid(selectedItem.json) and isValid(selectedItem.json.CalendarDate)
             showCalendarRelease(selectedItem.json)
+            m.lastActiveScene = invalid
+            m.lastSelectedItemId = invalid
             return
         end if
 
