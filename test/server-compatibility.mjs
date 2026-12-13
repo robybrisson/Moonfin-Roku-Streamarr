@@ -87,6 +87,7 @@ const selections = {
     'source/utils/playbackFacts.bs': null,
     'source/utils/mediaBadges.bs': null,
     'source/utils/themeChrome.bs': null,
+    'source/streamarr/themeChromeFork.bs': null, // streamarr-fork: themeChrome's contrast helpers live here
     'source/utils/themeSpec.bs': null,
     'source/utils/screenLayout.bs': null,
     'source/api/ThemeStore.bs': null,
@@ -323,6 +324,8 @@ for (const name of ['Parse', 'ContainsNumber', 'CleanSeasons', 'CleanEpisodes', 
 }
 source += '\nend namespace\n';
 source += '\n' + await readFile('test/virtual-watched.bs', 'utf8');
+// streamarr-fork: settingsSync's device-local keys live in the fork's own file
+source += '\n' + await readFile('source/streamarr/settingsSyncFork.bs', 'utf8');
 // The shared theme fixtures and the built in themes, handed to the theme test as text since it can't read files
 const brsString = (text) => '"' + text.replaceAll('"', '""') + '"';
 const brsThemeTable = (name, entries) => `\nfunction ${name}() as object\n    return {\n${entries.map(([key, text]) => `        ${brsString(key)}: ${brsString(JSON.stringify(JSON.parse(text)))}`).join(',\n')}\n    }\nend function\n`;

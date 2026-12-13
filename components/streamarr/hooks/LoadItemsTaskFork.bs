@@ -1,0 +1,118 @@
+' Fork-owned (streamarr-fork): Indiearr cards merged into home rows and the YouTube network tile.
+' Imported by components/home/LoadItemsTask.bs, so it runs in that file's scope. Upstream never touches this file.
+
+import "pkg:/source/utils/indiearr.bs"
+
+' Indiearr candidates merged into the series Discover rows by metadata — no
+' separate Indiearr section. One indie card after every two Seerr titles,
+' capped at a third of the row, first slot always Seerr. Each row starts
+' further down the ranked list so rows do not repeat the same titles.
+function mergeIndieIntoRow(results as object, chartType as string) as object
+    offsets = { seerr_trending: 0, trending: 0, seerr_new_series: 6, newseries: 6, newtv: 6, seerr_popular_series: 12, popularseries: 12, seerr_upcoming_series: 18, upcomingseries: 18 }
+    if not offsets.DoesExist(chartType) or results.Count() = 0 then return results
+    limit = 20
+    pool = indiearr.SortedCandidates(indiearr.Discover(200))
+    offset = offsets[chartType]
+    if offset >= pool.Count() then offset = 0
+    indieCount = Int(limit / 3)
+    if indieCount > pool.Count() - offset then indieCount = pool.Count() - offset
+    if indieCount <= 0 then return results
+    seerrCount = limit - indieCount
+    if seerrCount > results.Count() then seerrCount = results.Count()
+    out = []
+    si = 0
+    ii = 0
+    while out.Count() < seerrCount + indieCount
+        for k = 1 to 2
+            if si < seerrCount and out.Count() < limit
+                out.push(results[si])
+                si = si + 1
+            end if
+        end for
+        if ii < indieCount and out.Count() < limit
+            out.push(indieCardNode(pool[offset + ii]))
+            ii = ii + 1
+        end if
+        if si >= seerrCount and ii >= indieCount then exit while
+        if si >= seerrCount
+            while ii < indieCount and out.Count() < limit
+                out.push(indieCardNode(pool[offset + ii]))
+                ii = ii + 1
+            end while
+            exit while
+        end if
+    end while
+    return out
+end function
+
+' An Indiearr candidate as a Home card, shaped like a Seerr card so the row
+' draws it without special cases. The candidate rides on the node so
+' selecting it can open the indie title page.
+function indieCardNode(candidate as object) as object
+    card = newHomeCard()
+    poster = toNormalizedString(candidate.LookupCI("poster"))
+    json = {
+        Id: "indiearr-" + candidate.id,
+        name: candidate.title,
+        Type: "Series",
+        Overview: toNormalizedString(candidate.LookupCI("plot")),
+        Indiearr: true,
+        IndiearrCandidate: candidate
+    }
+    year = candidate.LookupCI("year")
+    if isValid(year) and Val(toNormalizedString(year)) > 0 then json.ProductionYear = Val(toNormalizedString(year))
+    genres = candidate.LookupCI("genres")
+    if type(genres) = "roArray" and genres.Count() > 0 then json.Genres = genres
+    rating = Val(toNormalizedString(candidate.LookupCI("rating")))
+    if rating > 0 then json.CommunityRating = rating / 10
+    ' json first: setting it rebuilds the node and would drop external art
+    card.json = json
+    card.id = json.Id
+    card.name = candidate.title
+    card.type = "Series"
+    if poster <> ""
+        card.posterURL = poster
+        card.backdropURL = poster
+    end if
+    return card
+end function
+
+' The YouTube tile at the end of the Networks row — the one visible
+' Indiearr seam. Opens the ranked indie catalogue.
+function youtubeNetworkTile() as object
+    tile = newHomeCard()
+    tile.json = {
+        Id: "indiearr-network-youtube",
+        name: "YouTube",
+        Type: "IndiearrNetwork"
+    }
+    tile.id = "indiearr-network-youtube"
+    tile.name = "YouTube"
+    tile.title = "YouTube"
+    tile.type = "IndiearrNetwork"
+    ' White-on-black logo artwork, like the other network tiles
+    tile.posterURL = "pkg:/images/youtube-network-tile.png"
+    return tile
+end function
+
+' Like the LG client: resume items first (newest first), then Next Up (newest first)
+function resumeThenNextUp(results as object, resumeCount as integer) as object
+    resumeBlock = []
+    nextUpBlock = []
+    for i = 0 to results.Count() - 1
+        if i < resumeCount then resumeBlock.push(results[i]) else nextUpBlock.push(results[i])
+    end for
+    merged = sortServerResultsByDate(resumeBlock)
+    merged.Append(sortServerResultsByDate(nextUpBlock))
+    return merged
+end function
+
+' Networks with YouTube first, not buried after 22 networks; shown when Indiearr
+' answers health OR discover (merge rows prove discover on device)
+function networkTilesWithYoutube() as object
+    tiles = seerrTileRow("network")
+    if indiearr.Health() or indiearr.Discover(1).Count() > 0
+        tiles.Unshift(youtubeNetworkTile())
+    end if
+    return tiles
+end function

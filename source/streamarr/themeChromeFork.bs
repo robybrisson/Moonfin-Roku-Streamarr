@@ -1,0 +1,56 @@
+' Fork-owned (streamarr-fork): readable ink on theme fills (contrast helpers).
+' Imported by source/utils/themeChrome.bs, so it runs in that file's scope. Upstream never touches this file.
+
+namespace themeChrome
+
+    ' Ink that stays readable on a fill: a synced/custom theme can pair a dark
+    ' focused fill with dark ink (Play text invisible on its pill), so flip to
+    ' black or white when the pair's luminance is too close.
+    ' Fill/ink may come off a SceneGraph color field, which reads back as a
+    ' signed roInt, not the string that was written (passing that into a
+    ' string parameter crashed detail creation and froze the app in the
+    ' debugger), so both are taken as dynamic and normalized first
+    function ContrastInk(fill as dynamic, ink as dynamic) as string
+        inkText = themeChrome.ColorText(ink)
+        fillLum = themeChrome.ColorLuminance(fill)
+        inkLum = themeChrome.ColorLuminance(inkText)
+        if fillLum < 0 or inkLum < 0 then return inkText
+        diff = fillLum - inkLum
+        if diff < 0 then diff = -diff
+        if diff >= 0.35 then return inkText
+        if fillLum > 0.5 then return "#000000FF"
+        return "#FFFFFFFF"
+    end function
+
+    ' A color as "#RRGGBBAA" text, from a string or a color field's signed
+    ' roInt (0xFFFFFFF2 reads back as -14)
+    function ColorText(color as dynamic) as string
+        if type(color) = "String" or type(color) = "roString" then return color
+        if type(color) = "Integer" or type(color) = "roInt" or type(color) = "roInteger" or type(color) = "LongInteger" or type(color) = "roLongInteger"
+            value = color
+            if value < 0 then value = value + 4294967296&
+            digits = "0123456789ABCDEF"
+            hex = ""
+            for i = 1 to 8
+                hex = Mid(digits, (value mod 16) + 1, 1) + hex
+                value = value \ 16
+            end for
+            return "#" + hex
+        end if
+        return ""
+    end function
+
+    function ColorLuminance(color as dynamic) as float
+        hex = themeChrome.ColorText(color)
+        if Left(hex, 1) = "#" then hex = Mid(hex, 2)
+        if Left(hex, 2) = "0x" or Left(hex, 2) = "0X" then hex = Mid(hex, 3)
+        ' RRGGBBAA: alpha is the last pair, not the first
+        if Len(hex) = 8 then hex = Left(hex, 6)
+        if Len(hex) <> 6 then return -1
+        r = Val("&H" + Mid(hex, 1, 2)) / 255.0
+        g = Val("&H" + Mid(hex, 3, 2)) / 255.0
+        b = Val("&H" + Mid(hex, 5, 2)) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    end function
+
+end namespace

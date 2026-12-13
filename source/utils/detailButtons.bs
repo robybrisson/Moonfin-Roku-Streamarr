@@ -147,6 +147,7 @@ namespace detailButtons
             buttonGroup.observeField("focusedChild", "onButtonFocusChanged")
             m.keptModernButtons[config.id] = buttonGroup
         end if
+        ' streamarr-fork
         ' A kept button carries its last page's state; reset it so a focused/
         ' leading/span pill from another title can't render dark-on-dark here
         buttonGroup.highlighted = false

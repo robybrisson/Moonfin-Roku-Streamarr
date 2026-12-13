@@ -632,7 +632,7 @@ sub onLoadLibrariesComplete(msg as object)
     views = data.LookupCI("items")
     if isEmbyServer() then views = withoutHiddenViews(views, chainLookupReturn(m.global, "session.user.configuration.MyMediaExcludes", []))
     for each item in views
-        ' Streamarr fork: Streamarr library is plumbing, keep it out of nav
+        ' streamarr-fork: Streamarr library is plumbing, keep it out of nav
         if LCase(item.LookupCI("name") ?? "") = "streamarr" then continue for
         libData = {
             id: item.LookupCI("Id"),
@@ -719,14 +719,14 @@ sub collapseLibraries()
 end sub
 
 sub loadNavbarSettings()
-    ' Streamarr fork: Surprise Me hard-hidden in nav regardless of settings/profile
+    ' streamarr-fork: Surprise Me hard-hidden in nav regardless of settings/profile
     m.shuffleButtonEnabled = false
     m.favoritesButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_favorites"], invalid, true)
     m.genresButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_genres"], invalid, true)
     m.liveTvButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_livetv"], invalid, true)
     m.librariesEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_libraries"], invalid, true)
     m.librariesIndividually = parseBoolSetting(sessionNow().user.settings["navbar.show_libraries_individually"], invalid, false)
-    ' Streamarr fork: Seerr is a source, not a screen — hard-hidden in nav regardless of settings/profile
+    ' streamarr-fork: Seerr is a source, not a screen — hard-hidden in nav regardless of settings/profile
     m.seerrButtonEnabled = false
     m.messagesButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_messages"], invalid, false)
     m.friendsButtonEnabled = parseBoolSetting(sessionNow().user.settings["navbar.show_friends"], invalid, false)

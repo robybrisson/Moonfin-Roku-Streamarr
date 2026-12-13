@@ -1,0 +1,26 @@
+' Fork-owned (streamarr-fork): the Seerr action buttons the fork offers.
+' Imported by source/utils/seerrButtons.bs. Upstream never touches this file.
+
+namespace seerrButtons
+    ' Play first, then one-click Add to library (HD), the 4K track, and More Options.
+    ' Replaces stock's single Request button for titles that can still be requested.
+    sub PushForkActions(offered as object, hdStatus as dynamic, status4k as dynamic, offersHd as boolean, offers4k as boolean)
+        ' Streamarr fork: Play first — stream now via Streamarr (which also adds
+        ' the title to the library), stream sheet on press. LG parity.
+        offered.push(seerrButtons.Entry("streamarrPlay", "pkg:/images/icons/detail_play.webp", tr("Play"), "streamarrPlay"))
+
+        ' Streamarr fork: Add to library is one click at the default (HD) profile. The 4K
+        ' track and the full options sheet sit beside it, never in front of it.
+        button = seerrButtons.TrackButton("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("HD"), hdStatus, offersHd, "seerrRequest")
+        if isValid(button) then offered.push(button)
+
+        button = seerrButtons.TrackButton("seerrRequest4k", "pkg:/images/icons/detail_request.webp", tr("4K"), status4k, offers4k, "seerrRequest4k")
+        if isValid(button) then offered.push(button)
+
+        if offersHd or offers4k
+            options = seerrButtons.Entry("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("More Options"), "seerrRequestOptions")
+            options.config.id = "seerrRequestOptionsButton"
+            offered.push(options)
+        end if
+    end sub
+end namespace

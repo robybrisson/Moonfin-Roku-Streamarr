@@ -1,5 +1,7 @@
 import "pkg:/components/posterLabels/posterLabelsDraw.bs"
 import "pkg:/source/utils/seerrFacts.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/FrostItemDetailsFork.bs"
 
 ' Frost floats the title in a glass window over a blurred, dimmed copy of its own art. The buttons sit
 ' in a toolbar over the window's foot, and the title's parts are tabs in a bar under that. Only
@@ -607,20 +609,6 @@ end sub
 function tabSignature(tabs as object) as string
     return `${tabs.join(",")}|${tabSegments("seerr").join(",")}|${tabSegments("related").join(",")}`
 end function
-
-' The hold menu's hooks (see seerrDetailHost), over Nouveau's: a mark
-' redraws the pane the viewer is on, and Select Season is the chip's own
-' short press.
-sub holdMenuChanged()
-    buildPane()
-end sub
-
-sub holdMenuSelectSeason(seasonNumber as integer)
-    m.pickedSeason = seasonNumber
-    m.memory.Delete(m.tabId)
-    buildPane()
-    layoutPage()
-end sub
 
 ' Seerr's details land without a section of their own, so the tabs are drawn again when they bring
 ' a tab or a segment with them
@@ -1890,29 +1878,7 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on an episode, a season tile or a season chip opens its
-    ' menu; a short press still picks it, as before
-    if key = KeyCode.OK and m.focusZone = "content" and spotExists(m.spot) and ((m.spot.kind = "tile" and (m.paneKind = "episodes" or m.paneKind = "seasons")) or (m.spot.kind = "chip" and m.paneKind = "episodes"))
-        if press
-            m.holdSpotKind = m.spot.kind
-            m.holdPaneKind = m.paneKind
-            m.holdChipKey = invalid
-            m.holdItem = invalid
-            if m.spot.kind = "chip" then m.holdChipKey = m.chipParts[m.spot.index].key
-            if m.spot.kind = "tile" and m.spot.index < m.paneItems.count() then m.holdItem = m.paneItems[m.spot.index]
-            if m.holdSpotKind = "chip"
-                armHoldMenu({ kind: "season", seasonNumber: m.holdChipKey, options: { selectable: true } })
-            else if m.holdPaneKind = "seasons" and isValid(m.holdItem)
-                armHoldMenu({ kind: "season", seasonNumber: m.holdItem.number, options: {} })
-            else if isValid(m.holdItem)
-                armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
-            end if
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if not disarmHoldMenu() then selectSpot()
-        return true
-    end if
+    if frostForkKeyEvent(key, press) then return true ' streamarr-fork: hold-OK menus
     if not press then return false
 
     ' A picker left open across a screensaver can come back without focus, which would leave this
@@ -1933,6 +1899,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
     end if
 
     if key = KeyCode.BACK
+        ' streamarr-fork: Back always leaves the page
         m.global.sceneManager.callFunc("popScene")
         return true
     end if

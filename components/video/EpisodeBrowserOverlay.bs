@@ -4,9 +4,11 @@ import "pkg:/source/utils/episodeBrowser.bs"
 import "pkg:/source/utils/mediaDescription.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/nouveauLayout.bs"
-import "pkg:/components/itemMenu/itemMenuToastHost.bs"
+import "pkg:/components/itemMenu/itemMenuToastHost.bs" ' streamarr-fork
 import "pkg:/source/utils/playbackOverlay.bs"
 import "pkg:/source/utils/seerrDetailHost.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/EpisodeBrowserOverlayFork.bs"
 
 const PANEL_WIDTH = 1269
 const PANEL_PAD_Y = 33
@@ -57,10 +59,12 @@ sub init()
     playbackOverlay.SetFont(m.title, TITLE_SIZE, true)
     playbackOverlay.SetFont(m.message, 26, false)
     m.logo.observeField("loadStatus", "onLogoLoadStatus")
+    ' streamarr-fork
     ' Scrubbing seasons loads episodes only once focus settles (LG parity)
     m.seasonBar.debounceSelection = true
     m.seasonBar.observeField("selectedIndex", "onSeasonPicked")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
+    ' streamarr-fork
     m.seasonBar.holdEnabled = true
     m.seasonBar.observeField("heldIndex", "onSeasonHeld")
     m.restackTimer = CreateObject("roSGNode", "Timer")
@@ -206,11 +210,12 @@ end sub
 
 ' The first time, the list opens on the playing episode just below the top. A season picked on
 ' the tabs starts from its first episode.
-sub showSeason(onPlaying as boolean, keepFocus = false as boolean)
+sub showSeason(onPlaying as boolean, keepFocus = false as boolean) ' streamarr-fork
     m.message.visible = false
     clearRows()
     season = m.buckets[m.numbers[m.seasonIndex].toStr()] ?? []
 
+    ' streamarr-fork
     keptFocus = m.focusIndex
     keptScroll = m.scrollY
     m.focusIndex = 0
@@ -223,6 +228,7 @@ sub showSeason(onPlaying as boolean, keepFocus = false as boolean)
     stackRows()
 
     m.scrollY = 0
+    ' streamarr-fork
     if keepFocus and season.count() > 0
         m.focusIndex = keptFocus
         if m.focusIndex > season.count() - 1 then m.focusIndex = season.count() - 1
@@ -453,60 +459,8 @@ sub onSeasonBarEscape()
     focusRow(target)
 end sub
 
-sub onSeasonHeld()
-    index = m.seasonBar.heldIndex
-    if index < 0 or index >= m.numbers.count() then return
-    openSeasonHoldMenu(m.numbers[index], { selectable: true })
-end sub
-
-' The hold menu's hooks (see seerrDetailHost). A mark redraws the rows
-' keeping the remote on its row; Select Season picks the tab and drops
-' into its rows, the way Down off the tabs does.
-sub holdMenuChanged()
-    showSeason(false, true)
-end sub
-
-sub holdMenuSelectSeason(seasonNumber as integer)
-    for i = 0 to m.numbers.count() - 1
-        if m.numbers[i] = seasonNumber
-            m.seasonBar.selectedIndex = i
-            m.seasonBar.escape = "down"
-            return
-        end if
-    end for
-end sub
-
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on the season tabs opens the season menu. The bar times
-    ' the hold itself and fires heldIndex; this is the same hold answered
-    ' at the overlay, for a press the bar never took.
-    if key = KeyCode.OK and m.zone = "tabs"
-        if press
-            m.seasonHoldIndex = m.seasonBar.focusIndex
-            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.numbers.count()
-                armHoldMenu({ kind: "season", seasonNumber: m.numbers[m.seasonHoldIndex], options: { selectable: true } })
-            end if
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if disarmHoldMenu() then return true
-        index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
-        if index < 0 or index >= m.numbers.count() then return true
-        m.seasonBar.selectedIndex = index
-        return true
-    end if
-    ' Holding OK on an episode row opens its menu; a short press plays it
-    if key = KeyCode.OK and m.zone = "rows"
-        if press
-            m.holdEpisode = invalid
-            if m.focusIndex < m.visuals.count() then m.holdEpisode = m.visuals[m.focusIndex].episode
-            if isValid(m.holdEpisode) then armHoldMenu({ kind: "episode", item: m.holdEpisode, options: { playViaSelected: true } })
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if not disarmHoldMenu() and isValid(m.holdEpisode) then m.top.selected = m.holdEpisode
-        return true
-    end if
+    if episodeBrowserForkKeyEvent(key, press) then return true ' streamarr-fork: hold-OK menus
     if not press then return false
     if key = KeyCode.BACK
         m.top.dismissed = true

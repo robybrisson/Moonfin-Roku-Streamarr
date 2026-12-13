@@ -142,6 +142,7 @@ namespace kidsMode
     ' The style details screens are drawn in now. Normalized, so a token synced from another client
     ' (v4, nouveau) still names a real screen
     function CurrentDetailStyle() as string
+        ' streamarr-fork
         chosen = chainLookupReturn(m.global.session, "user.settings.`ui.itemdetail.style`", "stage")
         return normalizeDetailScreenStyleToken(DetailStyle(chosen))
     end function

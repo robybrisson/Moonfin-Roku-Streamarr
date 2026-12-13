@@ -27,7 +27,7 @@
     <!-- A watchlist toggle changes only the one button, so the host relabels it in place
          rather than refetching and losing the row's focus -->
     <field id="watchlistState" type="boolean" value="false" alwaysNotify="true" />
-    <!-- Streamarr Play resolved to a Jellyfin item (.strm or library); host plays it -->
+    <!-- streamarr-fork: Streamarr Play resolved to a Jellyfin item (.strm or library); host plays it -->
     <field id="quickPlayNode" type="node" />
     <function name="begin" />
   </interface>

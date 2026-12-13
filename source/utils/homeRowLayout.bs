@@ -3,6 +3,8 @@ import "pkg:/source/utils/buttonLayout.bs"
 import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/serverCompatibility.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/source/streamarr/homeRowLayoutFork.bs"
 
 ' Which rows the home screen offers and what order they sit in. The layout follows the
 ' viewer between devices through the plugin, so the ids here have to match the ones the
@@ -56,15 +58,17 @@ namespace homeRowLayout
             { id: "onnow", label: "On Now" },
             { id: "radarr_calendar", label: "Radarr Upcoming" },
             { id: "sonarr_calendar", label: "Sonarr Upcoming" },
-            { id: "seerr_shortcuts", label: "Browse" },
+            { id: "seerr_shortcuts", label: "Browse" }, ' streamarr-fork
             { id: "seerr_recent_requests", label: "Recent Requests" },
             { id: "seerr_recently_added", label: "Recently Added" },
+            ' streamarr-fork
             { id: "seerr_trending", label: "Trending" },
             { id: "seerr_new_movies", label: "New Movies" },
             { id: "seerr_new_series", label: "New Series" },
             { id: "seerr_popular_movies", label: "Popular Movies" },
-            { id: "seerr_popular_series", label: "Popular Series" },
+            { id: "seerr_popular_series", label: "Popular Series" }, ' streamarr-fork
             { id: "seerr_upcoming_movies", label: "Upcoming Movies" },
+            ' streamarr-fork
             { id: "seerr_upcoming_series", label: "Upcoming Series" },
             { id: "seerr_movie_genres", label: "Movie Genres" },
             { id: "seerr_series_genres", label: "Series Genres" },
@@ -403,6 +407,7 @@ namespace homeRowLayout
             seerr_recent_requests: "seerr.row.recent_requests",
             seerr_recently_added: "seerr.row.recently_added",
             seerr_trending: "seerr.row.trending",
+            ' streamarr-fork
             seerr_new_movies: "seerr.row.new_movies",
             seerr_new_series: "seerr.row.new_series",
             seerr_popular_movies: "seerr.row.popular_movies",
@@ -492,7 +497,7 @@ namespace homeRowLayout
         settingName = toggles[sectionKey]
         if not isValid(settingName) then return true
 
-        return get_user_setting_bool(settingName, Left(settingName, 10) = "seerr.row." and settingName <> "seerr.row.recently_added")
+        return get_user_setting_bool(settingName, Left(settingName, 10) = "seerr.row." and settingName <> "seerr.row.recently_added") ' streamarr-fork
     end function
 
     function IsExternalRow(id as string) as boolean
@@ -571,170 +576,13 @@ namespace homeRowLayout
         return rows
     end function
 
-    ' Streamarr fork: the Home layout this fork ships with, matching the webOS fork.
+    ' streamarr-fork: the Home layout this fork ships with, matching the webOS fork.
     ' Library rows first, then Seerr Discover (Trending, New, Popular, Genres, Networks,
     ' Studios), Upcoming last. No Music rows, no My Library row (the left nav carries
     ' libraries).
     function DefaultEnabled() as object
-        return ["resume", "nextup", "latestmedia", "seerr_trending", "seerr_new_movies", "seerr_new_series", "seerr_popular_movies", "seerr_popular_series", "seerr_movie_genres", "seerr_series_genres", "seerr_networks", "seerr_studios", "seerr_upcoming_movies", "seerr_upcoming_series"]
+        return ["resume", "nextup", "latestmedia", "seerr_trending", "seerr_new_movies", "seerr_new_series", "seerr_popular_movies", "seerr_popular_series", "seerr_movie_genres", "seerr_series_genres", "seerr_networks", "seerr_studios", "seerr_upcoming_movies", "seerr_upcoming_series"] ' streamarr-fork
     end function
-
-    ' Streamarr fork one-time migration. Stock fresh installs start with only
-    ' resume/nextup/latestmedia and write every other row to the hidden list, and a layout
-    ' pulled from the server profile can do the same, so Seerr Discover never appears.
-    ' Apply the fork layout once; after that, only re-apply if a pulled layout again leaves
-    ' every Seerr row off (suppression), never fighting a layout the viewer arranged with
-    ' Seerr rows in it. Sign-in and picked rows are untouched.
-    sub MigrateStreamarrForkDefaults()
-        placed = buttonLayout.ToIds(get_user_setting(homeRowLayout.ORDER_SETTING))
-        off = buttonLayout.ToIds(get_user_setting(homeRowLayout.HIDDEN_SETTING))
-
-        ' v4: Featured carousel (banner media bar) on top, then the row stack. The mode
-        ' is device-local in this fork (settingsSync neither pulls nor pushes it) so the
-        ' shared tv profile cannot change it under us. Seerr and its nav button are
-        ' forced on for existing signed-in profiles too, not just fresh installs.
-        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v4"))
-            set_user_setting("ui.home.mediaBarMode", "banner")
-            set_user_setting("seerr.enabled", "true")
-            set_user_setting("navbar.show_seerr", "false")
-            set_user_setting("streamarr.fork.defaults.v4", "true")
-        end if
-
-        ' v5: LG proportions — compact banner hero, no duplicate row info panel
-        ' under it, larger row posters. One-time; viewer can change after.
-        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v5"))
-            set_user_setting("ui.home.mediaBarMode", "banner")
-            set_user_setting("ui.home.rowInfoOverlay", "false")
-            set_user_setting("ui.posterSize", "large")
-            set_user_setting("ui.home.mergeContinueWatchingNextUp", "true")
-            set_user_setting("streamarr.fork.defaults.v5", "true")
-        end if
-
-        ' v6: tight Home, no focus expansion (Roby). Classic rows (v1) end the
-        ' modern/carousel focused-card widening and its info-room padding;
-        ' cardFocusExpansion off ends classic grow; row padding to minimum.
-        ' All device-local in settingsSync so the shared profile can't revert.
-        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v6"))
-            set_user_setting("ui.home.rowsStyle", "v1")
-            set_user_setting("ui.cardFocusExpansion", "false")
-            set_user_setting("ui.home.modernRowsPadding", "360")
-            set_user_setting("ui.home.classicRowsPadding", "10")
-            set_user_setting("screensaver.timeoutMinutes", "10")
-            ' Seerr is a source, not a screen; Surprise Me hidden too (Roby)
-            set_user_setting("navbar.show_seerr", "false")
-            set_user_setting("navbar.show_shuffle", "false")
-            set_user_setting("streamarr.fork.defaults.v6", "true")
-        end if
-
-        ' v7: Seerr Recently Added duplicates the library Recently Added row
-        ' above it, so it comes off Home. The toggle is device-local in
-        ' settingsSync, so a pulled profile cannot switch it back on here;
-        ' the viewer can still turn it back on in Settings.
-        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v7"))
-            set_user_setting("seerr.row.recently_added", "false")
-            keptOrder = []
-            for each id in placed
-                if LCase(id) <> "seerr_recently_added" then keptOrder.push(id)
-            end for
-            if keptOrder.Count() <> placed.Count()
-                set_user_setting(homeRowLayout.ORDER_SETTING, FormatJson(keptOrder))
-                placed = keptOrder
-            end if
-            if not inArray(off, "seerr_recently_added")
-                off.push("seerr_recently_added")
-                set_user_setting(homeRowLayout.HIDDEN_SETTING, FormatJson(off))
-            end if
-            set_user_setting("streamarr.fork.defaults.v7", "true")
-        end if
-
-        ' v8: New Movies/New Series join Home after Trending, as on webOS. A layout
-        ' saved before these rows existed names neither, and a row in neither list
-        ' starts off, so insert the missing ones once. A row already placed (a layout
-        ' pulled from the webOS profile) keeps its place, and one placed and hidden
-        ' was turned off somewhere, so it stays off.
-        if not isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v8"))
-            set_user_setting("seerr.row.new_movies", "true")
-            set_user_setting("seerr.row.new_series", "true")
-            missing = []
-            for each id in ["seerr_new_movies", "seerr_new_series"]
-                if not inArray(placed, id) and not inArray(off, id) then missing.push(id)
-            end for
-            ' No layout at all is the fresh/suppressed case below, which writes the
-            ' whole fork layout; inserting here would leave the other rows off
-            if missing.Count() > 0 and placed.Count() > 0
-                at = placed.Count()
-                for i = 0 to placed.Count() - 1
-                    if LCase(placed[i]) = "seerr_trending"
-                        at = i + 1
-                        exit for
-                    end if
-                    if LCase(placed[i]) = "seerr_popular_movies" and at = placed.Count() then at = i
-                end for
-                order = []
-                for i = 0 to placed.Count() - 1
-                    if i = at then order.Append(missing)
-                    order.push(placed[i])
-                end for
-                if at >= placed.Count() then order.Append(missing)
-                set_user_setting(homeRowLayout.ORDER_SETTING, FormatJson(order))
-                placed = order
-            end if
-            set_user_setting("streamarr.fork.defaults.v8", "true")
-        end if
-
-        if isValidAndNotEmpty(get_user_setting("streamarr.fork.defaults.v1"))
-            seerrOn = false
-            for each id in placed
-                ' The v8 rows don't count: v8 may have just inserted them into a
-                ' suppressed layout, which still needs the whole layout re-applied
-                if Left(LCase(id), 6) = "seerr_" and Left(LCase(id), 10) <> "seerr_new_" and not inArray(off, id) then seerrOn = true
-            end for
-            if seerrOn then return
-        end if
-
-        order = homeRowLayout.DefaultEnabled()
-
-        ' Picked rows (collections/genres/playlists/sliders) keep their place after the fork rows
-        picked = homeRowLayout.DynamicLookup()
-        for each id in placed
-            if isValid(picked[LCase(id)]) and not inArray(order, id) and not inArray(off, id) then order.push(id)
-        end for
-
-        hidden = []
-        for each row in homeRowLayout.Catalogue()
-            if not inArray(order, row.id) then hidden.push(row.id)
-        end for
-        for each id in off
-            if isValid(picked[LCase(id)]) and not inArray(hidden, id) then hidden.push(id)
-        end for
-
-        set_user_setting(homeRowLayout.ORDER_SETTING, FormatJson(order))
-        set_user_setting(homeRowLayout.HIDDEN_SETTING, FormatJson(hidden))
-
-        ' Seerr Discover on, Stage details, matching the webOS fork
-        set_user_setting("seerr.enabled", "true")
-        toggles = homeRowLayout.RowToggles()
-        for each rowId in toggles
-            if Left(toggles[rowId], 10) = "seerr.row." and toggles[rowId] <> "seerr.row.recently_added" then set_user_setting(toggles[rowId], "true")
-        end for
-        set_user_setting("ui.itemdetail.style", "stage")
-
-        ' Streamarr lives beside Jellyfin on the same host by default, so derive the
-        ' address from the server the viewer signed in to rather than shipping a LAN IP
-        if not isValidAndNotEmpty(get_user_setting("streamarr.address"))
-            server = homeRowLayout.ServerKey()
-            host = server
-            schemeEnd = Instr(1, server, "://")
-            if schemeEnd > 0 then host = Mid(server, schemeEnd + 3)
-            colon = Instr(1, host, ":")
-            if colon > 0 then host = Left(host, colon - 1)
-            slash = Instr(1, host, "/")
-            if slash > 0 then host = Left(host, slash - 1)
-            if host <> "" then set_user_setting("streamarr.address", "http://" + host + ":8902")
-        end if
-
-        set_user_setting("streamarr.fork.defaults.v1", "true")
-    end sub
 
     ' A row in neither list is one this app started offering after the viewer last arranged
     ' their layout, or one a layout from the server left out, and those start off.

@@ -331,6 +331,7 @@ sub rebuildSections()
 
     if m.top.seerrOnly
         openSection("")
+        ' streamarr-fork
         if isSeries()
             addEpisodes(false)
             addSeerrSeasons()

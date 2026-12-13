@@ -223,6 +223,7 @@ sub init()
     m.collectionSection = -1
     m.tabsBuilt = false
     m.tabBar.expanded = getExpandedTabsSetting()
+    ' streamarr-fork
     ' Scrubbing tabs loads a section only once focus settles (LG parity)
     m.tabBar.debounceSelection = true
     m.tabBar.observeField("selectedIndex", "onTabSelected")
@@ -2263,6 +2264,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     return false
 end function
+' streamarr-fork
 
 ' The hold menu's hooks (see seerrDetailHost). This page never opens the
 ' menu, so there is nothing to redraw and no season to select.

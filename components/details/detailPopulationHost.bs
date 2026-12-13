@@ -141,6 +141,7 @@ end sub
 function backdropSourceFor(itemData as object) as object
     if isValidAndNotEmpty(itemData.BackdropImageTags)
         return { imageVersion: ImageType.BACKDROP, imageTag: itemData.BackdropImageTags[0], backdropItemId: itemData.id }
+    ' streamarr-fork
     else if isValidAndNotEmpty(itemData.ParentBackdropImageTags) and (isValidAndNotEmpty(itemData.ParentBackdropItemId) or isValidAndNotEmpty(itemData.SeriesId))
         parentId = itemData.ParentBackdropItemId
         if not isValidAndNotEmpty(parentId) then parentId = itemData.SeriesId

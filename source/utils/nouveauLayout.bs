@@ -1,4 +1,6 @@
 import "pkg:/source/utils/misc.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/source/streamarr/nouveauLayoutFork.bs"
 
 ' The Nouveau detail screen puts everything on one page: the hero at the top and
 ' every section under it as its own rail rather than behind a tab. What each rail
@@ -308,27 +310,15 @@ namespace nouveauLayout
         return number
     end function
 
+    ' streamarr-fork
     ' Season tabs read just "Season 1", "Season 2", the way LG labels them:
     ' no custom season name, no "of 5", no watched count.
     function SeasonOptions(numbers as object, _seasons as object) as object
         options = []
         for each number in numbers
-            options.push({ id: number.toStr(), label: SeasonLabel(number) })
+            options.push({ id: number.toStr(), label: SeasonLabel(number) }) ' streamarr-fork
         end for
         return options
-    end function
-
-    function SeasonTabLabel(_label as string, number as integer, _seasonTotal as integer, _episodes as object) as string
-        return SeasonLabel(number)
-    end function
-
-    ' Highest season number known, from library buckets or a Seerr season count
-    function TotalSeasons(numbers as object, knownCount as integer) as integer
-        total = knownCount
-        for each number in numbers
-            if number > total then total = number
-        end for
-        return total
     end function
 
     ' Whichever season the viewer picked, else the one holding the episode they are

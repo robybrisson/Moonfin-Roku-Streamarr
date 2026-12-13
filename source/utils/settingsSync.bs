@@ -9,6 +9,8 @@ import "pkg:/source/utils/seasonalEffects.bs"
 import "pkg:/source/utils/seerrSliders.bs"
 import "pkg:/source/utils/themeApply.bs"
 import "pkg:/source/utils/themeRegistry.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/source/streamarr/settingsSyncFork.bs"
 
 namespace settingsSync
 
@@ -163,7 +165,7 @@ namespace settingsSync
             ' is a different setting measured in seconds, so they cannot share a key
             { pluginKey: "nextUpTimeout", rokuKey: "playback.nextuptimeout", type: "intToStr" },
             { pluginKey: "seerrEnabled", rokuKey: "seerr.enabled", type: "bool" },
-            ' Watched marks for seasons/episodes the library doesn't hold, as the JSON
+            ' streamarr-fork: watched marks for seasons/episodes the library doesn't hold, as the JSON
             ' string the LG client stores: {"<tmdbId>":{"s":[seasons],"e":["season-episode"]}}
             { pluginKey: "virtualWatched", rokuKey: "virtualWatched", type: "direct" },
             { pluginKey: "hiddenContinueWatchingItems", rokuKey: "ui.home.hiddenContinueWatchingItems", type: "direct" },
@@ -292,7 +294,7 @@ namespace settingsSync
             { pluginKey: "dateFormat", rokuKey: "ui.dateFormat", type: "dateFormat" },
             { pluginKey: "clockBehavior", rokuKey: "ui.showClock", type: "clockBehavior" },
             { pluginKey: "maxVideoResolution", rokuKey: "playback.resolution.max", type: "maxVideoResolution" },
-            ' stillWatchingBehavior intentionally unmapped: prompt disabled in fork, sync must not re-enable
+            ' streamarr-fork: stillWatchingBehavior intentionally unmapped: prompt disabled in fork, sync must not re-enable
             { pluginKey: "mediaSegmentCountdown", rokuKey: "playback.mediasegments.countdown", type: "mediaSegmentCountdown" },
             { pluginKey: "mediaSegmentAutoHide", rokuKey: "playback.mediasegments.autohide", type: "direct" },
             { pluginKey: "mediaBarAutoAdvance", rokuKey: "ui.home.mediaBarAutoAdvance", type: "bool" },
@@ -453,19 +455,7 @@ namespace settingsSync
         drawnThemeId = themeChrome.DrawnThemeId(tmpSettings)
 
         for each mapping in mappings
-            ' Streamarr fork: media bar mode is device-local (see MigrateStreamarrForkDefaults)
-            if mapping.rokuKey = "ui.home.mediaBarMode" then continue for
-            ' Streamarr fork: merged Continue Watching is device-local too, so the
-            ' shared tv profile cannot split the row back apart
-            if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
-            if mapping.rokuKey = "ui.posterSize" then continue for
-            if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
-            if mapping.rokuKey = "ui.home.rowsStyle" then continue for
-            if mapping.rokuKey = "ui.cardFocusExpansion" then continue for
-            if mapping.rokuKey = "ui.home.modernRowsPadding" then continue for
-            if mapping.rokuKey = "ui.home.classicRowsPadding" then continue for
-            if mapping.rokuKey = "navbar.show_seerr" then continue for
-            if mapping.rokuKey = "navbar.show_shuffle" then continue for
+            if settingsSync.IsDeviceLocalKey(mapping.rokuKey) then continue for ' streamarr-fork
             pluginValue = profile[mapping.pluginKey]
             if not isValid(pluginValue) then continue for
             if chainLookupReturn(mapping, "emptyKeepsLocal", false) and type(pluginValue) = "roArray" and pluginValue.Count() = 0 then continue for
@@ -505,7 +495,7 @@ namespace settingsSync
             serverOrder = profile.seerrRows.rowOrder
             if type(serverOrder) = "roArray" or type(serverOrder) = "Array"
                 for each entry in settingsSync.GetSeerrRowOrderNames()
-                    ' Streamarr fork: Seerr Recently Added is device-local (v7
+                    ' streamarr-fork: Seerr Recently Added is device-local (v7
                     ' migration), so the shared profile cannot re-enable the
                     ' duplicate row on this device
                     if entry.rokuKey = "seerr.row.recently_added" then continue for
@@ -647,17 +637,7 @@ namespace settingsSync
 
     ' Prepare settings sync push data without making HTTP requests (render-thread safe).
     function PreparePush(rokuKey as string, rokuValue as dynamic) as dynamic
-        ' Streamarr fork: media bar mode is device-local, never pushed to the shared tv profile
-        if rokuKey = "ui.home.mediaBarMode" then return invalid
-        if rokuKey = "ui.home.mergeContinueWatchingNextUp" then return invalid
-        if rokuKey = "ui.posterSize" then return invalid
-        if rokuKey = "ui.home.rowInfoOverlay" then return invalid
-        if rokuKey = "ui.home.rowsStyle" then return invalid
-        if rokuKey = "ui.cardFocusExpansion" then return invalid
-        if rokuKey = "ui.home.modernRowsPadding" then return invalid
-        if rokuKey = "ui.home.classicRowsPadding" then return invalid
-        if rokuKey = "navbar.show_seerr" then return invalid
-        if rokuKey = "navbar.show_shuffle" then return invalid
+        if settingsSync.IsDeviceLocalKey(rokuKey) then return invalid ' streamarr-fork
         if not settingsSync.IsSyncEnabled() then return invalid
 
         if Left(rokuKey, 10) = "seerr.row."
@@ -779,16 +759,7 @@ namespace settingsSync
         userSettings = m.global.session.user.settings
         profileData = {}
         for each mapping in settingsSync.GetMappings()
-            if mapping.rokuKey = "ui.home.mediaBarMode" then continue for
-            if mapping.rokuKey = "ui.home.mergeContinueWatchingNextUp" then continue for
-            if mapping.rokuKey = "ui.posterSize" then continue for
-            if mapping.rokuKey = "ui.home.rowInfoOverlay" then continue for
-            if mapping.rokuKey = "ui.home.rowsStyle" then continue for
-            if mapping.rokuKey = "ui.cardFocusExpansion" then continue for
-            if mapping.rokuKey = "ui.home.modernRowsPadding" then continue for
-            if mapping.rokuKey = "ui.home.classicRowsPadding" then continue for
-            if mapping.rokuKey = "navbar.show_seerr" then continue for
-            if mapping.rokuKey = "navbar.show_shuffle" then continue for
+            if settingsSync.IsDeviceLocalKey(mapping.rokuKey) then continue for ' streamarr-fork
             if not chainLookupReturn(mapping, "receiveOnly", false)
                 current = settingsSync.StoredValue(mapping.rokuKey, userSettings)
                 if isValid(current)
@@ -1115,7 +1086,7 @@ namespace settingsSync
 
     function PluginToRoku(pluginValue as dynamic, conversionType as string) as dynamic
         if conversionType = "direct"
-            ' A JSON-string setting (virtualWatched) can arrive already parsed
+            ' streamarr-fork: a JSON-string setting (virtualWatched) can arrive already parsed
             if type(pluginValue) = "roAssociativeArray" or type(pluginValue) = "roArray" then return FormatJson(pluginValue)
             return pluginValue.toStr()
         else if conversionType = "detailStyle"

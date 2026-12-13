@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component name="WhatsNewDialog" extends="Group" focusable="true">
+  <!-- streamarr-fork: focusable -->
   <children>
     <Rectangle id="scrim" width="1920" height="1080" color="#0000004D" />
     <Group id="panel">

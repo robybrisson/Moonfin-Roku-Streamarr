@@ -9,7 +9,7 @@
     <AccountDialog id="accountDialog" visible="false" />
     <SeerrTagsDialog id="seerrTagsDialog" visible="false" />
     <NotificationBanner id="notificationBanner" />
-    <!-- In-app screensaver (Streamarr fork): black, with a dim logo and clock that
+    <!-- streamarr-fork: in-app screensaver: black, with a dim logo and clock that
          move every minute. BaseScene.bs owns the idle timer and shows/dismisses it;
          it sits last so it covers every screen, under any dialog. -->
     <Group id="screensaver" visible="false">

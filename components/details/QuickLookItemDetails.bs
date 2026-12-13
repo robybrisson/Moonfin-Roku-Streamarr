@@ -1,4 +1,6 @@
 import "pkg:/source/utils/seerrFacts.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/QuickLookItemDetailsFork.bs"
 
 ' Quick Look opens a title in a drawer down the right of the screen it was picked on, which stays
 ' showing, dimmed, under it. Back closes the drawer, and Open full page at its foot swaps it for
@@ -553,7 +555,7 @@ function seasonEntries() as object
     entries = []
     if m.top.seerrOnly
         for each season in seerrSeasonList()
-            entries.push({ name: nouveauLayout.SeasonLabel(season.number), number: season.number, total: 0, played: 0, seerr: true, status: season.status })
+            entries.push({ name: nouveauLayout.SeasonLabel(season.number), number: season.number, total: 0, played: 0, seerr: true, status: season.status }) ' streamarr-fork
         end for
         return entries
     end if
@@ -562,7 +564,7 @@ function seasonEntries() as object
         json = season.json
         total = json.ChildCount ?? 0
         unplayed = chainLookupReturn(json, "UserData.UnplayedItemCount", total)
-        entries.push({ name: nouveauLayout.SeasonLabel(json.IndexNumber ?? 0), number: json.IndexNumber ?? 0, node: season, total: total, played: total - unplayed, seerr: false })
+        entries.push({ name: nouveauLayout.SeasonLabel(json.IndexNumber ?? 0), number: json.IndexNumber ?? 0, node: season, total: total, played: total - unplayed, seerr: false }) ' streamarr-fork
     end for
     return entries
 end function
@@ -740,7 +742,7 @@ end sub
 ' The row slides only as far as it takes to show the focused card
 sub focusSeason(index as integer)
     m.seasonIndex = index
-    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF"))
+    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF")) ' streamarr-fork
     for i = 0 to m.seasonParts.count() - 1
         part = m.seasonParts[i]
         focused = i = index
@@ -760,7 +762,7 @@ end sub
 sub showOpenFocus(focused as boolean)
     showSolidFocus(m.openFill, m.openBorder, focused, 0.25)
     m.openFill.opacity = focused ? 0.95 : 0
-    ink = focused ? themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF")) : "#FFFFFF"
+    ink = focused ? themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF")) : "#FFFFFF" ' streamarr-fork
     m.openLabel.color = ink
     m.openChevron.blendColor = ink
 end sub
@@ -818,37 +820,7 @@ end sub
 ' Up walks back to the button that had focus last. Left and Right stay in their row, and Back closes
 ' the drawer.
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on a season card or an episode opens its menu; a short
-    ' press still picks it, as before
-    if key = KeyCode.OK and not m.closing and (m.focusZone = "seasons" or (m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and (m.rails[m.focusRail].kind = "episode" or m.rails[m.focusRail].kind = "seerrSeason")))
-        if press
-            m.holdZone = m.focusZone
-            m.holdSeasonIndex = m.seasonIndex
-            m.holdRailKind = ""
-            m.holdItem = invalid
-            if m.focusZone = "rail"
-                rail = m.rails[m.focusRail]
-                m.holdRailKind = rail.kind
-                index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-                if index >= 0 and index < rail.items.count() then m.holdItem = rail.items[index]
-            end if
-            if m.holdZone = "seasons"
-                if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
-                    armHoldMenu({ kind: "season", seasonNumber: m.seasons[m.holdSeasonIndex].number, options: { selectable: true } })
-                end if
-            else if isValid(m.holdItem)
-                if m.holdRailKind = "seerrSeason"
-                    armHoldMenu({ kind: "season", seasonNumber: m.holdItem.number, options: {} })
-                else
-                    armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
-                end if
-            end if
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if not disarmHoldMenu() then pickStop()
-        return true
-    end if
+    if quickLookForkKeyEvent(key, press) then return true ' streamarr-fork: hold-OK menus
     if not press then return false
     if m.closing then return true
 
@@ -922,19 +894,6 @@ sub pickStop()
     else if m.focusZone = "open"
         openFullPage()
     end if
-end sub
-
-' The hold menu's Select Season (see seerrDetailHost) is the season
-' card's own short press. holdMenuChanged stays Nouveau's, which redraws
-' through this page's rebuildSections.
-sub holdMenuSelectSeason(seasonNumber as integer)
-    for i = 0 to m.seasons.count() - 1
-        if m.seasons[i].number = seasonNumber
-            focusSeason(i)
-            pickSeason()
-            return
-        end if
-    end for
 end sub
 
 ' A library season opens its full page over the drawer. One that's only in Seerr opens the request

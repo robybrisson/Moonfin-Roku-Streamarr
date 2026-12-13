@@ -407,7 +407,7 @@ sub itemContentChanged()
         return
     end if
 
-    if itemDataType = "seerrbrowse" or itemDataType = "seerrshortcut" or itemDataType = "indiearrnetwork"
+    if itemDataType = "seerrbrowse" or itemDataType = "seerrshortcut" or itemDataType = "indiearrnetwork" ' streamarr-fork
         if isBrowseTile() then displayBrowseTileInfo(itemData) else displayArtTileInfo(itemData)
         return
     end if
@@ -596,7 +596,7 @@ end function
 function isBrowseTile() as boolean
     itemType = LCase(chainLookupReturn(m.top.itemContent, "type", ""))
     if itemType = "studio" then return chainLookupReturn(m.top.itemContent, "json.MoonfinStudioLogo", false) = true
-    if itemType = "indiearrnetwork" then return true
+    if itemType = "indiearrnetwork" then return true ' streamarr-fork
     if itemType <> "seerrbrowse" then return false
 
     browseType = LCase(chainLookupReturn(m.top.itemContent, "json.SeerrBrowseType", ""))

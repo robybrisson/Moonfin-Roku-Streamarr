@@ -1,0 +1,33 @@
+' Fork-owned (streamarr-fork): Indiearr cards and the YouTube network tile on Seerr's rows.
+' Imported by source/utils/seerrHomeRows.bs. Upstream never touches this file.
+
+namespace seerrHomeRows
+    ' Indiearr cards merged into Discover rows open the indie title page;
+    ' the YouTube Networks tile opens the ranked catalogue
+    function OpenIndieCard(json as object) as boolean
+        if isStringEqual(json.Type, "IndiearrNetwork")
+            ' Streamarr fork: the same browse grid every network opens, fed by Indiearr
+            screen = CreateObject("roSGNode", "SeerrGenreBrowseScreen")
+            screen.genreName = "YouTube"
+            screen.mediaType = "tv"
+            screen.browseType = "indie"
+            if isValid(m.port)
+                screen.observeFieldScoped("selectedItem", m.port)
+                screen.observeField("quickPlayNode", m.port)
+            end if
+            m.global.sceneManager.callFunc("pushScene", screen)
+            return true
+        end if
+        if json.Indiearr = true and isValid(json.IndiearrCandidate)
+            screen = CreateObject("roSGNode", "IndieDetailScreen")
+            screen.candidate = json.IndiearrCandidate
+            if isValid(m.port)
+                screen.observeFieldScoped("selectedItem", m.port)
+                screen.observeField("quickPlayNode", m.port)
+            end if
+            m.global.sceneManager.callFunc("pushScene", screen)
+            return true
+        end if
+        return false
+    end function
+end namespace

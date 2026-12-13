@@ -28,6 +28,7 @@
     <field id="selected" type="node" alwaysNotify="true" />
     <field id="dismissed" type="boolean" alwaysNotify="true" />
     <function name="open" />
+    <!-- streamarr-fork: hold menu hooks (see seerrDetailHostFork) -->
     <function name="holdMenuChanged" />
     <function name="holdMenuSelectSeason" />
   </interface>

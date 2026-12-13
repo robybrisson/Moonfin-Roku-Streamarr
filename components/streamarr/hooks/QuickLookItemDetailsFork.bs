@@ -1,0 +1,51 @@
+' Fork-owned (streamarr-fork): hold menu hook for QuickLook.
+' Imported by components/details/QuickLookItemDetails.bs, so it runs in that file's scope. Upstream never touches this file.
+
+' The hold menu's Select Season (see seerrDetailHost) is the season
+' card's own short press. holdMenuChanged stays Nouveau's, which redraws
+' through this page's rebuildSections.
+sub holdMenuSelectSeason(seasonNumber as integer)
+    for i = 0 to m.seasons.count() - 1
+        if m.seasons[i].number = seasonNumber
+            focusSeason(i)
+            pickSeason()
+            return
+        end if
+    end for
+end sub
+
+' Quick Look's hold-OK keys, ahead of its own. Answers true when it took the key.
+function quickLookForkKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on a season card or an episode opens its menu; a short
+    ' press still picks it, as before
+    if key = KeyCode.OK and not m.closing and (m.focusZone = "seasons" or (m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and (m.rails[m.focusRail].kind = "episode" or m.rails[m.focusRail].kind = "seerrSeason")))
+        if press
+            m.holdZone = m.focusZone
+            m.holdSeasonIndex = m.seasonIndex
+            m.holdRailKind = ""
+            m.holdItem = invalid
+            if m.focusZone = "rail"
+                rail = m.rails[m.focusRail]
+                m.holdRailKind = rail.kind
+                index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+                if index >= 0 and index < rail.items.count() then m.holdItem = rail.items[index]
+            end if
+            if m.holdZone = "seasons"
+                if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
+                    armHoldMenu({ kind: "season", seasonNumber: m.seasons[m.holdSeasonIndex].number, options: { selectable: true } })
+                end if
+            else if isValid(m.holdItem)
+                if m.holdRailKind = "seerrSeason"
+                    armHoldMenu({ kind: "season", seasonNumber: m.holdItem.number, options: {} })
+                else
+                    armHoldMenu({ kind: "episode", item: m.holdItem, options: {} })
+                end if
+            end if
+            return true
+        end if
+        if not holdMenuArmed() then return true
+        if not disarmHoldMenu() then pickStop()
+        return true
+    end if
+    return false
+end function

@@ -124,6 +124,7 @@ end sub
 sub onSearchRowItemSelected()
     selectedItem = m.searchRow.selectedItem
     if isValid(selectedItem)
+        ' streamarr-fork
         if selectedItem.isIndiearrResult <> invalid and selectedItem.isIndiearrResult = true
             screen = CreateObject("roSGNode", "IndieDetailScreen")
             screen.candidate = selectedItem.indiearrCandidate

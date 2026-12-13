@@ -1,0 +1,121 @@
+' Fork-owned (streamarr-fork): debounced tab selection and hold-on-tab for DetailTabBar.
+' Imported by components/details/DetailTabBar.bs, so it runs in that file's scope. Upstream never touches this file.
+
+sub onDebounceFire()
+    if m.pendingIndex < 0 then return
+    index = m.pendingIndex
+    m.pendingIndex = -1
+    m.top.selectedIndex = index
+    updateHighlight()
+end sub
+
+' OK and Up/Down land on the pending tab now rather than after the wait
+sub flushPendingSelection()
+    m.debounceTimer.control = "stop"
+    onDebounceFire()
+end sub
+
+sub cancelPendingSelection()
+    m.debounceTimer.control = "stop"
+    m.pendingIndex = -1
+end sub
+
+' The tab a hold started on, found again by id in case the tabs were rebuilt
+' under the press and the seasons moved along the bar
+function holdTabIndex() as integer
+    tabs = m.top.tabs
+    if isValidAndNotEmpty(tabs) and isValidAndNotEmpty(m.holdTabId)
+        for i = 0 to tabs.count() - 1
+            if toString(tabs[i].id ?? "") = m.holdTabId then return i
+        end for
+    end if
+    return m.holdIndex ?? m.top.focusIndex
+end function
+
+sub onHoldTimerFire()
+    if not isValid(m.holdClock) or m.holdFired = true then return
+    m.holdFired = true
+    cancelPendingSelection()
+    m.top.heldIndex = holdTabIndex()
+end sub
+
+' The debounce and hold timers, set up in init
+sub detailTabBarForkInit()
+    m.pendingIndex = -1
+    m.debounceTimer = CreateObject("roSGNode", "Timer")
+    m.debounceTimer.duration = 0.5
+    m.debounceTimer.repeat = false
+    m.debounceTimer.observeField("fire", "onDebounceFire")
+    m.holdTimer = CreateObject("roSGNode", "Timer")
+    m.holdTimer.duration = 0.6
+    m.holdTimer.repeat = false
+    m.holdTimer.observeField("fire", "onHoldTimerFire")
+end sub
+
+' An expanded bar selects the focused tab, after the debounce when the bar asks for one
+sub detailTabBarSelect(index as integer)
+    if m.top.debounceSelection and index <> m.top.selectedIndex
+        ' Only the tab focus settles on loads; each step restarts the wait,
+        ' so seasons scrubbed past never fetch or repaint their episodes
+        m.pendingIndex = index
+        m.debounceTimer.control = "stop"
+        m.debounceTimer.control = "start"
+    else
+        cancelPendingSelection()
+        m.top.selectedIndex = index
+    end if
+end sub
+
+' A season bar that opted into hold: OK held 600ms fires heldIndex for the
+' focused tab (the screen opens its season menu), a short press activates
+' as always. The hold fires on a timer while OK is still down, not on the
+' release: a screen can rebuild under a held press (the season focus
+' settling opens the season at 500ms and redraws the page, focus and
+' all), and a release that then lands on another node never reaches this
+' bar, so a release-timed hold was lost. The press is swallowed either
+' way so activation waits for the release.
+function detailTabBarHoldKey(press as boolean) as boolean
+    if press
+        ' A repeat of the press already being timed is the same press. A
+        ' press after the hold fired is a new one: its predecessor's
+        ' release went to the menu the hold opened, never clearing here.
+        if isValid(m.holdClock) and m.holdFired <> true and m.holdClock.TotalMilliseconds() < 2000 then return true
+        m.holdClock = CreateObject("roTimespan")
+        m.holdIndex = m.top.focusIndex
+        m.holdTabId = ""
+        tabs = m.top.tabs
+        if isValidAndNotEmpty(tabs) and m.holdIndex >= 0 and m.holdIndex < tabs.count()
+            m.holdTabId = toString(tabs[m.holdIndex].id ?? "")
+        end if
+        m.holdFired = false
+        m.holdTimer.control = "stop"
+        m.holdTimer.control = "start"
+        return true
+    end if
+    m.holdTimer.control = "stop"
+    if m.holdFired = true
+        m.holdFired = false
+        m.holdClock = invalid
+        return true
+    end if
+    ' A release with no press timed here is the hold menu's pick letting
+    ' go over the bar; it must not activate the tab and redraw the page
+    if not isValid(m.holdClock) then return true
+    heldMs = 0
+    if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+    m.holdClock = invalid
+    if heldMs >= 600
+        cancelPendingSelection()
+        m.top.heldIndex = holdTabIndex()
+        return true
+    end if
+    cancelPendingSelection()
+    heldIndex = holdTabIndex()
+    if not m.top.expanded and m.top.selectedIndex = heldIndex
+        m.top.selectedIndex = -1
+    else
+        m.top.selectedIndex = heldIndex
+    end if
+    m.top.activated = heldIndex
+    return true
+end function
