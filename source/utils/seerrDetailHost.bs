@@ -6,6 +6,7 @@ import "pkg:/source/utils/nouveauLayout.bs"
 import "pkg:/source/utils/seerrDetailItem.bs"
 import "pkg:/source/utils/seerrMissingCollection.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
+import "pkg:/source/utils/tvKeyboard.bs"
 import "pkg:/source/utils/virtualWatched.bs"
 
 ' The Seerr side of a detail screen, shared by the classic and modern ones so both behave the
@@ -195,23 +196,7 @@ function toggleSeasonMarkedWatched(season as integer, episodeCount = 0 as intege
     return nowWatched
 end function
 
-' Long-press OK on a season card: every season up to and including it counts as
-' watched (SVU S1-27 in one hold). Returns how many seasons were marked.
-function markSeasonsUpToWatched(season as integer) as integer
-    if seerrTmdbId() = "" then return 0
-    map = virtualWatched.Read()
-    marked = 0
-    for n = 1 to season
-        if not virtualWatched.IsSeasonWatched(map, seerrTmdbId(), n) then marked++
-    end for
-    virtualWatched.Write(virtualWatched.MarkSeasonsUpTo(map, seerrTmdbId(), season))
-    for n = 1 to season
-        refreshVirtualEpisodeWatched(n)
-    end for
-    return marked
-end function
-
-' One virtual episode's mark, from Options or a long-press OK on its card
+' One virtual episode's mark toggled, from Options or the hold menu
 function toggleVirtualEpisodeWatched(item as object) as boolean
     season = chainLookupReturn(item, "json.ParentIndexNumber", 0)
     episode = chainLookupReturn(item, "json.IndexNumber", 0)
@@ -236,31 +221,47 @@ function isVirtualEpisode(item as dynamic) as boolean
     return chainLookupReturn(item, "json.VirtualEpisode", false) = true
 end function
 
-' ===== Hold OK: mark watched =====
+' ===== Hold OK: the season and episode menu =====
 '
-' Holding OK on a season or episode toggles its watched state, wherever it
-' sits: a library item goes through Jellyfin PlayedItems (a season cascades
-' to its episodes server-side), a virtual one through the synced
-' virtualWatched map above. Every surface toasts the result the same way.
+' Holding OK on a season or an episode brings up the same menu the LG client
+' shows, wherever the card sits: a library item goes through Jellyfin
+' PlayedItems (a season cascades to its episodes server-side), a virtual one
+' through the synced virtualWatched map above.
+'
+' A screen that opens the menu declares two interface functions, which
+' run in its scope:
+'     sub holdMenuChanged()
+'         redraws the screen after a mark, keeping the remote where it was
+'     sub holdMenuSelectSeason(seasonNumber as integer)
+'         the menu's Select Season entry, the season tab's short press
+' Every screen importing this file declares both, even one that never
+' opens the menu. They are reached through callFunc, the way the card
+' menu reaches playlistRowsChanged, since this file also compiles in the
+' source scope where no screen's functions exist.
+
+sub notifyHoldMenuChanged()
+    m.top.callFunc("holdMenuChanged")
+end sub
 
 sub holdWatchedToast(name as string, nowWatched as boolean)
     showItemMenuToast(name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
 end sub
 
-' One library item's toggle. The local copy flips at once so the card redraws
-' with its check; the PlaystateTask carries it to the server (and, through
-' userDataSync, to the other open lists). Returns the new state, or invalid
-' when the item names nothing the server knows.
-function toggleLibraryWatchedHold(item as object) as dynamic
+' One library item set to a watched state. The local copy flips at once so
+' the card redraws with its check; the PlaystateTask carries it to the
+' server (and, through userDataSync, to the other open lists). Setting a
+' state the item already holds still sends, since a season's episodes may
+' not all hold it. Returns the state, or invalid when the item names
+' nothing the server knows.
+function setLibraryWatched(item as object, watched as boolean) as dynamic
     if not isValid(item) then return invalid
     json = chainLookupReturn(item, "json", invalid)
     if type(json) <> "roAssociativeArray" then return invalid
     itemId = toString(json.Id ?? chainLookupReturn(item, "id", ""))
     if itemId = "" or Left(itemId, 6) = "seerr-" then return invalid
 
-    nowWatched = chainLookupReturn(json, "UserData.Played", false) <> true
     taskParams = {}
-    if nowWatched
+    if watched
         taskParams["DatePlayed"] = CreateObject("roDateTime").ToISOString()
         taskParams["PlaybackPositionTicks"] = 0
     end if
@@ -269,71 +270,432 @@ function toggleLibraryWatchedHold(item as object) as dynamic
         taskParams["serverData"] = { serverUrl: holdServer.serverUrl, userId: holdServer.userId, authToken: holdServer.authToken }
     end if
 
-    if not isValid(m.playstateTask) then m.playstateTask = CreateObject("roSGNode", "PlaystateTask")
-    m.playstateTask.status = nowWatched ? "markPlayed" : "unmarkPlayed"
-    m.playstateTask.itemId = itemId
-    m.playstateTask.params = taskParams
-    m.playstateTask.control = "RUN"
+    ' A fresh task per mark: an up-to mark sends several in one breath, and
+    ' one shared task node would only carry the last of them. Held until
+    ' they stop so none is collected mid-flight.
+    if not isValid(m.holdPlaystateTasks) then m.holdPlaystateTasks = []
+    running = []
+    for each held in m.holdPlaystateTasks
+        if held.state = "run" then running.push(held)
+    end for
+    task = CreateObject("roSGNode", "PlaystateTask")
+    task.status = watched ? "markPlayed" : "unmarkPlayed"
+    task.itemId = itemId
+    task.params = taskParams
+    running.push(task)
+    m.holdPlaystateTasks = running
+    task.control = "RUN"
 
     if type(json.UserData) <> "roAssociativeArray" then json.UserData = {}
-    json.UserData.Played = nowWatched
+    json.UserData.Played = watched
     json.UserData.PlaybackPositionTicks = 0
     json.UserData.PlayedPercentage = invalid
     if item.hasField("json") then item.json = json
-    if item.hasField("watched") then item.watched = nowWatched
-    return nowWatched
+    if item.hasField("watched") then item.watched = watched
+    return watched
 end function
 
-' An episode card's hold, library or virtual. Toasts and returns the new
-' state, or invalid when there was nothing to toggle.
-function toggleEpisodeWatchedHold(item as object) as dynamic
-    if isVirtualEpisode(item)
-        nowWatched = toggleVirtualEpisodeWatched(item)
-        holdWatchedToast(chainLookupReturn(item, "json.Name", ""), nowWatched)
-        return nowWatched
+' The library season item for a number, where the screen holds one. The
+' season tabs are drawn from the episodes, so a screen can show a season it
+' never loaded the item for; localEpisodesForSeason covers that case.
+function librarySeasonItem(seasonNumber as integer) as dynamic
+    for each season in chainLookupReturn(m, "sectionData.seasons", [])
+        if chainLookupReturn(season, "json.IndexNumber", -1) = seasonNumber then return season
+    end for
+    for each season in chainLookupReturn(m, "seasons", [])
+        if chainLookupReturn(season, "json.IndexNumber", -1) = seasonNumber then return season
+        ' Quick Look keeps its seasons as entries naming their node
+        if chainLookupReturn(season, "number", -1) = seasonNumber and isValid(chainLookupReturn(season, "node", invalid)) then return season.node
+    end for
+    seasonData = chainLookupReturn(m.top, "seasonData", invalid)
+    if chainLookupReturn(seasonData, "json.IndexNumber", -1) = seasonNumber then return seasonData
+    if isStringEqual(chainLookupReturn(m.top, "itemContent.json.Type", ""), "Season") and chainLookupReturn(m.top, "itemContent.json.IndexNumber", -1) = seasonNumber
+        return m.top.itemContent
     end if
-    nowWatched = toggleLibraryWatchedHold(item)
-    if isValid(nowWatched) then holdWatchedToast(chainLookupReturn(item, "json.Name", ""), nowWatched)
-    return nowWatched
-end function
-
-' A season's hold by number: the library season when the page holds one
-' (its local episodes flip with it, so the rail redraws true), else the
-' virtual mark. Toasts and returns the new state.
-function toggleSeasonWatchedHold(seasonNumber as integer) as dynamic
-    if seasonNumber <= 0 then return invalid
-    librarySeasons = chainLookupReturn(m, "sectionData.seasons", [])
-    if librarySeasons.count() = 0 then librarySeasons = chainLookupReturn(m, "seasons", [])
-    for each season in librarySeasons
-        if chainLookupReturn(season, "json.IndexNumber", -1) = seasonNumber
-            nowWatched = toggleLibraryWatchedHold(season)
-            if not isValid(nowWatched) then return invalid
-            libraryEpisodes = chainLookupReturn(m, "sectionData.episodes", [])
-            if libraryEpisodes.count() = 0 then libraryEpisodes = chainLookupReturn(m, "episodeItems", [])
-            for each episode in libraryEpisodes
-                if chainLookupReturn(episode, "json.ParentIndexNumber", -1) = seasonNumber
-                    epJson = episode.json
-                    if type(epJson.UserData) <> "roAssociativeArray" then epJson.UserData = {}
-                    epJson.UserData.Played = nowWatched
-                    epJson.UserData.PlaybackPositionTicks = 0
-                    epJson.UserData.PlayedPercentage = invalid
-                    episode.json = epJson
-                    if episode.hasField("watched") then episode.watched = nowWatched
-                end if
-            end for
-            holdWatchedToast(chainLookupReturn(season, "json.Name", nouveauLayout.SeasonLabel(seasonNumber)), nowWatched)
-            return nowWatched
-        end if
-    end for
-    for each season in seerrSeasonList()
-        if season.number = seasonNumber
-            nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
-            holdWatchedToast(season.name, nowWatched)
-            return nowWatched
-        end if
-    end for
     return invalid
 end function
+
+' Every local episode card the screen holds for a season, from whichever of
+' its lists carries them. A card can sit in two lists; flipping it twice
+' lands on the same state.
+function localEpisodesForSeason(seasonNumber as integer) as object
+    episodes = []
+    sources = [
+        chainLookupReturn(m, "sectionData.episodes", []),
+        chainLookupReturn(m, "episodeItems", []),
+        chainLookupReturn(m, "seasonBuckets." + seasonNumber.toStr(), []),
+        chainLookupReturn(m, "buckets." + seasonNumber.toStr(), []),
+        chainLookupReturn(m, "paneItems", []),
+        chainLookupReturn(m, "railCards", [])
+    ]
+    episodeList = chainLookupReturn(m, "episodeList.content", invalid)
+    if isValid(episodeList)
+        listed = []
+        for i = 0 to episodeList.getChildCount() - 1
+            listed.push(episodeList.getChild(i))
+        end for
+        sources.push(listed)
+    end if
+    for each source in sources
+        if type(source) <> "roArray" then continue for
+        for each episode in source
+            if chainLookupReturn(episode, "json.ParentIndexNumber", -1) = seasonNumber and not isVirtualEpisode(episode)
+                episodes.push(episode)
+            end if
+        end for
+    end for
+    return episodes
+end function
+
+sub flipLocalEpisodes(episodes as object, watched as boolean)
+    for each episode in episodes
+        epJson = episode.json
+        if type(epJson) <> "roAssociativeArray" then continue for
+        if type(epJson.UserData) <> "roAssociativeArray" then epJson.UserData = {}
+        epJson.UserData.Played = watched
+        epJson.UserData.PlaybackPositionTicks = 0
+        epJson.UserData.PlayedPercentage = invalid
+        episode.json = epJson
+        if episode.hasField("watched") then episode.watched = watched
+    end for
+end sub
+
+' A season's watched state: the library item's own mark, or every local
+' episode played, or the virtual mark. Invalid when the screen knows the
+' season from nowhere.
+function seasonWatchedState(seasonNumber as integer) as dynamic
+    if seasonNumber <= 0 then return invalid
+    item = librarySeasonItem(seasonNumber)
+    episodes = localEpisodesForSeason(seasonNumber)
+    if isValid(item) or episodes.count() > 0
+        if chainLookupReturn(item, "json.UserData.Played", false) = true then return true
+        if episodes.count() = 0 then return false
+        for each episode in episodes
+            if chainLookupReturn(episode, "json.UserData.Played", false) <> true then return false
+        end for
+        return true
+    end if
+    for each season in seerrSeasonList()
+        if season.number = seasonNumber then return isSeasonMarkedWatched(season.number, season.episodeCount)
+    end for
+    if seerrTmdbId() <> "" then return isSeasonMarkedWatched(seasonNumber)
+    return invalid
+end function
+
+' One season set to a watched state, library or virtual. A library season
+' whose item the screen never loaded is still named by its episodes'
+' SeasonId, which is all PlayedItems needs. Toasts and returns the state,
+' or invalid when there was nothing to mark.
+function setSeasonWatched(seasonNumber as integer, watched as boolean) as dynamic
+    if seasonNumber <= 0 then return invalid
+    item = librarySeasonItem(seasonNumber)
+    episodes = localEpisodesForSeason(seasonNumber)
+    if not isValid(item) and episodes.count() > 0
+        seasonId = toString(chainLookupReturn(episodes[0], "json.SeasonId", ""))
+        if seasonId <> ""
+            item = CreateObject("roSGNode", "ContentNode")
+            item.addFields({ json: { Id: seasonId, Type: "Season", Name: nouveauLayout.SeasonLabel(seasonNumber), IndexNumber: seasonNumber, UserData: { Played: not watched } } })
+        end if
+    end if
+    if isValid(item)
+        if not isValid(setLibraryWatched(item, watched)) then return invalid
+        flipLocalEpisodes(episodes, watched)
+        holdWatchedToast(nouveauLayout.SeasonLabel(seasonNumber), watched)
+        return watched
+    end if
+    if seerrTmdbId() = "" then return invalid
+    setSeasonMarkedWatched(seasonNumber, watched)
+    holdWatchedToast(nouveauLayout.SeasonLabel(seasonNumber), watched)
+    return watched
+end function
+
+' Every season up to and including one, set together. Library seasons go
+' through PlayedItems one by one and the rest through the virtual map, so a
+' partly-available show marks whole. A screen that never loaded the earlier
+' library seasons (the classic season page) asks the server for them first
+' and marks when the answer lands. Toasts and redraws through
+' the holdMenuChanged hook either way; answers false only when there
+' is no season to start from.
+function setSeasonsUpToWatched(seasonNumber as integer, watched as boolean) as boolean
+    if seasonNumber <= 0 then return false
+    known = knownSeasonNumbers(seasonNumber)
+    seriesId = holdMenuSeriesId()
+    if seriesId <> "" and known.libraryCount < seasonNumber and chainLookupReturn(m.top, "seerrOnly", false) <> true
+        m.holdUpToPending = { number: seasonNumber, watched: watched }
+        task = CreateObject("roSGNode", "JellyfinAPITask")
+        task.request = { path: "Items", params: { userId: sessionNow().user.id, ParentId: seriesId, IncludeItemTypes: "Season" } }
+        task.observeField("response", "onHoldUpToSeasonsLoaded")
+        m.holdUpToTask = task
+        task.control = "RUN"
+        return true
+    end if
+    applySeasonsUpToWatched(seasonNumber, watched, known.numbers)
+    return true
+end function
+
+' The season numbers at or below one that the screen can already name, and
+' how many of them are library seasons
+function knownSeasonNumbers(seasonNumber as integer) as object
+    numbers = []
+    libraryCount = 0
+    for n = 1 to seasonNumber
+        if isValid(librarySeasonItem(n)) or localEpisodesForSeason(n).count() > 0
+            numbers.push(n)
+            libraryCount++
+        else if seerrTmdbId() <> ""
+            numbers.push(n)
+        end if
+    end for
+    return { numbers: numbers, libraryCount: libraryCount }
+end function
+
+function holdMenuSeriesId() as string
+    seriesId = toString(chainLookupReturn(m.top, "itemContent.json.SeriesId", ""))
+    if seriesId <> "" then return seriesId
+    if isStringEqual(chainLookupReturn(m.top, "itemContent.json.Type", ""), "Series")
+        return toString(chainLookupReturn(m.top, "itemContent.json.Id", ""))
+    end if
+    seriesId = toString(chainLookupReturn(m.top, "seasonData.json.SeriesId", ""))
+    if seriesId <> "" then return seriesId
+    return seerrLibrarySeriesId()
+end function
+
+sub onHoldUpToSeasonsLoaded(event as object)
+    pending = m.holdUpToPending
+    m.holdUpToPending = invalid
+    m.holdUpToTask = invalid
+    if not isValid(pending) then return
+
+    ' The seasons the server named join the ones the screen already knew;
+    ' a failed read still marks those, rather than nothing at all
+    response = event.getData()
+    fetched = isValid(response) and response.success = true
+    if fetched
+        for each item in chainLookupReturn(response, "data.Items", [])
+            number = chainLookupReturn(item, "IndexNumber", 0)
+            if number >= 1 and number <= pending.number
+                seasonItem = CreateObject("roSGNode", "ContentNode")
+                seasonItem.addFields({ json: item })
+                setLibraryWatched(seasonItem, pending.watched)
+                flipLocalEpisodes(localEpisodesForSeason(number), pending.watched)
+            end if
+        end for
+    end if
+    applySeasonsUpToWatched(pending.number, pending.watched, knownSeasonNumbers(pending.number).numbers, fetched)
+end sub
+
+' Marks the named seasons and, for the ones only Seerr knows, the virtual
+' map. alreadyLibrary says the caller just marked the library seasons the
+' server named, so they are not sent twice.
+sub applySeasonsUpToWatched(seasonNumber as integer, watched as boolean, numbers as object, alreadyLibrary = false as boolean)
+    virtualNumbers = []
+    for each number in numbers
+        isLibrary = isValid(librarySeasonItem(number)) or localEpisodesForSeason(number).count() > 0
+        if isLibrary
+            if not alreadyLibrary then setSeasonWatchedQuiet(number, watched)
+        else
+            virtualNumbers.push(number)
+        end if
+    end for
+    ' Seasons the screen cannot name at all still take a virtual mark, so
+    ' the entry does what it says on a show the library only partly holds
+    if seerrTmdbId() <> ""
+        for n = 1 to seasonNumber
+            if not virtualWatched.ContainsNumber(numbers, n) then virtualNumbers.push(n)
+        end for
+    end if
+    if virtualNumbers.count() > 0 and seerrTmdbId() <> ""
+        map = virtualWatched.Read()
+        for each number in virtualNumbers
+            if not watched then virtualWatched.DeleteLegacy(seerrTmdbId(), number)
+            map = virtualWatched.SetSeasonWatched(map, seerrTmdbId(), number, watched)
+        end for
+        virtualWatched.Write(map)
+        for each number in virtualNumbers
+            refreshVirtualEpisodeWatched(number)
+        end for
+    end if
+    showItemMenuToast(tr("Seasons 1-") + seasonNumber.toStr() + " " + (watched ? tr("marked watched") : tr("marked unwatched")))
+    notifyHoldMenuChanged()
+end sub
+
+' setSeasonWatched without its toast, for the seasons an up-to mark covers
+sub setSeasonWatchedQuiet(seasonNumber as integer, watched as boolean)
+    item = librarySeasonItem(seasonNumber)
+    episodes = localEpisodesForSeason(seasonNumber)
+    if not isValid(item) and episodes.count() > 0
+        seasonId = toString(chainLookupReturn(episodes[0], "json.SeasonId", ""))
+        if seasonId <> ""
+            item = CreateObject("roSGNode", "ContentNode")
+            item.addFields({ json: { Id: seasonId, Type: "Season", Name: nouveauLayout.SeasonLabel(seasonNumber), IndexNumber: seasonNumber, UserData: { Played: not watched } } })
+        end if
+    end if
+    if isValid(item) and isValid(setLibraryWatched(item, watched)) then flipLocalEpisodes(episodes, watched)
+end sub
+
+' One episode's watched state and mark, library or virtual
+function episodeWatchedState(item as object) as boolean
+    if isVirtualEpisode(item)
+        season = chainLookupReturn(item, "json.ParentIndexNumber", 0)
+        episode = chainLookupReturn(item, "json.IndexNumber", 0)
+        return virtualWatched.IsEpisodeWatched(virtualWatched.Read(), seerrTmdbId(), season, episode)
+    end if
+    return chainLookupReturn(item, "json.UserData.Played", false) = true
+end function
+
+function setEpisodeWatched(item as object, watched as boolean) as dynamic
+    if not isValid(item) then return invalid
+    name = chainLookupReturn(item, "json.Name", "")
+    if isVirtualEpisode(item)
+        if episodeWatchedState(item) <> watched then toggleVirtualEpisodeWatched(item)
+        holdWatchedToast(name, watched)
+        return watched
+    end if
+    if not isValid(setLibraryWatched(item, watched)) then return invalid
+    holdWatchedToast(name, watched)
+    return watched
+end function
+
+' ===== The menu itself =====
+
+function holdMenuEntry(id as string, label as string, icon as string) as object
+    return { id: id, label: label, icon: icon }
+end function
+
+' options.selectable offers Select Season, where selecting is what a short
+' press on the card does. Answers false when there is no menu to show.
+function openSeasonHoldMenu(seasonNumber as integer, options = {} as object) as boolean
+    if seasonNumber <= 0 or isValid(m.holdMenuPanel) then return false
+    if not m.top.isInFocusChain() then return false
+    watched = seasonWatchedState(seasonNumber) = true
+
+    entries = []
+    if options.selectable = true
+        entries.push(holdMenuEntry("selectSeason", tr("Select Season"), "pkg:/images/icons/detail_series.webp"))
+    end if
+    if watched
+        entries.push(holdMenuEntry("markUnwatched", tr("Mark as Unwatched"), "pkg:/images/itemMenu/visibility_off.webp"))
+        entries.push(holdMenuEntry("markUpToUnwatched", tr("Mark all up to Season {season} as Unwatched").Replace("{season}", seasonNumber.toStr()), "pkg:/images/itemMenu/visibility_off.webp"))
+    else
+        entries.push(holdMenuEntry("markWatched", tr("Mark as Watched"), "pkg:/images/itemMenu/visibility.webp"))
+        entries.push(holdMenuEntry("markUpToWatched", tr("Mark all up to Season {season} as Watched").Replace("{season}", seasonNumber.toStr()), "pkg:/images/itemMenu/visibility.webp"))
+    end if
+
+    m.holdMenuSubject = { kind: "season", seasonNumber: seasonNumber, item: invalid, playViaSelected: false }
+    showHoldMenu(nouveauLayout.SeasonLabel(seasonNumber), entries, options)
+    return true
+end function
+
+' options.playViaSelected plays through the screen's selected field (the
+' episode browser over the player) rather than the scene's quick play.
+function openEpisodeHoldMenu(item as object, options = {} as object) as boolean
+    if not isValid(item) or isValid(m.holdMenuPanel) then return false
+    if not m.top.isInFocusChain() then return false
+    seasonNumber = chainLookupReturn(item, "json.ParentIndexNumber", 0)
+    watched = episodeWatchedState(item)
+    seasonWatched = seasonNumber > 0 and seasonWatchedState(seasonNumber) = true
+
+    entries = []
+    itemId = toString(chainLookupReturn(item, "json.Id", ""))
+    if not isVirtualEpisode(item) and itemId <> "" and Left(itemId, 6) <> "seerr-"
+        entries.push(holdMenuEntry("play", tr("Play"), "pkg:/images/icons/detail_play.webp"))
+    end if
+    if watched
+        entries.push(holdMenuEntry("markUnwatched", tr("Mark as Unwatched"), "pkg:/images/itemMenu/visibility_off.webp"))
+    else
+        entries.push(holdMenuEntry("markWatched", tr("Mark as Watched"), "pkg:/images/itemMenu/visibility.webp"))
+    end if
+    if seasonNumber > 0
+        if seasonWatched
+            entries.push(holdMenuEntry("markUpToUnwatched", tr("Mark all up to Season {season} as Unwatched").Replace("{season}", seasonNumber.toStr()), "pkg:/images/itemMenu/visibility_off.webp"))
+        else
+            entries.push(holdMenuEntry("markUpToWatched", tr("Mark all up to Season {season} as Watched").Replace("{season}", seasonNumber.toStr()), "pkg:/images/itemMenu/visibility.webp"))
+        end if
+    end if
+
+    m.holdMenuSubject = { kind: "episode", seasonNumber: seasonNumber, item: item, playViaSelected: options.playViaSelected = true }
+    showHoldMenu(chainLookupReturn(item, "json.Name", ""), entries, options)
+    return true
+end function
+
+sub showHoldMenu(title as string, entries as object, options as object)
+    returnFocus = options.returnFocus
+    if not isValid(returnFocus) then returnFocus = tvKeyboard.deepestFocus(m.top.getScene())
+    if not isValid(returnFocus) then returnFocus = m.top
+
+    m.holdMenuPanel = CreateObject("roSGNode", "ItemContextMenu")
+    m.holdMenuPanel.menuTitle = title
+    m.holdMenuPanel.entries = entries
+    m.holdMenuPanel.returnFocus = returnFocus
+    m.holdMenuPanel.observeField("chosen", "onHoldMenuChosen")
+    m.holdMenuPanel.observeField("dismissed", "onHoldMenuDismissed")
+    m.top.getScene().appendChild(m.holdMenuPanel)
+    m.holdMenuPanel.callFunc("showMenu")
+end sub
+
+' Picking closes the menu first and acts after, so whatever the entry opens
+' has the screen
+sub onHoldMenuChosen(event as object)
+    entryId = event.getData()
+    subject = m.holdMenuSubject
+    closeHoldMenuPanel()
+    if not isValid(subject) then return
+
+    if entryId = "selectSeason"
+        m.top.callFunc("holdMenuSelectSeason", subject.seasonNumber)
+    else if entryId = "play"
+        playHoldMenuEpisode(subject)
+    else if entryId = "markWatched" or entryId = "markUnwatched"
+        watched = entryId = "markWatched"
+        result = invalid
+        if subject.kind = "season"
+            result = setSeasonWatched(subject.seasonNumber, watched)
+        else
+            result = setEpisodeWatched(subject.item, watched)
+        end if
+        if isValid(result)
+            notifyHoldMenuChanged()
+        else
+            showItemMenuToast(tr("Couldn't mark watched"))
+        end if
+    else if entryId = "markUpToWatched" or entryId = "markUpToUnwatched"
+        if not setSeasonsUpToWatched(subject.seasonNumber, entryId = "markUpToWatched")
+            showItemMenuToast(tr("Couldn't mark watched"))
+        end if
+    end if
+end sub
+
+sub onHoldMenuDismissed(_event as object)
+    closeHoldMenuPanel()
+end sub
+
+sub closeHoldMenuPanel()
+    if not isValid(m.holdMenuPanel) then return
+    m.holdMenuPanel.unobserveField("chosen")
+    m.holdMenuPanel.unobserveField("dismissed")
+    m.top.getScene().removeChild(m.holdMenuPanel)
+    m.holdMenuPanel = invalid
+    m.holdMenuSubject = invalid
+end sub
+
+sub playHoldMenuEpisode(subject as object)
+    item = subject.item
+    if not isValid(item) then return
+    if subject.playViaSelected = true and m.top.hasField("selected")
+        m.top.selected = item
+        return
+    end if
+    if type(item) = "roSGNode" and item.hasField("json")
+        playNode = item.clone(false)
+        playNode.json = item.json
+    else
+        playNode = CreateObject("roSGNode", "ContentNode")
+        playNode.addFields({ type: "Episode", json: chainLookupReturn(item, "json", {}), selectedAudioStreamIndex: 0 })
+        playNode.addField("startingPoint", "longinteger", false)
+        playNode.id = toString(chainLookupReturn(item, "json.Id", ""))
+    end if
+    m.global.sceneManager.quickPlayNode = playNode
+end sub
 
 ' ===== Virtual episodes =====
 '

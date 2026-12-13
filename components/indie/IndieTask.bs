@@ -107,7 +107,9 @@ function toggleWatched(request as object) as object
     end for
     if not isValid(target) then return { success: true, found: false }
     played = chainLookupReturn(target, "UserData.Played", false) = true
-    nowWatched = not played
+    ' The hold menu names the state it wants; Options still toggles
+    targetWatched = request.LookupCI("watched")
+    nowWatched = isValid(targetWatched) ? targetWatched = true : not played
     userId = chainLookupReturn(m.global.session, "user.id", "")
     req = APIRequest(`userplayeditems/${target.LookupCI("Id")}`, { userId: userId })
     ok = nowWatched ? postVoid(req) : deleteVoid(req)

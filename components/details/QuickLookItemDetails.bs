@@ -818,7 +818,7 @@ end sub
 ' Up walks back to the button that had focus last. Left and Right stay in their row, and Back closes
 ' the drawer.
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on a season card or an episode toggles it watched; a short
+    ' Holding OK on a season card or an episode opens its menu; a short
     ' press still picks it, as before
     if key = KeyCode.OK and not m.closing and (m.focusZone = "seasons" or (m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and (m.rails[m.focusRail].kind = "episode" or m.rails[m.focusRail].kind = "seerrSeason")))
         if press
@@ -844,22 +844,13 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
         if m.holdZone = "seasons"
             if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
-                if isValid(toggleSeasonWatchedHold(m.seasons[m.holdSeasonIndex].number)) then rebuildSections()
+                openSeasonHoldMenu(m.seasons[m.holdSeasonIndex].number, { selectable: true })
             end if
         else if isValid(m.holdItem)
-            if true
-                if m.holdRailKind = "seerrSeason"
-                    season = m.holdItem
-                    if isSeasonMarkedWatched(season.number, season.episodeCount)
-                        toggleSeasonWatchedHold(season.number)
-                    else
-                        markSeasonsUpToWatched(season.number)
-                        showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
-                    end if
-                    rebuildSections()
-                else if isValid(toggleEpisodeWatchedHold(m.holdItem))
-                    rebuildSections()
-                end if
+            if m.holdRailKind = "seerrSeason"
+                openSeasonHoldMenu(m.holdItem.number)
+            else
+                openEpisodeHoldMenu(m.holdItem)
             end if
         end if
         return true
@@ -937,6 +928,19 @@ sub pickStop()
     else if m.focusZone = "open"
         openFullPage()
     end if
+end sub
+
+' The hold menu's Select Season (see seerrDetailHost) is the season
+' card's own short press. holdMenuChanged stays Nouveau's, which redraws
+' through this page's rebuildSections.
+sub holdMenuSelectSeason(seasonNumber as integer)
+    for i = 0 to m.seasons.count() - 1
+        if m.seasons[i].number = seasonNumber
+            focusSeason(i)
+            pickSeason()
+            return
+        end if
+    end for
 end sub
 
 ' A library season opens its full page over the drawer. One that's only in Seerr opens the request

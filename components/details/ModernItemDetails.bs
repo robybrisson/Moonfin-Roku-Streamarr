@@ -2263,3 +2263,11 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     return false
 end function
+
+' The hold menu's hooks (see seerrDetailHost). This page never opens the
+' menu, so there is nothing to redraw and no season to select.
+sub holdMenuChanged()
+end sub
+
+sub holdMenuSelectSeason(_seasonNumber as integer)
+end sub

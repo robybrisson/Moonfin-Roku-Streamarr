@@ -608,6 +608,20 @@ function tabSignature(tabs as object) as string
     return `${tabs.join(",")}|${tabSegments("seerr").join(",")}|${tabSegments("related").join(",")}`
 end function
 
+' The hold menu's hooks (see seerrDetailHost), over Nouveau's: a mark
+' redraws the pane the viewer is on, and Select Season is the chip's own
+' short press.
+sub holdMenuChanged()
+    buildPane()
+end sub
+
+sub holdMenuSelectSeason(seasonNumber as integer)
+    m.pickedSeason = seasonNumber
+    m.memory.Delete(m.tabId)
+    buildPane()
+    layoutPage()
+end sub
+
 ' Seerr's details land without a section of their own, so the tabs are drawn again when they bring
 ' a tab or a segment with them
 sub layoutPage()
@@ -1876,8 +1890,8 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on an episode, a season tile or a season chip toggles it
-    ' watched; a short press still picks it, as before
+    ' Holding OK on an episode, a season tile or a season chip opens its
+    ' menu; a short press still picks it, as before
     if key = KeyCode.OK and m.focusZone = "content" and spotExists(m.spot) and ((m.spot.kind = "tile" and (m.paneKind = "episodes" or m.paneKind = "seasons")) or (m.spot.kind = "chip" and m.paneKind = "episodes"))
         if press
             m.holdClock = CreateObject("roTimespan")
@@ -1897,18 +1911,11 @@ function onKeyEvent(key as string, press as boolean) as boolean
             return true
         end if
         if m.holdSpotKind = "chip"
-            if isValid(toggleSeasonWatchedHold(m.holdChipKey)) then buildPane()
+            openSeasonHoldMenu(m.holdChipKey, { selectable: true })
         else if m.holdPaneKind = "seasons" and isValid(m.holdItem)
-            season = m.holdItem
-            if isSeasonMarkedWatched(season.number, season.episodeCount)
-                toggleSeasonWatchedHold(season.number)
-            else
-                markSeasonsUpToWatched(season.number)
-                showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
-            end if
-            buildPane()
-        else if isValid(m.holdItem) and isValid(toggleEpisodeWatchedHold(m.holdItem))
-            buildPane()
+            openSeasonHoldMenu(m.holdItem.number)
+        else if isValid(m.holdItem)
+            openEpisodeHoldMenu(m.holdItem)
         end if
         return true
     end if

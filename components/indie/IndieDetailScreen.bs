@@ -239,7 +239,7 @@ end function
 ' downloaded episode toggles in Jellyfin (the library copy is the truth);
 ' one not downloaded yet keeps a synced local mark under the candidate id,
 ' the same map virtual seasons use.
-sub toggleIndieWatched(ep as object, wholeSeason as boolean)
+sub toggleIndieWatched(ep as object, wholeSeason as boolean, target = invalid as dynamic)
     c = m.top.candidate
     if not isValid(c) or m.busy then return
     season = ep.LookupCI("season") ?? 1
@@ -251,6 +251,7 @@ sub toggleIndieWatched(ep as object, wholeSeason as boolean)
         drawButtons()
         task = CreateObject("roSGNode", "IndieTask")
         request = { action: "toggleWatched", title: c.title, season: season, generation: m.generation, markName: name, markSeason: season, markEpisode: episode, markWholeSeason: wholeSeason }
+        if isValid(target) then request.watched = target
         if not wholeSeason then request.episode = episode
         task.request = request
         task.observeFieldScoped("response", "onToggleWatchedDone")
@@ -262,8 +263,10 @@ sub toggleIndieWatched(ep as object, wholeSeason as boolean)
     if key = "" then return
     map = virtualWatched.Read()
     if wholeSeason
-        nowWatched = not virtualWatched.IsSeasonWatched(map, key, season)
+        nowWatched = isValid(target) ? target : not virtualWatched.IsSeasonWatched(map, key, season)
         map = virtualWatched.SetSeasonWatched(map, key, season, nowWatched)
+    else if isValid(target) and indieEpisodeWatched(ep) = target
+        nowWatched = target
     else
         known = []
         for each knownEp in m.episodes
@@ -306,8 +309,79 @@ sub onToggleWatchedDone(event as object)
     drawEpisodes()
 end sub
 
+' Holding OK on an episode brings up the same menu the other detail
+' screens show, in the shape an indie series can answer: play it, mark
+' the episode, or mark its whole season. Built here rather than in
+' seerrDetailHost, which this screen does not import.
+function indieSeasonWatched(season as integer) as boolean
+    key = indieWatchedKey()
+    if key = "" then return false
+    if virtualWatched.IsSeasonWatched(virtualWatched.Read(), key, season) then return true
+    count = 0
+    for each ep in m.episodes
+        if (ep.LookupCI("season") ?? 1) = season
+            count++
+            if not indieEpisodeWatched(ep) then return false
+        end if
+    end for
+    return count > 0
+end function
+
+sub openIndieHoldMenu(ep as object)
+    if not isValid(ep) or isValid(m.indieHoldMenuPanel) then return
+    season = ep.LookupCI("season") ?? 1
+    entries = [{ id: "play", label: tr("Play"), icon: "pkg:/images/icons/detail_play.webp" }]
+    if indieEpisodeWatched(ep)
+        entries.push({ id: "markUnwatched", label: tr("Mark as Unwatched"), icon: "pkg:/images/itemMenu/visibility_off.webp" })
+    else
+        entries.push({ id: "markWatched", label: tr("Mark as Watched"), icon: "pkg:/images/itemMenu/visibility.webp" })
+    end if
+    if indieSeasonWatched(season)
+        entries.push({ id: "markSeasonUnwatched", label: tr("Mark Season as Unwatched"), icon: "pkg:/images/itemMenu/visibility_off.webp" })
+    else
+        entries.push({ id: "markSeasonWatched", label: tr("Mark Season as Watched"), icon: "pkg:/images/itemMenu/visibility.webp" })
+    end if
+
+    m.indieHoldEpisode = ep
+    m.indieHoldMenuPanel = CreateObject("roSGNode", "ItemContextMenu")
+    m.indieHoldMenuPanel.menuTitle = ep.LookupCI("title") ?? ""
+    m.indieHoldMenuPanel.entries = entries
+    m.indieHoldMenuPanel.returnFocus = m.buttons
+    m.indieHoldMenuPanel.observeField("chosen", "onIndieHoldMenuChosen")
+    m.indieHoldMenuPanel.observeField("dismissed", "onIndieHoldMenuDismissed")
+    m.top.getScene().appendChild(m.indieHoldMenuPanel)
+    m.indieHoldMenuPanel.callFunc("showMenu")
+end sub
+
+sub onIndieHoldMenuChosen(event as object)
+    entryId = event.getData()
+    ep = m.indieHoldEpisode
+    closeIndieHoldMenu()
+    if not isValid(ep) then return
+    if entryId = "play"
+        if not m.busy then startPlay(ep)
+    else if entryId = "markWatched" or entryId = "markUnwatched"
+        toggleIndieWatched(ep, false, entryId = "markWatched")
+    else if entryId = "markSeasonWatched" or entryId = "markSeasonUnwatched"
+        toggleIndieWatched(ep, true, entryId = "markSeasonWatched")
+    end if
+end sub
+
+sub onIndieHoldMenuDismissed(_event as object)
+    closeIndieHoldMenu()
+end sub
+
+sub closeIndieHoldMenu()
+    if not isValid(m.indieHoldMenuPanel) then return
+    m.indieHoldMenuPanel.unobserveField("chosen")
+    m.indieHoldMenuPanel.unobserveField("dismissed")
+    m.top.getScene().removeChild(m.indieHoldMenuPanel)
+    m.indieHoldMenuPanel = invalid
+    m.indieHoldEpisode = invalid
+end sub
+
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on an episode toggles it watched; a short press plays it
+    ' Holding OK on an episode opens its menu; a short press plays it
     if key = KeyCode.OK and m.zone = 1
         if press
             m.holdClock = CreateObject("roTimespan")
@@ -320,7 +394,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         m.holdClock = invalid
         if isValid(m.holdEpisode)
             if heldMs >= 600
-                toggleIndieWatched(m.holdEpisode, false)
+                openIndieHoldMenu(m.holdEpisode)
             else if not m.busy
                 startPlay(m.holdEpisode)
             end if

@@ -1474,9 +1474,32 @@ function onKeyEvent(key as string, press as boolean) as boolean
         m.global.sceneManager.callFunc("popScene")
         return true
     end if
-    ' Long-press OK on a Seasons card toggles watched: marking takes that
-    ' season and every earlier one (SVU S1-27 in one hold), holding a watched
-    ' season unmarks just it. A short press opens the request dialog.
+    ' Holding OK on the season bar opens the season menu. The bar times the
+    ' hold itself and fires heldIndex (Nouveau's onSeasonHeld); this is the
+    ' same hold answered at the page, for a press the bar never took, so the
+    ' menu does not depend on the bar's release being delivered back to it.
+    if key = KeyCode.OK and m.focusZone = "seasons" and m.seasonBar.visible and not m.overflowMenu.visible
+        if press
+            m.seasonHoldClock = CreateObject("roTimespan")
+            m.seasonHoldIndex = m.seasonBar.focusIndex
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.seasonHoldClock) then heldMs = m.seasonHoldClock.TotalMilliseconds()
+        m.seasonHoldClock = invalid
+        index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
+        if index < 0 or index >= m.seasonNumbers.count() then return true
+        if heldMs >= 600
+            openSeasonHoldMenu(m.seasonNumbers[index], { selectable: true })
+        else
+            m.seasonBar.selectedIndex = index
+            m.seasonBar.activated = index
+        end if
+        return true
+    end if
+    ' Holding OK on a Seasons card opens the season menu (marking up to it
+    ' takes every earlier season too, SVU S1-27 in one pick). A short press
+    ' opens the request dialog.
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
         if press
             m.seasonHoldClock = CreateObject("roTimespan")
@@ -1493,21 +1516,15 @@ function onKeyEvent(key as string, press as boolean) as boolean
             index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
             if index >= 0 and index < rail.items.count()
                 season = m.seasonHoldItem ?? rail.items[index]
-                if isSeasonMarkedWatched(season.number, season.episodeCount)
-                    toggleSeasonWatchedHold(season.number)
-                else
-                    markSeasonsUpToWatched(season.number)
-                    showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
-                end if
-                rebuildSections()
+                openSeasonHoldMenu(season.number)
             end if
             return true
         end if
         selectRailItem()
         return true
     end if
-    ' Long-press OK on an episode toggles it watched, library or virtual; a
-    ' short press still plays/opens it (or asks Seerr for a virtual season)
+    ' Holding OK on an episode opens the episode menu; a short press still
+    ' plays/opens it (or asks Seerr for a virtual season)
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
         rail = m.rails[m.focusRail]
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
@@ -1521,7 +1538,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             if isValid(m.episodeHoldClock) then heldMs = m.episodeHoldClock.TotalMilliseconds()
             m.episodeHoldClock = invalid
             if heldMs >= 600
-                if isValid(toggleEpisodeWatchedHold(m.episodeHoldItem ?? rail.items[index])) then rebuildSections()
+                openEpisodeHoldMenu(m.episodeHoldItem ?? rail.items[index])
                 return true
             end if
             selectRailItem()

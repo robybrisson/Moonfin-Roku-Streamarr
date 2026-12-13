@@ -1629,3 +1629,11 @@ sub layoutButtonRow(focusIndex as integer)
 
     placeButtonRow(m.buttonRowContainer, m.buttonRowScrolls, focusLeft, focusRight, x - BUTTON_ROW_GAP, SPOTLIGHT_ROW_WIDTH)
 end sub
+
+' The hold menu's hooks (see seerrDetailHost). This page never opens the
+' menu, so there is nothing to redraw and no season to select.
+sub holdMenuChanged()
+end sub
+
+sub holdMenuSelectSeason(_seasonNumber as integer)
+end sub

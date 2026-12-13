@@ -663,9 +663,7 @@ end sub
 ' ============================================
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Holding OK on an episode toggles it watched; a short press opens it.
-    ' The row's check redraws from the patched copy on the next paint, and
-    ' the toast says which way it went.
+    ' Holding OK on an episode opens its menu; a short press opens it.
     if key = KeyCode.OK and m.episodeList.isInFocusChain() and not m.overflowMenu.visible
         if press
             m.holdClock = CreateObject("roTimespan")
@@ -677,7 +675,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         m.holdClock = invalid
         focusedItem = m.holdItem ?? getFocusedItem()
         if heldMs >= 600
-            if isValid(focusedItem) then toggleEpisodeWatchedHold(focusedItem)
+            if isValid(focusedItem) then openEpisodeHoldMenu(focusedItem)
         else if isValid(focusedItem)
             m.top.selectedItem = focusedItem
         end if
@@ -809,6 +807,16 @@ end function
 
 ' The rows here are read again when the page is next opened, so nothing is redrawn here
 sub itemMenuChanged(_action as string, _card as dynamic, _menuJson as object)
+end sub
+
+' The hold menu's hooks (see seerrDetailHost). The rows are read again so
+' their checks show the mark; Select Season is never offered here, the
+' page already is the season.
+sub holdMenuChanged()
+    updateObjects()
+end sub
+
+sub holdMenuSelectSeason(_seasonNumber as integer)
 end sub
 
 sub userDataApplied(_changes as object)

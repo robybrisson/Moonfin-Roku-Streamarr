@@ -108,5 +108,7 @@
         <function name="updateSeason" />
         <function name="updateObjects" />
         <function name="getFocusedItem" />
+        <function name="holdMenuChanged" />
+        <function name="holdMenuSelectSeason" />
     </interface>
 </component>
