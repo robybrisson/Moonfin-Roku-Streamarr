@@ -330,9 +330,12 @@ namespace nouveauLayout
     ' Tab label naming where the viewer is: "Season 28 of 28 - 3/5 watched". A show with
     ' one library season still says which season it is, so a 28-season show never looks
     ' seasonless just because only the newest season is on the server.
-    function SeasonTabLabel(label as string, number as integer, totalSeasons as integer, episodes as object) as string
+    ' Parameter is seasonTotal, not totalSeasons: BrighterScript prefixes
+    ' namespace members, so a parameter named like the TotalSeasons function
+    ' below resolves to that function and crashes comparing it to an integer
+    function SeasonTabLabel(label as string, number as integer, seasonTotal as integer, episodes as object) as string
         text = label
-        if totalSeasons > 1 and number > 0 then text = text + " of " + totalSeasons.toStr()
+        if seasonTotal > 1 and number > 0 then text = text + " of " + seasonTotal.toStr()
         if isValid(episodes) and episodes.count() > 0
             watched = 0
             for each episode in episodes

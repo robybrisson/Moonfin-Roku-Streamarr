@@ -1393,6 +1393,9 @@ end sub
 ' under them when focused.
 sub appendButtonNode(config as object)
     if config.id = "audioTrackButton" or config.id = "subtitleButton" or config.id = "versionButton" then return
+    ' Single Play: the lead pill is Play/Resume, so the Restart circle that
+    ' paired with Resume read as a second play button under the poster
+    if config.id = "restartButton" then return
 
     ' A wide Play has room to say where Resume picks up on one line
     if m.buttonGroups.count() = 0 and config.id = "resumeButton" and isValidAndNotEmpty(config.detail)
