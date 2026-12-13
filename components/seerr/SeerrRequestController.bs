@@ -832,7 +832,10 @@ sub onStreamarrStreams(event as object)
     if m.sheetKind <> "streamarr" then return
     response = event.getData()
     if not isValid(response) or response.success <> true
-        RenderStreamarrMessage(tr("Streamarr unavailable. Check that it is running and the Streamarr address in Settings is right."))
+        message = ""
+        if isValid(response) then message = response.LookupCI("error") ?? ""
+        if message = "" or message = "Streamarr is unavailable. Check that it is running and the address in Settings." then message = tr("Streamarr unavailable. Check that it is running and the Streamarr address in Settings is right.")
+        RenderStreamarrMessage(message)
         return
     end if
     m.streamLookup = response.lookup
@@ -960,6 +963,7 @@ sub onStreamarrPlayed(event as object)
         return
     end if
     reason = data.LookupCI("reason") ?? ""
+    if reason = "" and isValid(response) then reason = response.LookupCI("error") ?? ""
     if reason = "" then reason = tr("Streamarr could not start this stream.")
     ' Buffering stats + Try next / Keep waiting rather than a dead end
     stats = []

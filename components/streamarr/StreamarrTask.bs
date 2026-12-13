@@ -55,7 +55,7 @@ function loadStreams(request as object) as object
     end if
     got = streamarr.Streams(lookup)
     if not isValid(got) or type(got.LookupCI("streams")) <> "roArray"
-        return { success: false, lookup: lookup }
+        return { success: false, lookup: lookup, error: streamarr.ErrorMessage() }
     end if
     return { success: true, lookup: lookup, streams: got.streams, autoPick: got.LookupCI("auto_pick") }
 end function
@@ -67,7 +67,7 @@ end function
 function playStream(request as object) as object
     lookup = request.lookup
     got = streamarr.Play(lookup, request.infoHash ?? "")
-    if not isValid(got) then return { success: false }
+    if not isValid(got) then return { success: false, error: streamarr.ErrorMessage() }
     itemId = got.LookupCI("jellyfin_item_id") ?? ""
     if not isValidAndNotEmpty(itemId) and got.LookupCI("streamable") = true
         itemId = findStreamItem(lookup)
