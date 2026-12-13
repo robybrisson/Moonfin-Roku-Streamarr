@@ -1,3 +1,5 @@
+import "pkg:/components/itemMenu/itemMenuToastHost.bs"
+import "pkg:/source/api/baserequest.bs"
 import "pkg:/source/utils/detailSectionLayout.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/nouveauLayout.bs"
@@ -234,6 +236,105 @@ function isVirtualEpisode(item as dynamic) as boolean
     return chainLookupReturn(item, "json.VirtualEpisode", false) = true
 end function
 
+' ===== Hold OK: mark watched =====
+'
+' Holding OK on a season or episode toggles its watched state, wherever it
+' sits: a library item goes through Jellyfin PlayedItems (a season cascades
+' to its episodes server-side), a virtual one through the synced
+' virtualWatched map above. Every surface toasts the result the same way.
+
+sub holdWatchedToast(name as string, nowWatched as boolean)
+    showItemMenuToast(name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+end sub
+
+' One library item's toggle. The local copy flips at once so the card redraws
+' with its check; the PlaystateTask carries it to the server (and, through
+' userDataSync, to the other open lists). Returns the new state, or invalid
+' when the item names nothing the server knows.
+function toggleLibraryWatchedHold(item as object) as dynamic
+    if not isValid(item) then return invalid
+    json = chainLookupReturn(item, "json", invalid)
+    if type(json) <> "roAssociativeArray" then return invalid
+    itemId = toString(json.Id ?? chainLookupReturn(item, "id", ""))
+    if itemId = "" or Left(itemId, 6) = "seerr-" then return invalid
+
+    nowWatched = chainLookupReturn(json, "UserData.Played", false) <> true
+    taskParams = {}
+    if nowWatched
+        taskParams["DatePlayed"] = CreateObject("roDateTime").ToISOString()
+        taskParams["PlaybackPositionTicks"] = 0
+    end if
+    holdServer = getServerInfoFromItem(item)
+    if isValid(holdServer) and isValidAndNotEmpty(holdServer.serverUrl)
+        taskParams["serverData"] = { serverUrl: holdServer.serverUrl, userId: holdServer.userId, authToken: holdServer.authToken }
+    end if
+
+    if not isValid(m.playstateTask) then m.playstateTask = CreateObject("roSGNode", "PlaystateTask")
+    m.playstateTask.status = nowWatched ? "markPlayed" : "unmarkPlayed"
+    m.playstateTask.itemId = itemId
+    m.playstateTask.params = taskParams
+    m.playstateTask.control = "RUN"
+
+    if type(json.UserData) <> "roAssociativeArray" then json.UserData = {}
+    json.UserData.Played = nowWatched
+    json.UserData.PlaybackPositionTicks = 0
+    json.UserData.PlayedPercentage = invalid
+    if item.hasField("json") then item.json = json
+    if item.hasField("watched") then item.watched = nowWatched
+    return nowWatched
+end function
+
+' An episode card's hold, library or virtual. Toasts and returns the new
+' state, or invalid when there was nothing to toggle.
+function toggleEpisodeWatchedHold(item as object) as dynamic
+    if isVirtualEpisode(item)
+        nowWatched = toggleVirtualEpisodeWatched(item)
+        holdWatchedToast(chainLookupReturn(item, "json.Name", ""), nowWatched)
+        return nowWatched
+    end if
+    nowWatched = toggleLibraryWatchedHold(item)
+    if isValid(nowWatched) then holdWatchedToast(chainLookupReturn(item, "json.Name", ""), nowWatched)
+    return nowWatched
+end function
+
+' A season's hold by number: the library season when the page holds one
+' (its local episodes flip with it, so the rail redraws true), else the
+' virtual mark. Toasts and returns the new state.
+function toggleSeasonWatchedHold(seasonNumber as integer) as dynamic
+    if seasonNumber <= 0 then return invalid
+    librarySeasons = chainLookupReturn(m, "sectionData.seasons", [])
+    if librarySeasons.count() = 0 then librarySeasons = chainLookupReturn(m, "seasons", [])
+    for each season in librarySeasons
+        if chainLookupReturn(season, "json.IndexNumber", -1) = seasonNumber
+            nowWatched = toggleLibraryWatchedHold(season)
+            if not isValid(nowWatched) then return invalid
+            libraryEpisodes = chainLookupReturn(m, "sectionData.episodes", [])
+            if libraryEpisodes.count() = 0 then libraryEpisodes = chainLookupReturn(m, "episodeItems", [])
+            for each episode in libraryEpisodes
+                if chainLookupReturn(episode, "json.ParentIndexNumber", -1) = seasonNumber
+                    epJson = episode.json
+                    if type(epJson.UserData) <> "roAssociativeArray" then epJson.UserData = {}
+                    epJson.UserData.Played = nowWatched
+                    epJson.UserData.PlaybackPositionTicks = 0
+                    epJson.UserData.PlayedPercentage = invalid
+                    episode.json = epJson
+                    if episode.hasField("watched") then episode.watched = nowWatched
+                end if
+            end for
+            holdWatchedToast(chainLookupReturn(season, "json.Name", nouveauLayout.SeasonLabel(seasonNumber)), nowWatched)
+            return nowWatched
+        end if
+    end for
+    for each season in seerrSeasonList()
+        if season.number = seasonNumber
+            nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
+            holdWatchedToast(season.name, nowWatched)
+            return nowWatched
+        end if
+    end for
+    return invalid
+end function
+
 ' ===== Virtual episodes =====
 '
 ' A series page's season selector carries every season Seerr knows, not just
@@ -282,38 +383,17 @@ function effectiveSeason(libraryNumbers as object, mergedNumbers as object, next
     return nouveauLayout.EffectiveSeason(mergedNumbers, invalid, nextUpSeason)
 end function
 
-' Season tabs named the way the library or Seerr names each season
+' Season tabs read just "Season 1", "Season 2", the way LG labels them
 function seasonTabOptions(numbers as object) as object
-    named = {}
-    for each season in m.sectionData.seasons
-        index = chainLookupReturn(season, "json.IndexNumber", invalid)
-        name = chainLookupReturn(season, "json.Name", "")
-        if isValid(index) and isValidAndNotEmpty(name) then named[index.toStr()] = name.Trim()
-    end for
-    for each season in seerrSeasonList()
-        if not named.DoesExist(season.number.toStr()) then named[season.number.toStr()] = season.name
-    end for
-
     options = []
     for each number in numbers
-        label = named[number.toStr()]
-        if not isValidAndNotEmpty(label) then label = nouveauLayout.SeasonLabel(number)
-        options.push({ id: number.toStr(), label: label })
+        options.push({ id: number.toStr(), label: nouveauLayout.SeasonLabel(number) })
     end for
     return options
 end function
 
-' "Season 28 of 28" — LG shows no watched count on season labels
-function seasonTabLabel(option as object, totalSeasons as integer, libraryBucket as object, _watchedMap as object) as string
-    number = option.id.ToInt()
-    if libraryBucket.count() > 0 then return nouveauLayout.SeasonTabLabel(option.label, number, totalSeasons, libraryBucket)
-
-    cached = virtualEpisodesCached(number)
-    if cached.count() > 0 then return nouveauLayout.SeasonTabLabel(option.label, number, totalSeasons, cached)
-
-    text = option.label
-    if totalSeasons > 1 and number > 0 then text = text + " of " + totalSeasons.toStr()
-    return text
+function seasonTabLabel(option as object, _totalSeasons as integer, _libraryBucket as object, _watchedMap as object) as string
+    return nouveauLayout.SeasonLabel(option.id.ToInt())
 end function
 
 function virtualEpisodeCacheKey(season as integer) as string

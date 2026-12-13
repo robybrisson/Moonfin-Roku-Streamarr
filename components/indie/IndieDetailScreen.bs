@@ -1,5 +1,7 @@
+import "pkg:/components/itemMenu/itemMenuToastHost.bs"
 import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/utils/misc.bs"
+import "pkg:/source/utils/virtualWatched.bs"
 
 sub init()
     m.top.overhangVisible = false
@@ -162,6 +164,7 @@ function episodeLabel(ep as object) as string
     duration = ep.LookupCI("duration_seconds")
     if isValid(duration) and duration > 0 then label = label + "   " + Int(duration / 60 + 0.5).ToStr() + " min"
     if ep.LookupCI("downloaded") = true then label = label + "   ✓"
+    if indieEpisodeWatched(ep) then label = label + "   " + tr("Watched")
     return label
 end function
 
@@ -220,7 +223,110 @@ sub drawButtons()
     if m.zone = 0 and m.focusIndex = 1 then m.addFill.color = "#00A4DC"
 end sub
 
+function indieWatchedKey() as string
+    c = m.top.candidate
+    if not isValid(c) then return ""
+    return "indie-" + toString(c.id ?? c.LookupCI("candidate_id") ?? "")
+end function
+
+function indieEpisodeWatched(ep as object) as boolean
+    key = indieWatchedKey()
+    if key = "" then return false
+    return virtualWatched.IsEpisodeWatched(virtualWatched.Read(), key, ep.LookupCI("season") ?? 1, ep.LookupCI("episode") ?? 0)
+end function
+
+' Holding OK toggles the episode; Options toggles its whole season. A
+' downloaded episode toggles in Jellyfin (the library copy is the truth);
+' one not downloaded yet keeps a synced local mark under the candidate id,
+' the same map virtual seasons use.
+sub toggleIndieWatched(ep as object, wholeSeason as boolean)
+    c = m.top.candidate
+    if not isValid(c) or m.busy then return
+    season = ep.LookupCI("season") ?? 1
+    episode = ep.LookupCI("episode") ?? 0
+    name = wholeSeason ? tr("Season") + " " + season.ToStr() : (ep.LookupCI("title") ?? "")
+    if ep.LookupCI("downloaded") = true
+        m.busy = true
+        m.busyText = tr("Marking...")
+        drawButtons()
+        task = CreateObject("roSGNode", "IndieTask")
+        request = { action: "toggleWatched", title: c.title, season: season, generation: m.generation, markName: name, markSeason: season, markEpisode: episode, markWholeSeason: wholeSeason }
+        if not wholeSeason then request.episode = episode
+        task.request = request
+        task.observeFieldScoped("response", "onToggleWatchedDone")
+        task.control = "RUN"
+        m.task = task
+        return
+    end if
+    key = indieWatchedKey()
+    if key = "" then return
+    map = virtualWatched.Read()
+    if wholeSeason
+        nowWatched = not virtualWatched.IsSeasonWatched(map, key, season)
+        map = virtualWatched.SetSeasonWatched(map, key, season, nowWatched)
+    else
+        known = []
+        for each knownEp in m.episodes
+            if (knownEp.LookupCI("season") ?? 1) = season then known.push(knownEp.LookupCI("episode") ?? 0)
+        end for
+        map = virtualWatched.ToggleEpisode(map, key, season, episode, known)
+        nowWatched = virtualWatched.IsEpisodeWatched(map, key, season, episode)
+    end if
+    virtualWatched.Write(map)
+    showItemMenuToast(name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+    drawEpisodes()
+end sub
+
+sub onToggleWatchedDone(event as object)
+    response = event.getData()
+    if isValid(response) and isValid(response.generation) and response.generation <> m.generation then return
+    m.busy = false
+    drawButtons()
+    if not isValid(response) or response.success <> true
+        m.status.text = tr("Couldn't mark watched")
+        return
+    end if
+    ' Mirror the library state into the local mark so the row can show it
+    key = indieWatchedKey()
+    if key <> "" and response.found = true
+        map = virtualWatched.Read()
+        season = response.markSeason ?? 1
+        if response.markWholeSeason = true
+            map = virtualWatched.SetSeasonWatched(map, key, season, response.nowWatched = true)
+        else if virtualWatched.IsEpisodeWatched(map, key, season, response.markEpisode ?? 0) <> (response.nowWatched = true)
+            known = []
+            for each knownEp in m.episodes
+                if (knownEp.LookupCI("season") ?? 1) = season then known.push(knownEp.LookupCI("episode") ?? 0)
+            end for
+            map = virtualWatched.ToggleEpisode(map, key, season, response.markEpisode ?? 0, known)
+        end if
+        virtualWatched.Write(map)
+    end if
+    showItemMenuToast((response.markName ?? "") + (response.nowWatched = true ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+    drawEpisodes()
+end sub
+
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on an episode toggles it watched; a short press plays it
+    if key = KeyCode.OK and m.zone = 1
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdEpisode = invalid
+            if m.episodes.Count() > 0 then m.holdEpisode = m.episodes[m.epIndex]
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if isValid(m.holdEpisode)
+            if heldMs >= 600
+                toggleIndieWatched(m.holdEpisode, false)
+            else if not m.busy
+                startPlay(m.holdEpisode)
+            end if
+        end if
+        return true
+    end if
     if not press then return false
     if key = KeyCode.BACK
         cancelTasks()
@@ -245,9 +351,8 @@ function onKeyEvent(key as string, press as boolean) as boolean
             drawEpisodes()
             return true
         end if
-        if key = KeyCode.OK
-            if m.busy then return true
-            if m.episodes.Count() > 0 then startPlay(m.episodes[m.epIndex])
+        if key = KeyCode.OPTIONS
+            if m.episodes.Count() > 0 then toggleIndieWatched(m.episodes[m.epIndex], true)
             return true
         end if
         return false

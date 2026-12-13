@@ -224,6 +224,33 @@ sub cancelPendingSelection()
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' A season bar that opted into hold: OK held 600ms fires heldIndex for the
+    ' focused tab (mark watched), a short press activates as always. The press
+    ' is swallowed either way so activation waits for the release.
+    if key = "OK" and m.top.holdEnabled
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdIndex = m.top.focusIndex
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if heldMs >= 600
+            cancelPendingSelection()
+            m.top.heldIndex = m.holdIndex ?? m.top.focusIndex
+            return true
+        end if
+        cancelPendingSelection()
+        heldIndex = m.holdIndex ?? m.top.focusIndex
+        if not m.top.expanded and m.top.selectedIndex = heldIndex
+            m.top.selectedIndex = -1
+        else
+            m.top.selectedIndex = heldIndex
+        end if
+        m.top.activated = heldIndex
+        return true
+    end if
     if not press then return false
 
     if key = "right"

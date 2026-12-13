@@ -26,8 +26,14 @@ sub execute()
         response = { success: isValid(got) }
     else if action = "play"
         response = playCandidate(request)
+    else if action = "toggleWatched"
+        response = toggleWatched(request)
     end if
     response.generation = request.LookupCI("generation")
+    response.markName = request.LookupCI("markName")
+    response.markSeason = request.LookupCI("markSeason")
+    response.markEpisode = request.LookupCI("markEpisode")
+    response.markWholeSeason = request.LookupCI("markWholeSeason")
     m.top.response = response
 end sub
 
@@ -68,4 +74,42 @@ function playCandidate(request as object) as object
         sleep(3000)
     end for
     return { success: false, episodeId: "", seriesId: "" }
+end function
+
+' Hold OK on an indie episode/season: when Indiearr has downloaded it, the
+' library item is the watched state, so toggle Jellyfin PlayedItems on the
+' matching episode (or season) of the same-named series. Not downloaded yet
+' answers found=false and the screen keeps a local mark instead.
+function toggleWatched(request as object) as object
+    title = request.title ?? ""
+    wantSeason = request.LookupCI("season")
+    wantEpisode = request.LookupCI("episode")
+    found = getJsonWithin(APIRequest("/Items", {
+        searchTerm: title,
+        IncludeItemTypes: "Series,Season,Episode",
+        Recursive: "true",
+        Fields: "UserData",
+        Limit: "50"
+    }), 5000)
+    if not isValid(found) or type(found.LookupCI("Items")) <> "roArray" then return { success: false, found: false }
+    seriesId = ""
+    for each item in found.Items
+        if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
+    end for
+    target = invalid
+    for each item in found.Items
+        if seriesId <> "" and item.LookupCI("SeriesId") <> seriesId and item.LookupCI("Id") <> seriesId then continue for
+        if isValid(wantEpisode)
+            if item.LookupCI("Type") = "Episode" and item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode then target = item
+        else if item.LookupCI("Type") = "Season" and item.LookupCI("IndexNumber") = wantSeason
+            target = item
+        end if
+    end for
+    if not isValid(target) then return { success: true, found: false }
+    played = chainLookupReturn(target, "UserData.Played", false) = true
+    nowWatched = not played
+    userId = chainLookupReturn(m.global.session, "user.id", "")
+    req = APIRequest(`userplayeditems/${target.LookupCI("Id")}`, { userId: userId })
+    ok = nowWatched ? postVoid(req) : deleteVoid(req)
+    return { success: ok, found: true, nowWatched: nowWatched }
 end function

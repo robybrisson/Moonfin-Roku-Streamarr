@@ -663,6 +663,26 @@ end sub
 ' ============================================
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on an episode toggles it watched; a short press opens it.
+    ' The row's check redraws from the patched copy on the next paint, and
+    ' the toast says which way it went.
+    if key = KeyCode.OK and m.episodeList.isInFocusChain() and not m.overflowMenu.visible
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdItem = getFocusedItem()
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        focusedItem = m.holdItem ?? getFocusedItem()
+        if heldMs >= 600
+            if isValid(focusedItem) then toggleEpisodeWatchedHold(focusedItem)
+        else if isValid(focusedItem)
+            m.top.selectedItem = focusedItem
+        end if
+        return true
+    end if
     if not press then return false
     if m.overflowMenu.visible then return false
 

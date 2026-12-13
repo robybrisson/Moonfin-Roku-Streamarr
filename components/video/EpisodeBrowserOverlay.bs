@@ -4,7 +4,9 @@ import "pkg:/source/utils/episodeBrowser.bs"
 import "pkg:/source/utils/mediaDescription.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/nouveauLayout.bs"
+import "pkg:/components/itemMenu/itemMenuToastHost.bs"
 import "pkg:/source/utils/playbackOverlay.bs"
+import "pkg:/source/utils/seerrDetailHost.bs"
 
 const PANEL_WIDTH = 1269
 const PANEL_PAD_Y = 33
@@ -59,6 +61,8 @@ sub init()
     m.seasonBar.debounceSelection = true
     m.seasonBar.observeField("selectedIndex", "onSeasonPicked")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
+    m.seasonBar.holdEnabled = true
+    m.seasonBar.observeField("heldIndex", "onSeasonHeld")
     m.restackTimer = CreateObject("roSGNode", "Timer")
     m.restackTimer.duration = 0.05
     m.restackTimer.observeField("fire", "onRestack")
@@ -202,11 +206,13 @@ end sub
 
 ' The first time, the list opens on the playing episode just below the top. A season picked on
 ' the tabs starts from its first episode.
-sub showSeason(onPlaying as boolean)
+sub showSeason(onPlaying as boolean, keepFocus = false as boolean)
     m.message.visible = false
     clearRows()
     season = m.buckets[m.numbers[m.seasonIndex].toStr()] ?? []
 
+    keptFocus = m.focusIndex
+    keptScroll = m.scrollY
     m.focusIndex = 0
     playingRow = -1
     for i = 0 to season.count() - 1
@@ -217,7 +223,11 @@ sub showSeason(onPlaying as boolean)
     stackRows()
 
     m.scrollY = 0
-    if onPlaying and playingRow >= 0
+    if keepFocus and season.count() > 0
+        m.focusIndex = keptFocus
+        if m.focusIndex > season.count() - 1 then m.focusIndex = season.count() - 1
+        m.scrollY = keptScroll
+    else if onPlaying and playingRow >= 0
         m.focusIndex = playingRow
         furthest = scrollLimit()
         m.scrollY = m.visuals[playingRow].top - episodeBrowser.SCROLL_PADDING
@@ -443,7 +453,55 @@ sub onSeasonBarEscape()
     focusRow(target)
 end sub
 
+sub onSeasonHeld()
+    index = m.seasonBar.heldIndex
+    if index < 0 or index >= m.numbers.count() then return
+    seasonNumber = m.numbers[index]
+    episodes = m.buckets[seasonNumber.toStr()] ?? []
+    if episodes.count() = 0 then return
+    seasonId = toString(chainLookupReturn(episodes[0], "json.SeasonId", ""))
+    if seasonId = "" then return
+    allPlayed = true
+    for each episode in episodes
+        if chainLookupReturn(episode, "json.UserData.Played", false) <> true then allPlayed = false
+    end for
+    seasonItem = CreateObject("roSGNode", "ContentNode")
+    seasonItem.addFields({ json: { Id: seasonId, Name: nouveauLayout.SeasonLabel(seasonNumber), UserData: { Played: allPlayed } } })
+    nowWatched = toggleLibraryWatchedHold(seasonItem)
+    if not isValid(nowWatched) then return
+    for each episode in episodes
+        epJson = episode.json
+        if type(epJson.UserData) <> "roAssociativeArray" then epJson.UserData = {}
+        epJson.UserData.Played = nowWatched
+        epJson.UserData.PlaybackPositionTicks = 0
+        episode.json = epJson
+        if episode.hasField("watched") then episode.watched = nowWatched
+    end for
+    holdWatchedToast(nouveauLayout.SeasonLabel(seasonNumber), nowWatched)
+    showSeason(false, true)
+end sub
+
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on an episode row toggles it watched; a short press plays it
+    if key = KeyCode.OK and m.zone = "rows"
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdEpisode = invalid
+            if m.focusIndex < m.visuals.count() then m.holdEpisode = m.visuals[m.focusIndex].episode
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if isValid(m.holdEpisode)
+            if heldMs >= 600
+                if isValid(toggleEpisodeWatchedHold(m.holdEpisode)) then showSeason(false, true)
+            else
+                m.top.selected = m.holdEpisode
+            end if
+        end if
+        return true
+    end if
     if not press then return false
     if key = KeyCode.BACK
         m.top.dismissed = true

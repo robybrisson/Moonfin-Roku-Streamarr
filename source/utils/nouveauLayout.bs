@@ -308,36 +308,18 @@ namespace nouveauLayout
         return number
     end function
 
-    ' A season the server has a name for keeps it, since a show can call its seasons
-    ' anything it likes and "Book One" says more than "Season 1".
-    function SeasonOptions(numbers as object, seasons as object) as object
-        named = {}
-        for each season in seasons
-            index = chainLookupReturn(season, "json.IndexNumber", invalid)
-            name = chainLookupReturn(season, "json.Name", "")
-            if isValid(index) and isValidAndNotEmpty(name) then named[index.toStr()] = name.trim()
-        end for
-
+    ' Season tabs read just "Season 1", "Season 2", the way LG labels them:
+    ' no custom season name, no "of 5", no watched count.
+    function SeasonOptions(numbers as object, _seasons as object) as object
         options = []
         for each number in numbers
-            label = named[number.toStr()]
-            if not isValidAndNotEmpty(label) then label = SeasonLabel(number)
-            options.push({ id: number.toStr(), label: label })
+            options.push({ id: number.toStr(), label: SeasonLabel(number) })
         end for
         return options
     end function
 
-    ' Tab label naming where the viewer is: "Season 28 of 28" (LG shows no
-    ' watched count). A show with
-    ' one library season still says which season it is, so a 28-season show never looks
-    ' seasonless just because only the newest season is on the server.
-    ' Parameter is seasonTotal, not totalSeasons: BrighterScript prefixes
-    ' namespace members, so a parameter named like the TotalSeasons function
-    ' below resolves to that function and crashes comparing it to an integer
-    function SeasonTabLabel(label as string, number as integer, seasonTotal as integer, _episodes as object) as string
-        text = label
-        if seasonTotal > 1 and number > 0 then text = text + " of " + seasonTotal.toStr()
-        return text
+    function SeasonTabLabel(_label as string, number as integer, _seasonTotal as integer, _episodes as object) as string
+        return SeasonLabel(number)
     end function
 
     ' Highest season number known, from library buckets or a Seerr season count

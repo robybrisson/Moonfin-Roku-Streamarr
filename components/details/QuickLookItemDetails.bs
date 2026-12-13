@@ -553,7 +553,7 @@ function seasonEntries() as object
     entries = []
     if m.top.seerrOnly
         for each season in seerrSeasonList()
-            entries.push({ name: season.name, number: season.number, total: 0, played: 0, seerr: true, status: season.status })
+            entries.push({ name: nouveauLayout.SeasonLabel(season.number), number: season.number, total: 0, played: 0, seerr: true, status: season.status })
         end for
         return entries
     end if
@@ -562,7 +562,7 @@ function seasonEntries() as object
         json = season.json
         total = json.ChildCount ?? 0
         unplayed = chainLookupReturn(json, "UserData.UnplayedItemCount", total)
-        entries.push({ name: json.Name ?? "", node: season, total: total, played: total - unplayed, seerr: false })
+        entries.push({ name: nouveauLayout.SeasonLabel(json.IndexNumber ?? 0), number: json.IndexNumber ?? 0, node: season, total: total, played: total - unplayed, seerr: false })
     end for
     return entries
 end function
@@ -818,6 +818,52 @@ end sub
 ' Up walks back to the button that had focus last. Left and Right stay in their row, and Back closes
 ' the drawer.
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on a season card or an episode toggles it watched; a short
+    ' press still picks it, as before
+    if key = KeyCode.OK and not m.closing and (m.focusZone = "seasons" or (m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and (m.rails[m.focusRail].kind = "episode" or m.rails[m.focusRail].kind = "seerrSeason")))
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdZone = m.focusZone
+            m.holdSeasonIndex = m.seasonIndex
+            m.holdRailKind = ""
+            m.holdItem = invalid
+            if m.focusZone = "rail"
+                rail = m.rails[m.focusRail]
+                m.holdRailKind = rail.kind
+                index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+                if index >= 0 and index < rail.items.count() then m.holdItem = rail.items[index]
+            end if
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if heldMs < 600
+            pickStop()
+            return true
+        end if
+        if m.holdZone = "seasons"
+            if m.holdSeasonIndex >= 0 and m.holdSeasonIndex < m.seasons.count()
+                if isValid(toggleSeasonWatchedHold(m.seasons[m.holdSeasonIndex].number)) then rebuildSections()
+            end if
+        else if isValid(m.holdItem)
+            if true
+                if m.holdRailKind = "seerrSeason"
+                    season = m.holdItem
+                    if isSeasonMarkedWatched(season.number, season.episodeCount)
+                        toggleSeasonWatchedHold(season.number)
+                    else
+                        markSeasonsUpToWatched(season.number)
+                        showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
+                    end if
+                    rebuildSections()
+                else if isValid(toggleEpisodeWatchedHold(m.holdItem))
+                    rebuildSections()
+                end if
+            end if
+        end if
+        return true
+    end if
     if not press then return false
     if m.closing then return true
 

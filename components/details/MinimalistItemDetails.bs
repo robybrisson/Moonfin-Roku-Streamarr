@@ -83,6 +83,8 @@ sub init()
     m.seasonBar = m.top.findNode("seasonBar")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
     m.seasonBar.observeField("activated", "onSeasonActivated")
+    m.seasonBar.holdEnabled = true
+    m.seasonBar.observeField("heldIndex", "onSeasonHeld")
     m.episodeRail = m.top.findNode("episodeRail")
 
     m.overflowMenu.observeField("chosenAction", "onOverflowAction")
@@ -489,6 +491,12 @@ sub onSeasonActivated()
 end sub
 
 ' Up out of the tabs lands on the buttons, and down carries on into the rail
+sub onSeasonHeld()
+    index = m.seasonBar.heldIndex
+    if index < 0 or index >= m.seasonNumbers.count() then return
+    if isValid(toggleSeasonWatchedHold(m.seasonNumbers[index])) then rebuildEpisodes()
+end sub
+
 sub onSeasonBarEscape()
     if m.seasonBar.escape = "up"
         focusButton(m.currentButtonIndex)
@@ -790,6 +798,44 @@ end function
 ' The flow is one way on purpose: the buttons lead to the tabs, a tab picks the season and the
 ' rail follows.
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on an episode (or a Seerr season card) toggles it watched;
+    ' a short press still opens it, as before
+    if key = KeyCode.OK and m.episodeRail.isInFocusChain() and not m.overflowMenu.visible and not m.extrasModal.visible
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            index = m.episodeRail.focusedStop
+            m.holdItem = invalid
+            if index >= 0 and index < m.railCards.count() then m.holdItem = m.railCards[index]
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if heldMs < 600
+            openFocusedEpisode()
+            return true
+        end if
+        if isValid(m.holdItem)
+            item = m.holdItem
+            if chainLookupReturn(item, "json.SeerrSeason", false) = true
+                seasonNumber = chainLookupReturn(item, "json.IndexNumber", 0)
+                episodeCount = 0
+                for each season in seerrSeasonList()
+                    if season.number = seasonNumber then episodeCount = season.episodeCount
+                end for
+                if isSeasonMarkedWatched(seasonNumber, episodeCount)
+                    toggleSeasonWatchedHold(seasonNumber)
+                else
+                    markSeasonsUpToWatched(seasonNumber)
+                    showItemMenuToast(tr("Seasons 1-") + seasonNumber.toStr() + " " + tr("marked watched"))
+                end if
+                showSeerrSeasons()
+            else if isValid(toggleEpisodeWatchedHold(item))
+                rebuildEpisodes()
+            end if
+        end if
+        return true
+    end if
     if not press then return false
 
     ' An open menu or the extras answer the remote themselves

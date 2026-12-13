@@ -793,7 +793,7 @@ sub addSeerrSeasons()
         note = seerrSeasonNote(status, season.episodeCount)
         if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
         if isSeasonMarkedWatched(season.number, season.episodeCount, watchedMap)
-            note = note + " - " + tr("Watched")
+            note = note + " - " + tr("Watched") + " - " + tr("Hold OK: mark unwatched")
         else
             note = note + " - " + tr("Hold OK: mark watched")
         end if
@@ -1474,11 +1474,15 @@ function onKeyEvent(key as string, press as boolean) as boolean
         m.global.sceneManager.callFunc("popScene")
         return true
     end if
-    ' Long-press OK on a Seasons card marks that season and every earlier one
-    ' watched; a short press still opens the request dialog as before
+    ' Long-press OK on a Seasons card toggles watched: marking takes that
+    ' season and every earlier one (SVU S1-27 in one hold), holding a watched
+    ' season unmarks just it. A short press opens the request dialog.
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
         if press
             m.seasonHoldClock = CreateObject("roTimespan")
+            rail = m.rails[m.focusRail]
+            index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+            if index >= 0 and index < rail.items.count() then m.seasonHoldItem = rail.items[index]
             return true
         end if
         heldMs = 0
@@ -1488,9 +1492,13 @@ function onKeyEvent(key as string, press as boolean) as boolean
             rail = m.rails[m.focusRail]
             index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
             if index >= 0 and index < rail.items.count()
-                season = rail.items[index]
-                markSeasonsUpToWatched(season.number)
-                showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
+                season = m.seasonHoldItem ?? rail.items[index]
+                if isSeasonMarkedWatched(season.number, season.episodeCount)
+                    toggleSeasonWatchedHold(season.number)
+                else
+                    markSeasonsUpToWatched(season.number)
+                    showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
+                end if
                 rebuildSections()
             end if
             return true
@@ -1498,24 +1506,22 @@ function onKeyEvent(key as string, press as boolean) as boolean
         selectRailItem()
         return true
     end if
-    ' Long-press OK on a virtual episode marks it watched; a short press still
-    ' asks Seerr for its season
+    ' Long-press OK on an episode toggles it watched, library or virtual; a
+    ' short press still plays/opens it (or asks Seerr for a virtual season)
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
         rail = m.rails[m.focusRail]
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-        if index >= 0 and index < rail.items.count() and isVirtualEpisode(rail.items[index])
+        if index >= 0 and index < rail.items.count()
             if press
-                m.virtualEpisodeHoldClock = CreateObject("roTimespan")
+                m.episodeHoldClock = CreateObject("roTimespan")
+                m.episodeHoldItem = rail.items[index]
                 return true
             end if
             heldMs = 0
-            if isValid(m.virtualEpisodeHoldClock) then heldMs = m.virtualEpisodeHoldClock.TotalMilliseconds()
-            m.virtualEpisodeHoldClock = invalid
+            if isValid(m.episodeHoldClock) then heldMs = m.episodeHoldClock.TotalMilliseconds()
+            m.episodeHoldClock = invalid
             if heldMs >= 600
-                item = rail.items[index]
-                nowWatched = toggleVirtualEpisodeWatched(item)
-                showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
-                rebuildSections()
+                if isValid(toggleEpisodeWatchedHold(m.episodeHoldItem ?? rail.items[index])) then rebuildSections()
                 return true
             end if
             selectRailItem()

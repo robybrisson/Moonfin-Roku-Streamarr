@@ -35,6 +35,11 @@
         <!-- The index the viewer pressed, which a screen reads when it wants to tell a
             press from the focus merely passing over a tab -->
         <field id="activated" type="integer" value="-1" alwaysNotify="true" />
+        <!-- Season bars opt in: holding OK on a tab fires heldIndex instead of
+             activating it, so the screen can mark that season watched. A short
+             press still activates exactly as before. -->
+        <field id="holdEnabled" type="boolean" value="false" />
+        <field id="heldIndex" type="integer" value="-1" alwaysNotify="true" />
         <!-- Right off the last tab fires escape too, for a bar with something beside it -->
         <field id="escapeRight" type="boolean" value="false" />
         <!-- Left off the first tab fires escape too, for a screen with no nav to hand it to -->

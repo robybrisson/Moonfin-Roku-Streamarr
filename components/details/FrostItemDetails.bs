@@ -1876,6 +1876,42 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on an episode, a season tile or a season chip toggles it
+    ' watched; a short press still picks it, as before
+    if key = KeyCode.OK and m.focusZone = "content" and spotExists(m.spot) and ((m.spot.kind = "tile" and (m.paneKind = "episodes" or m.paneKind = "seasons")) or (m.spot.kind = "chip" and m.paneKind = "episodes"))
+        if press
+            m.holdClock = CreateObject("roTimespan")
+            m.holdSpotKind = m.spot.kind
+            m.holdPaneKind = m.paneKind
+            m.holdChipKey = invalid
+            m.holdItem = invalid
+            if m.spot.kind = "chip" then m.holdChipKey = m.chipParts[m.spot.index].key
+            if m.spot.kind = "tile" and m.spot.index < m.paneItems.count() then m.holdItem = m.paneItems[m.spot.index]
+            return true
+        end if
+        heldMs = 0
+        if isValid(m.holdClock) then heldMs = m.holdClock.TotalMilliseconds()
+        m.holdClock = invalid
+        if heldMs < 600
+            selectSpot()
+            return true
+        end if
+        if m.holdSpotKind = "chip"
+            if isValid(toggleSeasonWatchedHold(m.holdChipKey)) then buildPane()
+        else if m.holdPaneKind = "seasons" and isValid(m.holdItem)
+            season = m.holdItem
+            if isSeasonMarkedWatched(season.number, season.episodeCount)
+                toggleSeasonWatchedHold(season.number)
+            else
+                markSeasonsUpToWatched(season.number)
+                showItemMenuToast(tr("Seasons 1-") + season.number.toStr() + " " + tr("marked watched"))
+            end if
+            buildPane()
+        else if isValid(m.holdItem) and isValid(toggleEpisodeWatchedHold(m.holdItem))
+            buildPane()
+        end if
+        return true
+    end if
     if not press then return false
 
     ' A picker left open across a screensaver can come back without focus, which would leave this

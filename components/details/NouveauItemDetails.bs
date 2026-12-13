@@ -134,6 +134,9 @@ sub init()
     m.seasonBar = m.top.findNode("seasonBar")
     m.seasonBar.observeField("escape", "onSeasonBarEscape")
     m.seasonBar.observeField("activated", "onSeasonActivated")
+    ' Holding OK on a season tab toggles that season watched
+    m.seasonBar.holdEnabled = true
+    m.seasonBar.observeField("heldIndex", "onSeasonHeld")
     ' Virtual seasons join the selector, and the one focus settles on opens
     m.virtualEpisodesEnabled = true
     m.seasonBar.observeField("focusIndex", "onSeasonFocusChanged")
@@ -1657,6 +1660,12 @@ sub onSeasonActivated()
     end for
 end sub
 
+sub onSeasonHeld()
+    index = m.seasonBar.heldIndex
+    if index < 0 or index >= m.seasonNumbers.count() then return
+    if isValid(toggleSeasonWatchedHold(m.seasonNumbers[index])) then rebuildSections()
+end sub
+
 sub onSeasonBarEscape()
     direction = m.seasonBar.escape
     if direction = "up"
@@ -1810,24 +1819,22 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Long-press OK on a virtual episode marks it watched; a short press still
-    ' asks Seerr for its season, as on a season card
+    ' Long-press OK on an episode toggles it watched, library or virtual; a
+    ' short press still plays/opens it (or asks Seerr for a virtual season)
     if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
         rail = m.rails[m.focusRail]
         index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-        if index >= 0 and index < rail.items.count() and isVirtualEpisode(rail.items[index])
+        if index >= 0 and index < rail.items.count()
             if press
-                m.virtualEpisodeHoldClock = CreateObject("roTimespan")
+                m.episodeHoldClock = CreateObject("roTimespan")
+                m.episodeHoldItem = rail.items[index]
                 return true
             end if
             heldMs = 0
-            if isValid(m.virtualEpisodeHoldClock) then heldMs = m.virtualEpisodeHoldClock.TotalMilliseconds()
-            m.virtualEpisodeHoldClock = invalid
+            if isValid(m.episodeHoldClock) then heldMs = m.episodeHoldClock.TotalMilliseconds()
+            m.episodeHoldClock = invalid
             if heldMs >= 600
-                item = rail.items[index]
-                nowWatched = toggleVirtualEpisodeWatched(item)
-                showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
-                rebuildSections()
+                if isValid(toggleEpisodeWatchedHold(m.episodeHoldItem ?? rail.items[index])) then rebuildSections()
                 return true
             end if
             selectRailItem()
