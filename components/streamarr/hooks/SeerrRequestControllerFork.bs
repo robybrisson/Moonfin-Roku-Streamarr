@@ -74,13 +74,13 @@ sub onStreamarrStreams(event as object)
         message = ""
         if isValid(response) then message = response.LookupCI("error") ?? ""
         if message = "" or message = "Streamarr is unavailable. Check that it is running and the address in Settings." then message = tr("Streamarr unavailable. Check that it is running and the Streamarr address in Settings is right.")
-        RenderStreamarrMessage(message)
+        RenderStreamarrMessage(message, tr("Streamarr unavailable"))
         return
     end if
     m.streamLookup = response.lookup
     m.streamList = response.streams
     if m.streamList.count() = 0
-        RenderStreamarrMessage(tr("No streams found for this title."))
+        RenderStreamarrMessage(StreamarrSubject() + ": " + (m.streamLookup.isTv = true ? tr("No streams found for this episode.") : tr("No streams found for this title.")), tr("No streams found"))
         return
     end if
     autoHash = LCase(chainLookupReturn(response, "autoPick.infoHash", ""))
@@ -155,11 +155,48 @@ sub RenderStreamarrList()
     ShowSheet(elements)
 end sub
 
-sub RenderStreamarrMessage(text as string)
+' A dead end (nothing to play) is Moonfin's own alert: title, message, text buttons along the
+' bottom where only the focused one is highlighted, like Cancel Request's confirmation
+sub RenderStreamarrMessage(text as string, title = "" as string)
+    if title = "" then title = ItemTitle()
+    sheet = OpenSheet("streamarr", "alert", title, invalid)
+    sheet.surfaceColor = "#1A1A2E"
+    sheet.focusId = "cancel"
     ShowSheet([
         { kind: "text", text: text },
-        { kind: "buttons", gap: 20, items: [{ id: "cancel", label: tr("Close"), primary: true }] }
+        { kind: "textActions", gap: 24, items: [{ id: "cancel", label: tr("Close") }] }
     ])
+end sub
+
+' What the sheet is for, as "Title S01E01"
+function StreamarrSubject() as string
+    what = ItemTitle()
+    if m.streamLookup.isTv = true and m.streamLookup.season > 0
+        what = what + " S" + Right("0" + m.streamLookup.season.ToStr(), 2) + "E" + Right("0" + m.streamLookup.episode.ToStr(), 2)
+    end if
+    return what
+end function
+
+' The race came up empty: race again, or pick one by hand
+sub ShowStreamarrRaceFailed(reason as string)
+    sheet = OpenSheet("streamarr", "alert", tr("No stream started"), invalid)
+    sheet.surfaceColor = "#1A1A2E"
+    sheet.focusId = "chooseStream"
+    ShowSheet([
+        { kind: "text", text: StreamarrSubject() + ": " + reason },
+        { kind: "textActions", gap: 24, items: [
+            { id: "cancel", label: tr("Close") },
+            { id: "raceAgain", label: tr("Try again") },
+            { id: "chooseStream", label: tr("Choose a stream") }
+        ] }
+    ])
+end sub
+
+' Leaving an alert for the race or the list brings the stream sheet back
+sub ReopenStreamarrSheet()
+    if not isValid(m.sheet) or m.sheet.variant <> "alert" then return
+    sheet = OpenSheet("streamarr", "core", ItemTitle(), invalid)
+    sheet.focusId = "cancel"
 end sub
 
 sub onStreamarrAction(id as string)
@@ -169,8 +206,10 @@ sub onStreamarrAction(id as string)
     else if id = "playBest"
         StartStreamarrPlay(m.streamBest)
     else if id = "chooseStream"
+        ReopenStreamarrSheet()
         ShowStreamarrList()
     else if id = "raceAgain"
+        ReopenStreamarrSheet()
         StartStreamarrRace()
     else if id = "keepWaiting"
         StartStreamarrPlay(m.streamIndex)
@@ -254,16 +293,7 @@ sub onStreamarrPlayed(event as object)
     if m.streamRacing = true
         ' The race came up empty: race again, or pick one by hand
         m.streamRacing = false
-        ShowSheet([
-            { kind: "text", text: reason },
-            { kind: "buttons", gap: 20, items: [
-                { id: "chooseStream", label: tr("Choose a stream"), primary: true },
-                { id: "raceAgain", label: tr("Try again") },
-                { id: "cancel", label: tr("Close") }
-            ] }
-        ])
-        m.sheet.focusId = "chooseStream"
-        showItemMenuToast(reason)
+        ShowStreamarrRaceFailed(reason)
         return
     end if
     ' Buffering stats + Try next / Keep waiting rather than a dead end
