@@ -37,7 +37,11 @@ namespace seerrHomeRows
         ' Indiearr cards merged into Discover rows open the indie title page;
         ' the YouTube Networks tile opens the ranked catalogue
         if isStringEqual(json.Type, "IndiearrNetwork")
-            screen = CreateObject("roSGNode", "IndieCatalogueScreen")
+            ' Streamarr fork: the same browse grid every network opens, fed by Indiearr
+            screen = CreateObject("roSGNode", "SeerrGenreBrowseScreen")
+            screen.genreName = "YouTube"
+            screen.mediaType = "tv"
+            screen.browseType = "indie"
             if isValid(m.port)
                 screen.observeFieldScoped("selectedItem", m.port)
                 screen.observeField("quickPlayNode", m.port)

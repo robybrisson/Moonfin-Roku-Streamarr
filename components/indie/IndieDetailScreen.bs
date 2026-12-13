@@ -186,7 +186,7 @@ sub drawEpisodes()
         fill = CreateObject("roSGNode", "Rectangle")
         fill.width = 1720
         fill.height = 64
-        fill.color = (m.zone = 1 and i = m.epIndex) ? "#00A4DC" : "#FFFFFF14"
+        fill.color = (m.zone = 1 and i = m.epIndex) ? "#FFFFFF" : "#FFFFFF14"
         group.appendChild(fill)
         thumb = CreateObject("roSGNode", "Poster")
         thumb.translation = [8, 5]
@@ -201,7 +201,7 @@ sub drawEpisodes()
         label.height = 64
         label.vertAlign = "center"
         label.font = fontOfSize(28, m.zone = 1 and i = m.epIndex)
-        label.color = "#FFFFFF"
+        label.color = (m.zone = 1 and i = m.epIndex) ? "#0A0A0A" : "#FFFFFF"
         label.text = episodeLabel(ep)
         group.appendChild(label)
         m.episodeRows.appendChild(group)
@@ -214,13 +214,15 @@ sub drawButtons()
     if m.busy then playText = m.busyText
     m.playLabel.text = "▶  " + playText
     m.addLabel.text = m.followed ? "✓  " + tr("In Library") : "+  " + tr("Add to Library")
-    m.playFill.color = m.focusIndex = 0 ? "#FFFFFF" : "#E6E6E6"
-    m.addFill.color = m.focusIndex = 1 ? "#FFFFFF59" : "#FFFFFF26"
-    m.playLabel.color = "#101010"
-    m.addLabel.color = "#FFFFFF"
-    if m.zone = 0 and m.focusIndex = 0 then m.playFill.color = "#00A4DC"
-    if m.zone = 0 and m.focusIndex = 0 then m.playLabel.color = "#FFFFFF"
-    if m.zone = 0 and m.focusIndex = 1 then m.addFill.color = "#00A4DC"
+    ' Streamarr fork: the same look as the other title pages' buttons. Focus is a white fill
+    ' with near-black ink; at rest a button is a faint wash with white ink. (Play used to rest
+    ' light grey, and focus was white on cyan, about 2.9:1, both hard to read.)
+    playOn = m.zone = 0 and m.focusIndex = 0
+    addOn = m.zone = 0 and m.focusIndex = 1
+    m.playFill.color = playOn ? "#FFFFFF" : "#FFFFFF33"
+    m.playLabel.color = playOn ? "#0A0A0A" : "#FFFFFF"
+    m.addFill.color = addOn ? "#FFFFFF" : "#FFFFFF33"
+    m.addLabel.color = addOn ? "#0A0A0A" : "#FFFFFF"
 end sub
 
 function indieWatchedKey() as string
