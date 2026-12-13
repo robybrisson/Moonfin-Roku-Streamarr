@@ -208,11 +208,10 @@ namespace streamarr
             if found > 0 then line = line + " · " + found.ToStr() + " " + tr("found")
             return [line]
         end if
+        ' The top 3 (best first) with their progress, then one line counting the rest
         elapsed = Int(Val(streamarr.AsText(race.LookupCI("elapsed"))))
-        window = Int(Val(streamarr.AsText(race.LookupCI("window"))))
-        head = tr("Racing") + " " + candidates.count().ToStr() + " " + tr("streams")
-        if window > 0 and phase = "racing" then head = head + " · " + elapsed.ToStr() + "s " + tr("of") + " " + window.ToStr() + "s max"
-        if found > 0 then head = head + " · " + found.ToStr() + " " + tr("found")
+        head = tr("Leading streams")
+        if phase = "racing" then head = head + " · " + elapsed.ToStr() + "s"
         lines = [head]
         for each c in candidates
             bits = []
@@ -222,17 +221,24 @@ namespace streamarr
             if name = "" then name = tr("stream")
             if c.LookupCI("leading") = true then name = "★ " + name
             bits.push(name)
-            bits.push(Int(Val(streamarr.AsText(c.LookupCI("num_seeds")))).ToStr() + " " + tr("seeds") + ", " + Int(Val(streamarr.AsText(c.LookupCI("num_peers")))).ToStr() + " " + tr("peers"))
             speed = streamarr.FormatSpeed(c.LookupCI("dlspeed"))
             if speed = "" then speed = "0 KB/s"
             bits.push(speed)
+            need = Val(streamarr.AsText(c.LookupCI("need")))
+            got = Val(streamarr.AsText(c.LookupCI("downloaded")))
+            if need > 0
+                pct = Int(got * 100 / need)
+                if pct > 100 then pct = 100
+                bits.push(pct.ToStr() + "% " + tr("buffered"))
+            end if
             eta = c.LookupCI("eta")
-            if isValid(eta)
+            if c.LookupCI("keeps_up") = false
+                bits.push(tr("too slow to keep playing"))
+            else if isValid(eta)
                 bits.push(streamarr.StartsIn(Int(Val(streamarr.AsText(eta)))))
-            else if c.LookupCI("need") <> invalid
+            else
                 bits.push(tr("no data yet"))
             end if
-            if c.LookupCI("keeps_up") = false then bits.push(tr("too slow to keep playing"))
             if c.LookupCI("good") = true then bits.push("✓")
             line = ""
             for each bit in bits
@@ -240,6 +246,11 @@ namespace streamarr
             end for
             lines.push(line)
         end for
+        others = Int(Val(streamarr.AsText(race.LookupCI("others"))))
+        tail = ""
+        if others > 0 then tail = others.ToStr() + " " + tr("more trying")
+        if found > 0 then tail = tail + (tail = "" ? "" : " · ") + found.ToStr() + " " + tr("found")
+        if tail <> "" then lines.push(tail)
         return lines
     end function
 
