@@ -950,6 +950,13 @@ sub RenderStreamarrMessage(text as string)
     ])
 end sub
 
+' Back to the stream sheet after the race-failed alert
+sub StreamarrCoreSheet()
+    if isValid(m.sheet) and m.sheet.variant = "core" then return
+    sheet = OpenSheet("streamarr", "core", ItemTitle(), invalid)
+    sheet.focusId = "cancel"
+end sub
+
 sub onStreamarrAction(id as string)
     if id = "cancel"
         m.streamBusy = false
@@ -957,8 +964,10 @@ sub onStreamarrAction(id as string)
     else if id = "playBest"
         StartStreamarrPlay(m.streamBest)
     else if id = "chooseStream"
+        StreamarrCoreSheet()
         ShowStreamarrList()
     else if id = "raceAgain"
+        StreamarrCoreSheet()
         StartStreamarrRace()
     else if id = "keepWaiting"
         StartStreamarrPlay(m.streamIndex)
@@ -1040,18 +1049,20 @@ sub onStreamarrPlayed(event as object)
     if reason = "" and isValid(response) then reason = response.LookupCI("error") ?? ""
     if reason = "" then reason = tr("Streamarr could not start this stream.")
     if m.streamRacing = true
-        ' The race came up empty: race again, or pick one by hand
+        ' The race came up empty: Moonfin's alert, as for Cancel Request. Try again
+        ' (focused), pick one by hand, or close; left/right moves between them.
         m.streamRacing = false
+        sheet = OpenSheet("streamarr", "alert", tr("No stream ready to play"), invalid)
+        sheet.surfaceColor = "#1A1A2E"
+        sheet.focusId = "raceAgain"
         ShowSheet([
             { kind: "text", text: reason },
-            { kind: "buttons", gap: 20, items: [
-                { id: "chooseStream", label: tr("Choose a stream"), primary: true },
-                { id: "raceAgain", label: tr("Try again") },
-                { id: "cancel", label: tr("Close") }
+            { kind: "textActions", gap: 24, items: [
+                { id: "cancel", label: tr("Close") },
+                { id: "chooseStream", label: tr("Choose a stream") },
+                { id: "raceAgain", label: tr("Try again") }
             ] }
         ])
-        m.sheet.focusId = "chooseStream"
-        showItemMenuToast(reason)
         return
     end if
     ' Buffering stats + Try next / Keep waiting rather than a dead end
