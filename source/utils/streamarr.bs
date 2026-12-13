@@ -39,8 +39,12 @@ namespace streamarr
         transfer.SetMessagePort(port)
         transfer.SetUrl(base + path)
         transfer.AddHeader("Accept", "application/json")
-        token = get_user_setting("streamarr.token")
-        if isValidAndNotEmpty(token) then transfer.AddHeader("X-Streamarr-Token", token.Trim())
+        ' Streamarr checks the Jellyfin session this app is signed in with, so
+        ' there is no separate Streamarr token to set up.
+        if isChainValid(sessionNow(), "user.authToken")
+            jellyfinToken = sessionNow().user.authToken
+            if isValidAndNotEmpty(jellyfinToken) then transfer.AddHeader("X-Emby-Token", jellyfinToken)
+        end if
         if method = "POST"
             transfer.AddHeader("Content-Type", "application/json")
             payload = "{}"
@@ -146,7 +150,7 @@ namespace streamarr
     ' A viewer-facing line for LastError().
     function ErrorMessage() as string
         reason = streamarr.LastError()
-        if reason = "auth" then return "Streamarr rejected the token. Check the Streamarr token in Settings."
+        if reason = "auth" then return "Streamarr did not accept your Jellyfin sign-in. Sign out of Jellyfin and back in, then try again."
         if reason = "timeout" then return "Streamarr took too long to answer."
         if reason = "http" or reason = "" then return "Streamarr is unavailable. Check that it is running and the address in Settings."
         return reason
