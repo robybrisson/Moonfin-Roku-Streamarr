@@ -2620,6 +2620,14 @@
             "default": "http://192.168.1.100:8902"
           },
           {
+            "title": "Streamarr Token",
+            "description": "The api_token from Streamarr's config. Leave empty if Streamarr has no token set.",
+            "settingName": "streamarr.token",
+            "glyph": "movie_filter",
+            "type": "string",
+            "default": ""
+          },
+          {
             "title": "Indiearr Address",
             "description": "Where the Indiearr backend lives. Defaults to the Jellyfin server host on port 8904.",
             "settingName": "indiearr.address",

@@ -39,6 +39,8 @@ namespace streamarr
         transfer.SetMessagePort(port)
         transfer.SetUrl(base + path)
         transfer.AddHeader("Accept", "application/json")
+        token = get_user_setting("streamarr.token")
+        if isValidAndNotEmpty(token) then transfer.AddHeader("X-Streamarr-Token", token.Trim())
         if method = "POST"
             transfer.AddHeader("Content-Type", "application/json")
             payload = "{}"
@@ -48,8 +50,22 @@ namespace streamarr
             if not transfer.AsyncGetToString() then return invalid
         end if
         msg = Wait(timeoutMs, port)
-        if type(msg) <> "roUrlEvent" then return invalid
-        if msg.GetResponseCode() < 200 or msg.GetResponseCode() >= 300 then return invalid
+        if type(msg) <> "roUrlEvent"
+            m.streamarrLastError = "timeout"
+            return invalid
+        end if
+        code = msg.GetResponseCode()
+        if code = 401
+            m.streamarrLastError = "auth"
+            return invalid
+        end if
+        if code < 200 or code >= 300
+            m.streamarrLastError = "http"
+            errBody = ParseJson(msg.GetString() ?? "")
+            if type(errBody) = "roAssociativeArray" and isValidAndNotEmpty(errBody.LookupCI("error")) then m.streamarrLastError = errBody.error
+            return invalid
+        end if
+        m.streamarrLastError = ""
         text = msg.GetString()
         if not isValidAndNotEmpty(text) then return invalid
         return ParseJson(text)
@@ -71,9 +87,14 @@ namespace streamarr
         return streamarr.Request("GET", path, invalid, 120000)
     end function
 
-    ' wait_seconds bounds the backend buffer wait; the sheet polls status after
+    ' Play starts in the background (async) and returns its job at once; this then
+    ' polls /api/status until the stream is ready or failed, so no single request
+    ' sits open while a slow torrent buffers. Returns the same shape the old
+    ' synchronous call did, or invalid with streamarr.LastError() saying why.
+    ' An older server ignores async and answers synchronously, which is final.
     function Play(lookup as object, infoHash as string) as dynamic
-        body = { title: lookup.title, wait_seconds: 45 }
+        body = { title: lookup.title, wait_seconds: 120, async: true }
+        if lookup.isTv <> true then body.movie = true
         if isValidAndNotEmpty(lookup.LookupCI("imdb")) then body.imdb = lookup.imdb
         if isValid(lookup.LookupCI("tmdbId")) and lookup.tmdbId > 0 then body.tmdb_id = lookup.tmdbId
         if isValid(lookup.LookupCI("tvdbId")) and lookup.tvdbId > 0 then body.tvdb_id = lookup.tvdbId
@@ -82,7 +103,53 @@ namespace streamarr
             body.episode = lookup.episode
         end if
         if infoHash <> "" then body.info_hash = infoHash
-        return streamarr.Request("POST", "/api/play", body, 180000)
+        first = streamarr.Request("POST", "/api/play", body, 60000)
+        return streamarr.WaitForJob(first, 180000)
+    end function
+
+    function WaitForJob(first as dynamic, timeoutMs as integer) as dynamic
+        if type(first) <> "roAssociativeArray" then return first
+        if first.LookupCI("state") <> "buffering" then return first
+        jobId = first.LookupCI("job_id")
+        clock = CreateObject("roTimespan")
+        while clock.TotalMilliseconds() < timeoutMs
+            sleep(1500)
+            st = streamarr.Status(jobId)
+            if type(st) = "roAssociativeArray"
+                state = st.LookupCI("state")
+                if state = "ready"
+                    result = st.LookupCI("result")
+                    if type(result) <> "roAssociativeArray" then result = {}
+                    result.job_id = jobId
+                    result.status = st.LookupCI("status")
+                    if isValidAndNotEmpty(st.LookupCI("stream_url")) then result.stream_url = st.stream_url
+                    if isValidAndNotEmpty(st.LookupCI("jellyfin_item_id")) then result.jellyfin_item_id = st.jellyfin_item_id
+                    if isValidAndNotEmpty(st.LookupCI("source")) then result.source = st.source
+                    m.streamarrLastError = ""
+                    return result
+                else if state = "failed"
+                    m.streamarrLastError = st.LookupCI("error") ?? "failed"
+                    if m.streamarrLastError = "" then m.streamarrLastError = "failed"
+                    return invalid
+                end if
+            end if
+        end while
+        m.streamarrLastError = "The stream did not start in time."
+        return invalid
+    end function
+
+    ' Why the last call failed: "auth", "timeout", "http", or the server's reason.
+    function LastError() as string
+        return m.streamarrLastError ?? ""
+    end function
+
+    ' A viewer-facing line for LastError().
+    function ErrorMessage() as string
+        reason = streamarr.LastError()
+        if reason = "auth" then return "Streamarr rejected the token. Check the Streamarr token in Settings."
+        if reason = "timeout" then return "Streamarr took too long to answer."
+        if reason = "http" or reason = "" then return "Streamarr is unavailable. Check that it is running and the address in Settings."
+        return reason
     end function
 
     function Status(jobId as dynamic) as dynamic
