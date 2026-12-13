@@ -33,8 +33,8 @@
 
         <!-- Covers the grid's next row where the count sits -->
         <Rectangle translation="[0, 1040]" width="1920" height="40" color="#101010" />
-        <Label id="footerFilter" translation="[100, 1040]" height="40" vertAlign="center" color="#FFFFFF4D" />
-        <Label id="footerCount" translation="[100, 1040]" width="1720" height="40" horizAlign="right" vertAlign="center" color="#FFFFFF73" />
+        <Label id="footerFilter" translation="[100, 1040]" height="40" vertAlign="center" color="#FFFFFF8C" />
+        <Label id="footerCount" translation="[100, 1040]" width="1720" height="40" horizAlign="right" vertAlign="center" color="#FFFFFFA6" />
 
         <!-- Holds the remote on the toolbar and the letter bar, which the screen draws itself -->
         <Group id="browseFocus" focusable="true" />
@@ -70,8 +70,12 @@
         <field id="genreId" type="integer" value="0" />
         <field id="genreName" type="string" value="" />
         <field id="mediaType" type="string" value="movie" />
-        <!-- genre, network, studio, keyword, or all for a whole media type -->
+        <!-- genre, network, studio, keyword, all for a whole media type, or indie for
+             Indiearr's YouTube catalogue (Streamarr fork) -->
         <field id="browseType" type="string" value="genre" />
+        <!-- An indie title page's picks, passed on to whoever opened this screen -->
+        <field id="selectedItem" type="node" alwaysNotify="true" />
+        <field id="quickPlayNode" type="node" alwaysNotify="true" />
     </interface>
 
 </component>

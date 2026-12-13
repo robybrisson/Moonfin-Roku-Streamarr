@@ -23,11 +23,11 @@
     <Label id="plot" translation="[555, 410]" width="1200" height="150" maxLines="4" wrap="true" color="#FFFFFFEB" />
     <Group id="buttons" translation="[555, 565]" focusable="true">
       <Group id="playButton">
-        <Rectangle id="playFill" width="388" height="72" color="#E6E6E6" />
-        <Label id="playLabel" width="388" height="72" horizAlign="center" vertAlign="center" color="#101010" />
+        <Rectangle id="playFill" width="388" height="72" color="#FFFFFF33" />
+        <Label id="playLabel" width="388" height="72" horizAlign="center" vertAlign="center" color="#FFFFFF" />
       </Group>
       <Group id="addButton" translation="[420, 0]">
-        <Rectangle id="addFill" width="388" height="72" color="#FFFFFF26" />
+        <Rectangle id="addFill" width="388" height="72" color="#FFFFFF33" />
         <Label id="addLabel" width="388" height="72" horizAlign="center" vertAlign="center" color="#FFFFFF" />
       </Group>
     </Group>
