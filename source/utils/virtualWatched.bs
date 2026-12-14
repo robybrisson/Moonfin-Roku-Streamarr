@@ -22,8 +22,10 @@ namespace virtualWatched
         map = {}
         parsed = value
         if type(parsed) = "String" or type(parsed) = "roString"
-            if parsed.Trim() = "" then return map
-            parsed = ParseJson(parsed)
+            text = parsed.Trim()
+            ' Only an object can hold marks; anything else would log a ParseJson error
+            if Left(text, 1) <> "{" then return map
+            parsed = ParseJson(text)
         end if
         if type(parsed) <> "roAssociativeArray" then return map
 

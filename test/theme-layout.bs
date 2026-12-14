@@ -42,8 +42,15 @@ sub testThemeLayout()
     push = settingsSync.LayoutPush(changes)
     sent = ParseJson(push.body).profile
     assertEqual(push.url, "/Moonfin/Settings/Profile/tv", "The layout goes to this device's profile")
-    assertEqual(sent.Count(), changes.Count(), "in one push")
+    ' streamarr-fork: device-local settings stay on this device, from a layout too
+    shared = []
     for each change in changes
+        if not settingsSync.IsDeviceLocalKey(change.key) then shared.push(change)
+    end for
+    assertEqual(shared.Count() < changes.Count(), true, "The fixture's layout includes a device-local setting")
+    assertEqual(sent.Count(), shared.Count(), "in one push, without the device-local settings")
+    assertEqual(sent.posterSize, invalid, "A layout's poster size stays on this device")
+    for each change in shared
         alone = ParseJson(settingsSync.PreparePush(change.key, change.value).body).profile
         for each pluginKey in alone
             assertEqual(FormatJson(sent[pluginKey]), FormatJson(alone[pluginKey]), change.key + " goes out as it would when changed by hand")

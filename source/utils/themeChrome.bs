@@ -374,9 +374,8 @@ namespace themeChrome
     end function
 
     function Contrast(a as object, b as object) as float
-        ' streamarr-fork
-        la = themeChrome.ColorLuminance(a)
-        lb = themeChrome.ColorLuminance(b)
+        la = themeChrome.Luminance(a)
+        lb = themeChrome.Luminance(b)
         if la < lb then return (lb + 0.05) / (la + 0.05)
         return (la + 0.05) / (lb + 0.05)
     end function

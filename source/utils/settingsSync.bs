@@ -725,6 +725,7 @@ namespace settingsSync
 
         profileData = {}
         for each entry in values
+            if settingsSync.IsDeviceLocalKey(entry.key) then continue for ' streamarr-fork
             mapping = settingsSync.FindMappingByRokuKey(entry.key)
             pluginValue = invalid
             if isValid(mapping) then pluginValue = settingsSync.RokuToPlugin(entry.value, mapping.type)
