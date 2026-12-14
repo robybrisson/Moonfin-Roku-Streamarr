@@ -108,7 +108,10 @@ namespace streamarr
         end if
         if infoHash <> "" then body.info_hash = infoHash
         first = streamarr.Request("POST", "/api/play", body, 60000)
-        return streamarr.WaitForJob(first, 180000)
+        ' Longer than the server ever takes, so it always has the last word: a race runs up to
+        ' 5 minutes, then the winner buffers up to 2 more. At 3 minutes the TV said "did not
+        ' start in time" while the race was still going (LG parity).
+        return streamarr.WaitForJob(first, 480000)
     end function
 
     function WaitForJob(first as dynamic, timeoutMs as integer) as dynamic
