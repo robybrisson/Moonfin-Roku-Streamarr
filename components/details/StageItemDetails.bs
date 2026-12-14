@@ -708,9 +708,10 @@ sub addEpisodes(beside as boolean)
     grouped = nouveauLayout.GroupEpisodesBySeason(m.sectionData.episodes)
     m.seasonBuckets = grouped.buckets
     ' streamarr-fork
-    ' Seerr's seasons join the selector beside the library's; a season the
-    ' library doesn't hold draws virtual episodes fetched from Seerr
-    m.seasonNumbers = isSeries() ? mergedSeasonNumbers(grouped.numbers) : grouped.numbers
+    ' Seerr's seasons join the selector beside the library's, on a show's page and
+    ' under an episode; a season the library doesn't hold draws virtual episodes
+    ' fetched from Seerr
+    m.seasonNumbers = (isSeries() or isEpisode()) ? mergedSeasonNumbers(grouped.numbers) : grouped.numbers
     if m.seasonNumbers.count() = 0 then return
 
     arrivedIn = invalid
