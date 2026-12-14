@@ -1,0 +1,11 @@
+' Fork-owned (streamarr-fork): which libraries get a Recently Added row on Home.
+' Imported by components/home/HomeRows.bs, so it runs in that file's scope. Upstream never touches this file.
+
+' Home law: Recently Added is movies/shows only. Music, home-videos and photo libraries
+' get no Home rows (they also pushed the Seerr Discover rows far down the page, one row
+' per library). The Streamarr library is plumbing (.strm streams), never a Home row.
+function homeLatestAllowed(library as object) as boolean
+    colType = LCase(toNormalizedString(library.collectionType ?? ""))
+    if LCase(toNormalizedString(library.name ?? "")) = "streamarr" then colType = ""
+    return (colType = "movies" or colType = "tvshows") and not (isValid(library.json) and library.json.IsGameLibrary = true)
+end function

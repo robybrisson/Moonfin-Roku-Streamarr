@@ -1,0 +1,17 @@
+' Fork-owned (streamarr-fork): key releases around the item menu.
+' Imported by components/itemMenu/ItemContextMenu.bs, so it runs in that file's scope. Upstream never touches this file.
+
+' Releases are swallowed while the menu is up, and the pick's own release
+' after it closes: letting either through lands on the page as a short
+' press, which played the episode just marked watched
+function itemMenuRelease(key as string) as boolean
+    if m.top.visible
+        if key = KeyCode.OK then m.okArmed = true
+        return true
+    end if
+    if key = KeyCode.OK and m.swallowOkRelease = true
+        m.swallowOkRelease = false
+        return true
+    end if
+    return false
+end function

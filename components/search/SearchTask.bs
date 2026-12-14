@@ -10,6 +10,8 @@ import "pkg:/source/utils/parentalControls.bs"
 import "pkg:/source/utils/searchGroups.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/indiearr.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/SearchTaskFork.bs"
 
 ' How long the rest of the results wait for people before showing without them, and how long
 ' people get in all before they are given up on
@@ -57,6 +59,7 @@ sub search()
         if isSearchRequestStale(requestToken) then return
         shown = results.Items.Count()
         appendSeerrResults(results, query)
+        ' streamarr-fork
         if isSearchRequestStale(requestToken) then return
         appendIndiearrResults(results, query)
         if isSearchRequestStale(requestToken) then return
@@ -269,40 +272,6 @@ sub appendSeerrResults(results as object, query as string)
         results.Items.push(seerrItem)
     end for
 
-    results.TotalRecordCount = results.Items.Count()
-end sub
-
-' Indiearr candidates matching title/creator, as search cards opening the
-' indie title page. Fails soft when Indiearr is absent.
-sub appendIndiearrResults(results as object, query as string)
-    if kidsMode.Enabled() then return
-    q = LCase(query.Trim())
-    if q.Len() < 2 then return
-    matches = []
-    for each c in indiearr.Discover(500)
-        if type(c) <> "roAssociativeArray" then continue for
-        ' Followed titles are library titles already; search finds them there
-        if c.LookupCI("followed") = true then continue for
-        title = LCase(indiearr.AsText(c.LookupCI("title")))
-        creator = LCase(indiearr.AsText(c.LookupCI("creator")))
-        if Instr(1, title, q) > 0 or Instr(1, creator, q) > 0 then matches.push(c)
-        if matches.Count() >= 24 then exit for
-    end for
-    if matches.Count() = 0 then return
-    if not isValid(results.Items) or type(results.Items) <> "roArray" then results.Items = []
-    for each c in matches
-        card = CreateObject("roSGNode", "SearchData")
-        imgNode = CreateObject("roSGNode", "ImageData")
-        imgNode.imagetype = "Primary"
-        imgNode.url = indiearr.AsText(c.LookupCI("poster"))
-        card.image = imgNode
-        card.id = "indiearr-" + indiearr.AsText(c.LookupCI("id"))
-        card.title = indiearr.AsText(c.LookupCI("title"))
-        card.type = "Series"
-        card.json = { Id: card.id, name: card.title, Type: "Series", Indiearr: true, IndiearrCandidate: c }
-        card.addFields({ isIndiearrResult: true, indiearrCandidate: c })
-        results.Items.push(card)
-    end for
     results.TotalRecordCount = results.Items.Count()
 end sub
 

@@ -27,7 +27,7 @@
         <field id="selectedIndex" type="integer" value="-1" alwaysNotify="true" />
         <!-- With Expanded Tabs on, focus follows selection -->
         <field id="expanded" type="boolean" value="true" />
-        <!-- Scrubbing only moves focus; the selection (and the content load it
+        <!-- streamarr-fork: scrubbing only moves focus; the selection (and the content load it
              triggers) waits until focus settles, so passing over tabs loads
              nothing. OK and Up/Down commit the pending tab at once. -->
         <field id="debounceSelection" type="boolean" value="false" />
@@ -37,7 +37,7 @@
         <!-- The index the viewer pressed, which a screen reads when it wants to tell a
             press from the focus merely passing over a tab -->
         <field id="activated" type="integer" value="-1" alwaysNotify="true" />
-        <!-- Season bars opt in: holding OK on a tab fires heldIndex instead of
+        <!-- streamarr-fork: season bars opt in: holding OK on a tab fires heldIndex instead of
              activating it, so the screen can mark that season watched. A short
              press still activates exactly as before. -->
         <field id="holdEnabled" type="boolean" value="false" />

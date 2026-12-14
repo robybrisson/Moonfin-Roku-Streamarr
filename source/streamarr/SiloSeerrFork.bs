@@ -1,0 +1,32 @@
+' Fork-owned (streamarr-fork): Seerr season lookup used by virtual episodes.
+' Imported by source/api/silo/SiloSeerr.bs, so it runs in that file's scope. Upstream never touches this file.
+
+namespace silo
+
+    ' One season's episodes, as Seerr's /tv/<id>/season/<n> answers. Silo's
+    ' detail carries episodes under their season when it has them; a detail
+    ' without them answers an empty season rather than the title payload.
+    function SeerrSeason(r as object, tmdbId as string, seasonNumber as integer) as object
+        d = silo.SeerrDetail(r, "tv", tmdbId)
+        for each season in silo.SeerrList(d.seasons)
+            if type(season) <> "roAssociativeArray" then continue for
+            if (season.season_number ?? - 1) <> seasonNumber then continue for
+            episodes = []
+            for each episode in silo.SeerrList(season.episodes)
+                if type(episode) <> "roAssociativeArray" then continue for
+                episodes.Push({
+                    episodeNumber: episode.episode_number ?? episode.episodeNumber,
+                    seasonNumber: seasonNumber,
+                    name: episode.name,
+                    overview: episode.overview,
+                    airDate: episode.air_date ?? episode.airDate,
+                    stillPath: episode.still_path ?? episode.stillPath,
+                    runtime: episode.runtime
+                })
+            end for
+            return { seasonNumber: seasonNumber, name: season.name, overview: season.overview, posterPath: season.poster_path, episodes: episodes }
+        end for
+        return { seasonNumber: seasonNumber, episodes: [] }
+    end function
+
+end namespace

@@ -5,6 +5,8 @@ import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/themeChrome.bs"
 import "pkg:/source/utils/screenPicker.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/SeerrGenreBrowseScreenFork.bs"
 
 ' Picked on this screen and kept on this device. Until then the grid follows the library size.
 const SEERR_POSTER_SIZE_SETTING = "ui.seerr.posterSize"
@@ -82,7 +84,7 @@ sub init()
     m.minVotes = 0
     m.runtime = 0
     m.language = ""
-    m.indieToolbar = false
+    m.indieToolbar = false ' streamarr-fork
     m.genresOpen = false
     m.languagesOpen = false
     m.filterGenres = invalid
@@ -119,29 +121,9 @@ end sub
 ' The screen is filled in field by field, so it loads once it knows what it's browsing
 sub onBrowseTargetChanged()
     m.browseMediaType = m.top.mediaType
-    if isIndie() and not m.indieToolbar
-        ' The toolbar was built before the screen knew it was browsing Indiearr
-        m.indieToolbar = true
-        toolbar = m.top.findNode("toolbar")
-        toolbar.removeChildrenIndex(toolbar.getChildCount(), 0)
-        m.toolbarIndex = 0
-        buildToolbar()
-        updateFooter()
-    end if
+    if isIndie() and not m.indieToolbar then rebuildIndieToolbar() ' streamarr-fork
     if m.top.browseType = "all" or m.top.genreId > 0 or isIndie() then Reload()
 end sub
-
-' Streamarr fork: the YouTube Networks tile opens this grid on Indiearr's ranked catalogue, so
-' YouTube looks like every other network. Indiearr has no Seerr sort or filters, so the Sort &
-' Filter button goes, and the chips say what Add to library did.
-function isIndie() as boolean
-    return m.top.browseType = "indie"
-end function
-
-function statusChips() as object
-    if isIndie() then return [{ id: "all", label: tr("All") }, { id: "available", label: tr("In Library") }, { id: "notadded", label: tr("Not added") }]
-    return [{ id: "all", label: tr("All") }, { id: "available", label: tr("Available") }, { id: "requested", label: tr("Requested") }]
-end function
 
 ' Media Type only means something where the same id works for films and series
 function canSwitchMediaType() as boolean
@@ -156,6 +138,7 @@ sub buildToolbar()
     toolbar = m.top.findNode("toolbar")
     m.toolbarItems = []
     x = 0
+    ' streamarr-fork
     buttons = [{ id: "home", icon: "home" }, { id: "sort", icon: "detail_sort" }, { id: "settings", icon: "settings" }]
     if isIndie() then buttons = [{ id: "home", icon: "home" }, { id: "settings", icon: "settings" }]
     for each button in buttons
@@ -177,7 +160,7 @@ sub buildToolbar()
     x += CHIPS_GAP - BUTTON_GAP
     chipFont = fontOfSize(CHIP_TEXT_SIZE, false)
     chipBoldFont = fontOfSize(CHIP_TEXT_SIZE, true)
-    for each chip in statusChips()
+    for each chip in statusChips() ' streamarr-fork
         group = toolbar.createChild("Group")
         label = CreateObject("roSGNode", "Label")
         label.font = chipBoldFont
@@ -247,7 +230,7 @@ sub drawToolbar()
         focused = onBar and i = m.toolbarIndex
         if item.kind = "button"
             item.fill.visible = focused
-            item.icon.blendColor = focused ? m.accent : "#FFFFFFC0"
+            item.icon.blendColor = focused ? m.accent : "#FFFFFFC0" ' streamarr-fork
         else
             picked = item.id = m.statusFilter
             item.fill.blendColor = "#FFFFFF14"
@@ -271,7 +254,7 @@ sub drawAlphaBar()
         item.fill.visible = focused or picked
         item.fill.blendColor = focused ? "#FFFFFF" : "#FFFFFF1A"
         item.label.font = picked ? m.alphaBoldFont : m.alphaFont
-        item.label.color = "#FFFFFFC0"
+        item.label.color = "#FFFFFFC0" ' streamarr-fork
         if picked then item.label.color = SELECTED
         if focused then item.label.color = m.accent
     end for
@@ -435,7 +418,7 @@ sub applyPosterSize()
 end sub
 
 function cardSubtitle(item as object) as string
-    if isValid(item.indieLine) then return item.indieLine
+    if isValid(item.indieLine) then return item.indieLine ' streamarr-fork
     parts = []
     date = item.releaseDate ?? item.firstAirDate ?? ""
     if Len(date) >= 4 then parts.push(Left(date, 4))
@@ -459,23 +442,14 @@ function cardFor(item as object) as dynamic
         cardInset: m.cardInset,
         cardSubtitle: cardSubtitle(item)
     })
-    ' Indiearr posters are full URLs, not TMDB paths
-    if isValidAndNotEmpty(item.indiePoster)
-        node.hdPosterUrl = item.indiePoster
-        node.sdPosterUrl = item.indiePoster
-        node.url = item.indiePoster
-    end if
-    if isValid(item.indieCandidate)
-        node.addField("indieCandidate", "assocarray", false)
-        node.indieCandidate = item.indieCandidate
-    end if
+    applyIndieCard(node, item) ' streamarr-fork: Indiearr poster and candidate
     return node
 end function
 
 function matchesFilters(item as object) as boolean
     if m.statusFilter = "available" and not IsItemAvailable(item) then return false
     if m.statusFilter = "requested" and not IsItemRequested(item) then return false
-    if m.statusFilter = "notadded" and IsItemAvailable(item) then return false
+    if m.statusFilter = "notadded" and IsItemAvailable(item) then return false ' streamarr-fork
     if m.letter = "" then return true
 
     title = (item.title ?? item.name ?? "").Trim()
@@ -502,6 +476,7 @@ sub refilter()
 end sub
 
 sub updateFooter()
+    ' streamarr-fork
     labels = {}
     for each chip in statusChips()
         labels[chip.id] = chip.label
@@ -636,11 +611,9 @@ end function
 sub fetchPage(page as integer)
     m.isLoading = true
     if m.items.count() = 0 then ShowLoading()
+    ' streamarr-fork: the Indiearr catalogue comes from IndieTask, not Seerr
     if isIndie()
-        m.apiTask = CreateObject("roSGNode", "IndieTask")
-        m.apiTask.request = { action: "discover" }
-        m.apiTask.observeFieldScoped("response", "onIndieResponse")
-        m.apiTask.control = "RUN"
+        fetchIndiePage()
         return
     end if
     request = browseRequest(page)
@@ -693,47 +666,6 @@ sub onContentResponse(event as object)
         fetchPage(m.currentPage + 1)
         return
     end if
-    showEmptyState()
-    updateFooter()
-end sub
-
-' A candidate as a Seerr-shaped item: followed reads as available, so the card and the focused
-' line show the same badge a library title gets
-function indieItem(c as object) as object
-    followed = c.LookupCI("followed") = true
-    bits = []
-    if isValid(c.year) then bits.push(c.year.ToStr())
-    if isValid(c.episode_count) then bits.push(c.episode_count.ToStr() + " " + tr("episodes"))
-    if followed then bits.push(tr("In Library"))
-    item = { id: c.id, name: c.title ?? "", mediaType: "tv", indiePoster: c.poster ?? "", indieLine: bits.join("  "), indieCandidate: c }
-    if isValid(c.year) then item.firstAirDate = c.year.ToStr() + "-01-01"
-    if followed then item.mediaInfo = { status: 5 }
-    return item
-end function
-
-sub onIndieResponse(event as object)
-    task = event.getRoSGNode()
-    task.unobserveFieldScoped("response")
-    if not task.isSameNode(m.apiTask) then return
-    m.isLoading = false
-    HideLoading()
-    response = event.getData()
-    if not isValid(response) or response.success <> true or type(response.candidates) <> "roArray"
-        ShowError(tr("Indiearr unavailable"))
-        return
-    end if
-    m.totalPages = 1
-    m.currentPage = 1
-    content = m.mediaGrid.content
-    for each c in response.candidates
-        item = indieItem(c)
-        m.items.push(item)
-        if matchesFilters(item)
-            node = cardFor(item)
-            if isValid(node) then content.appendChild(node)
-        end if
-    end for
-    if content.getChildCount() > 0 and m.zone = "grid" and not m.mediaGrid.hasFocus() and m.top.isInFocusChain() and not isValid(m.browseSheet) then focusZone("grid")
     showEmptyState()
     updateFooter()
 end sub
@@ -803,6 +735,7 @@ end function
 sub onItemSelected(event as object)
     selectedIndex = event.getData()
     content = m.mediaGrid.content
+    ' streamarr-fork
     if selectedIndex < 0 or selectedIndex >= content.getChildCount() then return
     node = content.getChild(selectedIndex)
     if isIndie()
@@ -810,25 +743,6 @@ sub onItemSelected(event as object)
         return
     end if
     ShowSeerrDetails(node)
-end sub
-
-' The indie title page, its picks passed on to whoever opened this screen
-sub openIndieTitle(node as object)
-    candidate = node.indieCandidate
-    if not isValid(candidate) then return
-    screen = CreateObject("roSGNode", "IndieDetailScreen")
-    screen.candidate = candidate
-    screen.observeFieldScoped("selectedItem", "onIndieRelaySelected")
-    screen.observeFieldScoped("quickPlayNode", "onIndieRelayQuickPlay")
-    m.global.sceneManager.callFunc("pushScene", screen)
-end sub
-
-sub onIndieRelaySelected(event as object)
-    if isValid(event.getData()) then m.top.selectedItem = event.getData()
-end sub
-
-sub onIndieRelayQuickPlay(event as object)
-    if isValid(event.getData()) then m.top.quickPlayNode = event.getData()
 end sub
 
 sub ShowLoading()

@@ -138,7 +138,7 @@ const FEATURED_DOTS_PAD_Y = 9
 ' The banner card's art. It starts at the top of the screen with the navbar floating over it,
 ' and the focus ring sits just outside it
 const BANNER_CARD_TOP = 4
-const BANNER_CARD_HEIGHT = 470
+const BANNER_CARD_HEIGHT = 470 ' streamarr-fork
 const BANNER_CARD_LEFT = 44
 ' A docked sidebar covers the first 90 pixels, so the card steps clear of it
 const BANNER_CARD_LEFT_DOCKED = 138

@@ -56,8 +56,9 @@ function getData()
 
     buckets = {}
     seerrItems = []
-    indieItems = []
+    indieItems = [] ' streamarr-fork
     for each item in items
+        ' streamarr-fork
         if item.isIndiearrResult <> invalid and item.isIndiearrResult = true
             indieItems.push(item)
         else if item.isSeerrResult <> invalid and item.isSeerrResult = true
@@ -110,6 +111,7 @@ function getData()
         if seerrItems.count() > 0
             appendRow(data, seerrName, seerrItems, searchGroups.ASPECT_POSTER)
         end if
+        ' streamarr-fork
         if indieItems.count() > 0
             appendRow(data, "Indiearr", indieItems, searchGroups.ASPECT_POSTER)
         end if

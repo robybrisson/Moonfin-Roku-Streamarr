@@ -2,6 +2,8 @@ import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/screenPicker.bs"
 import "pkg:/source/utils/seerrBrowseRows.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/source/streamarr/seerrHomeRowsFork.bs"
 
 ' The rules Seerr's rows follow wherever they're drawn, on Home or on Discover, which shows Home's
 ' rows for its own list
@@ -34,31 +36,7 @@ namespace seerrHomeRows
     function OpenCard(card as object) as boolean
         json = card.json
         if not isValid(json) then return false
-        ' Indiearr cards merged into Discover rows open the indie title page;
-        ' the YouTube Networks tile opens the ranked catalogue
-        if isStringEqual(json.Type, "IndiearrNetwork")
-            ' Streamarr fork: the same browse grid every network opens, fed by Indiearr
-            screen = CreateObject("roSGNode", "SeerrGenreBrowseScreen")
-            screen.genreName = "YouTube"
-            screen.mediaType = "tv"
-            screen.browseType = "indie"
-            if isValid(m.port)
-                screen.observeFieldScoped("selectedItem", m.port)
-                screen.observeField("quickPlayNode", m.port)
-            end if
-            m.global.sceneManager.callFunc("pushScene", screen)
-            return true
-        end if
-        if json.Indiearr = true and isValid(json.IndiearrCandidate)
-            screen = CreateObject("roSGNode", "IndieDetailScreen")
-            screen.candidate = json.IndiearrCandidate
-            if isValid(m.port)
-                screen.observeFieldScoped("selectedItem", m.port)
-                screen.observeField("quickPlayNode", m.port)
-            end if
-            m.global.sceneManager.callFunc("pushScene", screen)
-            return true
-        end if
+        if seerrHomeRows.OpenIndieCard(json) then return true ' streamarr-fork: Indiearr cards and the YouTube tile
         if not isValid(json.SeerrItem) then return false
         ShowSeerrDetails(CreateMediaContentNode(json.SeerrItem))
         return true
@@ -66,7 +44,7 @@ namespace seerrHomeRows
 
     ' Discover's own rows, in order. The admin's sliders follow them.
     function DiscoverRowIds() as object
-        return ["seerr_shortcuts", "seerr_recent_requests", "seerr_watchlist", "seerr_recently_added", "seerr_trending", "seerr_new_movies", "seerr_new_series", "seerr_popular_movies", "seerr_movie_genres", "seerr_upcoming_movies", "seerr_studios", "seerr_popular_series", "seerr_series_genres", "seerr_upcoming_series", "seerr_networks"]
+        return ["seerr_shortcuts", "seerr_recent_requests", "seerr_watchlist", "seerr_recently_added", "seerr_trending", "seerr_new_movies", "seerr_new_series", "seerr_popular_movies", "seerr_movie_genres", "seerr_upcoming_movies", "seerr_studios", "seerr_popular_series", "seerr_series_genres", "seerr_upcoming_series", "seerr_networks"] ' streamarr-fork
     end function
 
     ' The shortcut tiles. Discover's own row leaves out the one that would open Discover again.

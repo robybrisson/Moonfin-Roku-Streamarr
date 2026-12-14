@@ -192,7 +192,7 @@ sub Main()
     testScreenPicker()
     testEpisodeCast()
     testSettingsSyncValues()
-    testVirtualWatched()
+    testVirtualWatched() ' streamarr-fork
     testThemeSpec()
     testThemeLooks()
     testThemeGeometry()

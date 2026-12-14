@@ -118,7 +118,7 @@ sub markFocus(index as integer)
 
     m.focusIndex = index
     focusedFill = themeChrome.Token("buttonFocused", "#FFFFFF")
-    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF"))
+    focusedInk = themeChrome.ContrastInk(themeChrome.Token("buttonFocused", "#FFFFFF"), themeChrome.Token("onButtonFocused", "#000000FF")) ' streamarr-fork
     ringColor = coreFocusColor()
     for i = 0 to m.rows.count() - 1
         row = m.rows[i]
@@ -161,6 +161,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
         return true
     else if key = KeyCode.BACK
+        ' streamarr-fork
         ' Bubble to the page so Back pops the scene unconditionally
         return false
     end if

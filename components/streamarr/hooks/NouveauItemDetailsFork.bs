@@ -1,0 +1,140 @@
+' Fork-owned (streamarr-fork): hold menu and virtual season hooks for the Nouveau detail screen.
+' Imported by components/details/NouveauItemDetails.bs, so it runs in that file's scope. Upstream never touches this file.
+
+sub onSeasonHeld()
+    index = m.seasonBar.heldIndex
+    if index < 0 or index >= m.seasonNumbers.count() then return
+    openSeasonHoldMenu(m.seasonNumbers[index], { selectable: true })
+end sub
+
+' The hold menu's hooks (see seerrDetailHost). Stage, Premiere and Layout
+' inherit these; their rebuildSections is their own, so a mark redraws the
+' page the viewer is actually on. Frost and Quick Look override where
+' their page wants something else.
+sub holdMenuChanged()
+    rebuildSections()
+end sub
+
+sub holdMenuSelectSeason(seasonNumber as integer)
+    for i = 0 to m.seasonNumbers.count() - 1
+        if m.seasonNumbers[i] = seasonNumber
+            m.seasonBar.focusIndex = i
+            m.seasonBar.selectedIndex = i
+            m.seasonBar.activated = i
+            return
+        end if
+    end for
+end sub
+
+' The season selector was drawn from the library alone; once Seerr's payload
+' lands its seasons join it as virtual ones
+sub onVirtualSeasonsStale()
+    if m.top.seerrButtonsStale <> true then return
+    if not virtualEpisodesEnabled() or not isValid(m.seerrDetails) then return
+    if m.virtualSeasonsMergedFor = seerrTmdbId() or seerrSeasonList().count() = 0 then return
+    rebuildSections()
+end sub
+
+sub onVirtualSeasonSettled()
+    if virtualSeasonSettled() then rebuildSections()
+end sub
+
+sub onVirtualSeasonLoaded(event as object)
+    if cacheVirtualSeason(event) then rebuildSections()
+end sub
+
+' Nouveau's hold-OK keys, ahead of its own. Answers true when it took the key.
+function nouveauForkKeyEvent(key as string, press as boolean) as boolean
+    ' Holding OK on the season bar opens the season menu. The bar times the
+    ' hold itself and fires heldIndex; this is the same hold answered at the
+    ' page, for a press the bar never took (focus on the page while the
+    ' seasons zone holds the remote), so the menu does not depend on the
+    ' bar's release being delivered back to it.
+    if key = KeyCode.OK and m.focusZone = "seasons" and m.seasonBar.visible and not m.overflowMenu.visible
+        if press
+            m.seasonHoldIndex = m.seasonBar.focusIndex
+            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.seasonNumbers.count()
+                armHoldMenu({ kind: "season", seasonNumber: m.seasonNumbers[m.seasonHoldIndex], options: { selectable: true } })
+            end if
+            return true
+        end if
+        if not holdMenuArmed() then return true
+        if disarmHoldMenu() then return true
+        index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
+        if index < 0 or index >= m.seasonNumbers.count() then return true
+        m.seasonBar.selectedIndex = index
+        m.seasonBar.activated = index
+        return true
+    end if
+    ' Holding OK on a Seasons card opens the season menu; a short press
+    ' still opens the request dialog
+    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
+        rail = m.rails[m.focusRail]
+        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+        if index >= 0 and index < rail.items.count()
+            if press
+                m.seasonHoldItem = rail.items[index]
+                armHoldMenu({ kind: "season", seasonNumber: chainLookupReturn(m.seasonHoldItem, "json.IndexNumber", 0), options: {} })
+                return true
+            end if
+            if not holdMenuArmed() then return true
+            if not disarmHoldMenu() then selectRailItem()
+            return true
+        end if
+    end if
+    ' Holding OK on an episode opens the episode menu; a short press still
+    ' plays/opens it (or asks Seerr for a virtual season)
+    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
+        rail = m.rails[m.focusRail]
+        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
+        if index >= 0 and index < rail.items.count()
+            if press
+                m.episodeHoldItem = rail.items[index]
+                armHoldMenu({ kind: "episode", item: m.episodeHoldItem, options: {} })
+                return true
+            end if
+            if not holdMenuArmed() then return true
+            if not disarmHoldMenu() then selectRailItem()
+            return true
+        end if
+    end if
+    return false
+end function
+
+' Options on the season bar: the season's own card menu, or a virtual season's watched mark
+function nouveauSeasonBarMenu() as boolean
+    for each season in m.sectionData.seasons
+        if chainLookupReturn(season, "json.IndexNumber", -1) = m.activeSeason
+            return showItemMenu(season, itemMenuPageOptions())
+        end if
+    end for
+    ' A virtual season has no library card menu; Options marks it watched
+    for each season in seerrSeasonList()
+        if season.number = m.activeSeason
+            nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
+            showItemMenuToast(season.name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+            rebuildSections()
+            return true
+        end if
+    end for
+    return false
+end function
+
+' Options on a virtual episode toggles its watched mark
+function nouveauToggleVirtualEpisode(item as object) as boolean
+    nowWatched = toggleVirtualEpisodeWatched(item)
+    showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
+    rebuildSections()
+    return true
+end function
+
+' Set up in init, right after the season bar is found
+sub nouveauForkInit()
+    ' Holding OK on a season tab toggles that season watched
+    m.seasonBar.holdEnabled = true
+    m.seasonBar.observeField("heldIndex", "onSeasonHeld")
+    ' Virtual seasons join the selector, and the one focus settles on opens
+    m.virtualEpisodesEnabled = true
+    m.seasonBar.observeField("focusIndex", "onSeasonFocusChanged")
+    m.top.observeField("seerrButtonsStale", "onVirtualSeasonsStale")
+end sub

@@ -1,0 +1,14 @@
+' Fork-owned (streamarr-fork): settings the fork keeps on this device only.
+' Imported by source/utils/settingsSync.bs. Upstream never touches this file.
+
+namespace settingsSync
+    ' Device-local settings: never applied from, or pushed to, the shared Moonbase
+    ' profile, so the fork's layout (media bar mode, merged Continue Watching, card
+    ' look, navbar) cannot be undone by another client. See MigrateStreamarrForkDefaults.
+    function IsDeviceLocalKey(rokuKey as string) as boolean
+        for each key in ["ui.home.mediaBarMode", "ui.home.mergeContinueWatchingNextUp", "ui.posterSize", "ui.home.rowInfoOverlay", "ui.home.rowsStyle", "ui.cardFocusExpansion", "ui.home.modernRowsPadding", "ui.home.classicRowsPadding", "navbar.show_seerr", "navbar.show_shuffle"]
+            if rokuKey = key then return true
+        end for
+        return false
+    end function
+end namespace

@@ -90,7 +90,7 @@ namespace screenPicker
             personTree = userSettings["ui.theme.personTree"]
         end if
         return {
-            style: normalizeDetailScreenStyleToken(userSettings["ui.itemdetail.style"] ?? "stage"),
+            style: normalizeDetailScreenStyleToken(userSettings["ui.itemdetail.style"] ?? "stage"), ' streamarr-fork
             kids: kidsMode.Enabled(),
             detailsTree: screenPicker.HasTree(detailsTree),
             personTree: screenPicker.HasTree(personTree),

@@ -1,0 +1,277 @@
+' Fork-owned (streamarr-fork): an Indiearr (YouTube) title on the stock detail screen.
+' Imported by source/streamarr/seerrDetailHostFork.bs, so it runs in the detail screen's scope.
+' Upstream never touches this file.
+'
+' An Indiearr series is shown the way a title only Seerr knows is shown: the screen opens with a
+' seerrTarget, and the payload Seerr would have sent is built here from Indiearr's candidate and
+' episode list instead. The stock page then draws its own poster, metadata, action row, Season N
+' tabs, episode cards and hold menu. Only the parts that act differ: Play and Add to Library go to
+' Indiearr, an episode card downloads and plays that episode, and a watched mark on an episode
+' Indiearr already downloaded is mirrored to Jellyfin.
+'
+' The target is { tmdbId: "indie-<id>", mediaType: "tv", source: "indie", candidate: {...} }.
+' "indie-<id>" is also the key the synced virtualWatched map has always kept indie marks under.
+
+import "pkg:/components/itemMenu/itemMenuToastHost.bs"
+import "pkg:/source/utils/misc.bs"
+import "pkg:/source/utils/nouveauLayout.bs"
+import "pkg:/source/utils/seerrDetailItem.bs"
+import "pkg:/source/utils/virtualWatched.bs"
+
+function isIndieTitle() as boolean
+    return chainLookupReturn(m.top.seerrTarget, "source", "") = "indie"
+end function
+
+function indieCandidateId() as string
+    candidate = chainLookupReturn(m.top.seerrTarget, "candidate", {})
+    return toString(candidate.id ?? candidate.LookupCI("candidate_id") ?? "")
+end function
+
+' The screen's seerrTarget landed. Answers true for an Indiearr title, whose episode list is asked
+' for before anything is drawn, so the page paints once with its seasons in place.
+function indieTargetChanged(target as object) as boolean
+    if chainLookupReturn(target, "source", "") <> "indie" then return false
+    if isValid(m.indieEpisodesTask) then m.indieEpisodesTask.unobserveFieldScoped("response")
+    m.indieEpisodes = {}
+    m.indieFollowed = chainLookupReturn(target, "candidate.followed", false) = true
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "episodes", candidateId: indieCandidateId() }
+    task.observeFieldScoped("response", "onIndieEpisodesLoaded")
+    task.control = "RUN"
+    m.indieEpisodesTask = task
+    return true
+end function
+
+sub onIndieEpisodesLoaded(event as object)
+    response = event.getData()
+    m.indieEpisodesTask = invalid
+    episodes = []
+    if isValid(response) and response.success = true and isValid(response.data)
+        data = response.data
+        if type(data.LookupCI("seasons")) = "roArray"
+            for each season in data.seasons
+                if type(season.LookupCI("episodes")) = "roArray" then episodes.Append(season.episodes)
+            end for
+        end if
+        if episodes.count() = 0 and type(data.LookupCI("episodes")) = "roArray" then episodes.Append(data.episodes)
+    end if
+    showIndieTitle(episodes)
+end sub
+
+' Indiearr's candidate and episodes in the shape Seerr's TV payload has, built into the screen's item
+sub showIndieTitle(episodes as object)
+    candidate = chainLookupReturn(m.top.seerrTarget, "candidate", {})
+    tmdbId = seerrTmdbId()
+
+    bySeason = {}
+    numbers = []
+    for each ep in episodes
+        season = virtualWatched.WholeNumber(ep.LookupCI("season") ?? 1)
+        number = virtualWatched.WholeNumber(ep.LookupCI("episode"))
+        if season <= 0 or number <= 0 then continue for
+        key = season.toStr()
+        if not bySeason.DoesExist(key)
+            bySeason[key] = []
+            numbers.push(season)
+        end if
+        minutes = 0
+        duration = ep.LookupCI("duration_seconds")
+        if isValid(duration) and duration > 0 then minutes = Int(duration / 60 + 0.5)
+        bySeason[key].push({
+            episodeNumber: number,
+            name: toString(ep.LookupCI("title") ?? ""),
+            stillPath: toString(ep.LookupCI("thumbnail") ?? ""),
+            overview: ep.LookupCI("downloaded") = true ? tr("In Library") : "",
+            runtime: minutes
+        })
+        m.indieEpisodes[key + ":" + number.toStr()] = ep
+    end for
+    numbers.Sort()
+
+    seasons = []
+    m.virtualEpisodeCache = {}
+    for each season in numbers
+        list = bySeason[season.toStr()]
+        seasons.push({ seasonNumber: season, name: nouveauLayout.SeasonLabel(season), episodeCount: list.count() })
+        m.virtualEpisodeCache[tmdbId + ":" + season.toStr()] = virtualEpisodeNodes({ episodes: list }, tmdbId, season)
+    end for
+
+    genres = []
+    if type(candidate.genres) = "roArray"
+        for each genre in candidate.genres
+            genres.push({ name: toString(genre) })
+        end for
+    end if
+    details = {
+        id: tmdbId,
+        name: toString(candidate.title ?? ""),
+        overview: toString(candidate.plot ?? ""),
+        genres: genres,
+        numberOfSeasons: seasons.count(),
+        seasons: seasons,
+        _indie: true,
+        _indieFollowed: m.indieFollowed
+    }
+    if isValid(candidate.year) then details.firstAirDate = candidate.year.toStr() + "-01-01"
+    ' The channel and its reach, where a film would have its tagline
+    tagline = []
+    if isValidAndNotEmpty(candidate.creator) then tagline.push(toString(candidate.creator))
+    views = candidate.popularity
+    if isValid(views) and views >= 1000000
+        tagline.push(Str(Int(views / 100000) / 10).Trim() + "M " + tr("views"))
+    else if isValid(views) and views >= 1000
+        tagline.push(Int(views / 1000).ToStr() + "K " + tr("views"))
+    end if
+    tagline.push("YouTube")
+    details.tagline = tagline.Join("  ·  ")
+    m.seerrDetails = details
+
+    item = seerrDetailItem.Build(details, "tv")
+    if not isValid(item)
+        stopLoadingSpinner()
+        return
+    end if
+    poster = toString(candidate.poster ?? "")
+    item.Id = "indie-series-" + indieCandidateId()
+    ' No TMDB id: the Seerr block, reviews and ratings have nothing to look up
+    item.ProviderIds = {}
+    if poster <> ""
+        item._externalPosterUrl = poster
+        item._externalBackdropUrl = poster
+    end if
+    node = CreateObject("roSGNode", "SeriesData")
+    node.json = item
+    m.top.itemContent = node
+end sub
+
+' A Seerr action from the row or a card, on an Indiearr title. Play downloads and plays what
+' Indiearr picks next, Add to Library follows the series, and the Seerr-only actions have
+' nothing to do. Answers true when the title is an Indiearr one.
+function indieAction(action as string, _season = 0 as integer) as boolean
+    if not isIndieTitle() then return false
+    if action = "streamarrPlay"
+        startIndiePlay(invalid)
+    else if action = "seerrRequest" and not m.indieFollowed
+        startIndieFollow()
+    end if
+    return true
+end function
+
+' OK on an episode card. Answers true when it was an Indiearr episode, now downloading to play.
+function openVirtualEpisode(item as object) as boolean
+    if not isIndieTitle() or not isVirtualEpisode(item) then return false
+    startIndiePlay(item)
+    return true
+end function
+
+function indieEpisodeFor(item as dynamic) as dynamic
+    if not isValid(item) then return invalid
+    season = chainLookupReturn(item, "json.ParentIndexNumber", 0)
+    episode = chainLookupReturn(item, "json.IndexNumber", 0)
+    if not isValid(m.indieEpisodes) then return invalid
+    return m.indieEpisodes[season.toStr() + ":" + episode.toStr()]
+end function
+
+sub startIndiePlay(item as dynamic)
+    if isValid(m.indiePlayTask) then return
+    candidate = chainLookupReturn(m.top.seerrTarget, "candidate", {})
+    request = { action: "play", candidateId: indieCandidateId(), title: toString(candidate.title ?? "") }
+    note = tr("Downloading episode...")
+    ep = indieEpisodeFor(item)
+    if isValid(ep)
+        request.season = ep.LookupCI("season") ?? 1
+        request.episode = ep.LookupCI("episode")
+        request.videoId = ep.LookupCI("video_id") ?? ""
+        note = tr("Downloading") + " " + chainLookupReturn(item, "json.Name", "") + "..."
+    end if
+    showItemMenuToast(note)
+    startLoadingSpinner(false)
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = request
+    task.observeFieldScoped("response", "onIndiePlayDone")
+    task.control = "RUN"
+    m.indiePlayTask = task
+end sub
+
+sub onIndiePlayDone(event as object)
+    response = event.getData()
+    m.indiePlayTask = invalid
+    stopLoadingSpinner()
+    ' The viewer left the page while it downloaded: nothing opens over where they went
+    top = m.global.sceneManager.callFunc("getActiveScene")
+    if not isValid(top) or not top.isSameNode(m.top) then return
+    if not isValid(response) or response.success <> true
+        showItemMenuToast(tr("Indiearr unavailable"))
+        return
+    end if
+    markIndieFollowed()
+    if isValidAndNotEmpty(response.episodeId)
+        node = CreateObject("roSGNode", "HomeData")
+        node.id = response.episodeId
+        node.type = "Episode"
+        node.json = { Id: response.episodeId, Type: "Episode", MediaType: "Video", Name: chainLookupReturn(m.top.seerrTarget, "candidate.title", "") }
+        m.top.quickPlayNode = node
+    else if isValidAndNotEmpty(response.seriesId)
+        node = CreateObject("roSGNode", "HomeData")
+        node.id = response.seriesId
+        node.type = "Series"
+        node.json = { Id: response.seriesId, Type: "Series" }
+        m.top.selectedItem = node
+    else
+        showItemMenuToast(tr("Added to library"))
+    end if
+end sub
+
+sub startIndieFollow()
+    if isValid(m.indieFollowTask) then return
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = { action: "follow", candidateId: indieCandidateId() }
+    task.observeFieldScoped("response", "onIndieFollowDone")
+    task.control = "RUN"
+    m.indieFollowTask = task
+    showItemMenuToast(tr("Adding to library..."))
+end sub
+
+sub onIndieFollowDone(event as object)
+    response = event.getData()
+    m.indieFollowTask = invalid
+    if isValid(response) and response.success = true
+        markIndieFollowed()
+        showItemMenuToast(tr("Added to library"))
+    else
+        showItemMenuToast(tr("Indiearr unavailable"))
+    end if
+end sub
+
+' Add to Library becomes In Library, redrawn from the payload already held
+sub markIndieFollowed()
+    if m.indieFollowed = true then return
+    m.indieFollowed = true
+    if isValid(m.seerrDetails) then m.seerrDetails._indieFollowed = true
+    m.top.seerrButtonsStale = false
+    m.top.seerrButtonsStale = true
+end sub
+
+' A watched mark on an Indiearr episode, or a whole season, is kept in the synced map like any
+' virtual one. Where Indiearr already downloaded it, the library copy is marked too, so Jellyfin
+' and the other clients agree. Fire and forget: the map is the page's truth.
+sub indieMirrorWatched(season as integer, episode as dynamic, watched as boolean)
+    if not isIndieTitle() then return
+    if not isValid(m.indieEpisodes) then return
+    downloaded = false
+    for each key in m.indieEpisodes
+        ep = m.indieEpisodes[key]
+        if (ep.LookupCI("season") ?? 1) <> season then continue for
+        if isValid(episode) and ep.LookupCI("episode") <> episode then continue for
+        if ep.LookupCI("downloaded") = true then downloaded = true
+    end for
+    if not downloaded then return
+    request = { action: "toggleWatched", title: chainLookupReturn(m.top.seerrTarget, "candidate.title", ""), season: season, watched: watched }
+    if isValid(episode) then request.episode = episode
+    task = CreateObject("roSGNode", "IndieTask")
+    task.request = request
+    task.control = "RUN"
+    if not isValid(m.indieMirrorTasks) then m.indieMirrorTasks = []
+    m.indieMirrorTasks.push(task)
+    if m.indieMirrorTasks.count() > 8 then m.indieMirrorTasks.Shift()
+end sub

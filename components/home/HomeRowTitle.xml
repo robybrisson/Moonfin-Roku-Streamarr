@@ -5,6 +5,7 @@
 <component name="HomeRowTitle" extends="Group">
   <children>
     <Label id="icon" visible="false" vertAlign="center" />
+    <!-- streamarr-fork: bold white row titles -->
     <Label id="title" color="#FFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="34" />
     </Label>

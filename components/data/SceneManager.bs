@@ -505,10 +505,11 @@ end sub
 '
 ' Display What's New dialog to user with an OK button
 sub whatsNewDialog()
-    ' Streamarr fork: What's New dialog removed entirely — fork bumps frequently
+    ' streamarr-fork: What's New dialog removed entirely — fork bumps frequently
     ' and the overlay could trap focus (undismissable on Roby's TVs, 3.1.2-3.1.5)
     return
     if not isValid(m.scene) or isValid(m.scene.findNode("whatsNewOverlay")) then return
+    ' streamarr-fork
     ' No notes for this version (fork builds bump past upstream) means no dialog,
     ' rather than an empty panel over the page
     notes = ReadAsciiFile("pkg:/source/static/whatsNew/" + m.global.app.version.ToStr().Trim() + ".md")

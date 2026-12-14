@@ -1,6 +1,8 @@
 import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/themeApply.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/ItemContextMenuFork.bs"
 
 const MENU_WIDTH = 522
 const MENU_PAD_Y = 12
@@ -95,7 +97,7 @@ sub showMenu()
 
     ' The first row, or the first answer, which for a confirmation is the one that changes nothing
     markFocus(0)
-    m.okArmed = m.top.requireOkRelease <> true
+    m.okArmed = m.top.requireOkRelease <> true ' streamarr-fork
     m.top.visible = true
     m.top.setFocus(true)
 end sub
@@ -222,20 +224,7 @@ sub markFocus(index as integer)
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Releases are swallowed while the menu is up, and the pick's own release
-    ' after it closes: letting either through lands on the page as a short
-    ' press, which played the episode just marked watched
-    if not press
-        if m.top.visible
-            if key = KeyCode.OK then m.okArmed = true
-            return true
-        end if
-        if key = KeyCode.OK and m.swallowOkRelease = true
-            m.swallowOkRelease = false
-            return true
-        end if
-        return false
-    end if
+    if not press then return itemMenuRelease(key) ' streamarr-fork: swallow releases
 
     ' A dismissed menu can still hold focus, and swallowing keys there would strand the screen
     if not m.top.visible then return false
@@ -257,7 +246,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
     else if key = forward
         markFocus(m.focusIndex + 1)
     else if key = KeyCode.OK
-        if m.okArmed <> true then return true
+        if m.okArmed <> true then return true ' streamarr-fork
         if m.focusIndex < m.targets.count() then closeMenu(m.targets[m.focusIndex].id)
     end if
 
@@ -267,7 +256,7 @@ end function
 
 ' The owner takes this node out of the scene as soon as it is told, so focus moves first
 sub closeMenu(choice as string)
-    m.swallowOkRelease = true
+    m.swallowOkRelease = true ' streamarr-fork
     m.top.visible = false
     if isValid(m.top.returnFocus) then m.top.returnFocus.setFocus(true)
 

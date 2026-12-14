@@ -128,6 +128,7 @@
         <field id="playSeasonFromStart" type="bool" alwaysNotify="true" />
         <field id="refreshSeasonDetailsData" type="bool" alwaysNotify="true" />
         <field id="seasonEpisodesData" type="assocarray" onChange="onSeasonEpisodesLoaded" />
+        <!-- streamarr-fork: hold menu hooks (see seerrDetailHostFork) -->
         <function name="holdMenuChanged" />
         <function name="holdMenuSelectSeason" />
     </interface>

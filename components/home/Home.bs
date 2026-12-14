@@ -8,7 +8,7 @@ import "pkg:/source/enums/ItemType.bs"
 import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/enums/TaskControl.bs"
 import "pkg:/source/utils/config.bs"
-import "pkg:/source/utils/homeRowLayout.bs"
+import "pkg:/source/utils/homeRowLayout.bs" ' streamarr-fork
 import "pkg:/source/utils/deviceCapabilities.bs"
 import "pkg:/source/utils/kidsMode.bs"
 import "pkg:/source/utils/misc.bs"
@@ -34,7 +34,7 @@ sub init()
 
     rowStackInit()
 
-    ' Streamarr fork defaults (incl. media bar off) must land before the media bar
+    ' streamarr-fork: defaults (incl. media bar off) must land before the media bar
     ' decision below; the row build that also runs them happens too late for it
     homeRowLayout.MigrateStreamarrForkDefaults()
 
@@ -616,6 +616,7 @@ end sub
 ' through.
 const AYA_ROWS_TOP = 884
 
+' streamarr-fork
 ' The banner card runs from the top of the screen to 474, and the rows follow it
 const BANNER_ROWS_TOP = 505
 

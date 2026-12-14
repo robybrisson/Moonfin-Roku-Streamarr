@@ -11,6 +11,7 @@ import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/deviceCapabilities.bs"
 import "pkg:/source/utils/tvKeyboard.bs"
 import "pkg:/source/utils/screenPicker.bs"
+import "pkg:/source/streamarr/indieDetailOpen.bs"
 
 sub init()
     m.loadItemsTask1 = createObject("roSGNode", "LoadItemsTask")
@@ -124,9 +125,9 @@ end sub
 sub onSearchRowItemSelected()
     selectedItem = m.searchRow.selectedItem
     if isValid(selectedItem)
+        ' streamarr-fork
         if selectedItem.isIndiearrResult <> invalid and selectedItem.isIndiearrResult = true
-            screen = CreateObject("roSGNode", "IndieDetailScreen")
-            screen.candidate = selectedItem.indiearrCandidate
+            screen = indieDetail.CreateScreen(selectedItem.indiearrCandidate)
             m.global.sceneManager.callFunc("pushScene", screen)
         else if selectedItem.isSeerrResult <> invalid and selectedItem.isSeerrResult = true
             ShowSeerrDetails(selectedItem)

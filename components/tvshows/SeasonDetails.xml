@@ -108,6 +108,7 @@
         <function name="updateSeason" />
         <function name="updateObjects" />
         <function name="getFocusedItem" />
+        <!-- streamarr-fork: hold menu hooks (see seerrDetailHostFork) -->
         <function name="holdMenuChanged" />
         <function name="holdMenuSelectSeason" />
     </interface>

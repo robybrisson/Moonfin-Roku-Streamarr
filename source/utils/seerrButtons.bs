@@ -2,6 +2,8 @@ import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/seerrRequestRules.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/serverCompatibility.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/source/streamarr/seerrButtonsFork.bs"
 
 ' The actions a Seerr title offers, in the shape the detail screens build their buttons from.
 ' What is on offer depends on what Seerr already has and on what the viewer is allowed to ask
@@ -22,8 +24,9 @@ namespace seerrButtons
     function Candidates(details as object, mediaType as string, arrQueue = invalid as dynamic) as object
         offered = []
         if not isValid(details) or mediaType = "person" then return offered
+        if details._indie = true then return seerrButtons.IndieActions(details) ' streamarr-fork: Indiearr title
         if mediaType = "collection"
-            if seerrButtons.CollectionRequestable(details) then offered.push(seerrButtons.Entry("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("Add Collection to Library"), "seerrRequestCollection"))
+            if seerrButtons.CollectionRequestable(details) then offered.push(seerrButtons.Entry("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("Add Collection to Library"), "seerrRequestCollection")) ' streamarr-fork: wording
             return offered
         end if
 
@@ -38,23 +41,7 @@ namespace seerrButtons
         offersHd = seerrButtons.Requestable(hdStatus)
         offers4k = seerrButtons.Requestable(status4k) and CanRequest4K(GetCurrentUserSeerrPermissions(), mediaType)
 
-        ' Streamarr fork: Play first — stream now via Streamarr (which also adds
-        ' the title to the library), stream sheet on press. LG parity.
-        offered.push(seerrButtons.Entry("streamarrPlay", "pkg:/images/icons/detail_play.webp", tr("Play"), "streamarrPlay"))
-
-        ' Streamarr fork: Add to library is one click at the default (HD) profile. The 4K
-        ' track and the full options sheet sit beside it, never in front of it.
-        button = seerrButtons.TrackButton("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("HD"), hdStatus, offersHd, "seerrRequest")
-        if isValid(button) then offered.push(button)
-
-        button = seerrButtons.TrackButton("seerrRequest4k", "pkg:/images/icons/detail_request.webp", tr("4K"), status4k, offers4k, "seerrRequest4k")
-        if isValid(button) then offered.push(button)
-
-        if offersHd or offers4k
-            options = seerrButtons.Entry("seerrRequest", "pkg:/images/icons/detail_request.webp", tr("More Options"), "seerrRequestOptions")
-            options.config.id = "seerrRequestOptionsButton"
-            offered.push(options)
-        end if
+        seerrButtons.PushForkActions(offered, hdStatus, status4k, offersHd, offers4k) ' streamarr-fork: Play, one-click add, More Options
 
         permissions = GetCurrentUserSeerrPermissions()
 
@@ -177,6 +164,7 @@ namespace seerrButtons
 
         if not canRequest then return invalid
 
+        ' streamarr-fork: Add to Library wording
         label = track = "HD" ? tr("Add to Library") : Substitute(tr("Add to Library ({0})"), track)
         if status = seerrButtons.STATUS_PARTIAL then label = track = "HD" ? tr("Add More to Library") : Substitute(tr("Add More to Library ({0})"), track)
 

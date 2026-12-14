@@ -6,7 +6,7 @@ import "pkg:/source/utils/misc.bs"
 namespace seerrBrowseRows
 
     ' Seerr draws these logos white on the tile, and the duotone filter is how it does it
-    const LOGO_BASE = "https://image.tmdb.org/t/p/w300_filter(duotone,ffffff,bababa)"
+    const LOGO_BASE = "https://image.tmdb.org/t/p/w300_filter(duotone,ffffff,bababa)" ' streamarr-fork
 
     function LogoUrl(logoPath as dynamic) as string
         if not isValidAndNotEmpty(logoPath) then return ""
@@ -93,6 +93,7 @@ namespace seerrBrowseRows
         if backdrops.Count() > 4 then path = backdrops[4]
         if not isValidAndNotEmpty(path) then return ""
         tone = seerrBrowseRows.GenreTone(genreId)
+        ' streamarr-fork
         return `https://image.tmdb.org/t/p/w780_filter(duotone,${tone[0]},${tone[1]})${path}`
     end function
 

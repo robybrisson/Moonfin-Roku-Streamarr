@@ -196,6 +196,7 @@
         </Animation>
     </children>
     <interface>
+        <!-- streamarr-fork: hold menu hooks (see seerrDetailHostFork) -->
         <function name="holdMenuChanged" />
         <function name="holdMenuSelectSeason" />
     </interface>

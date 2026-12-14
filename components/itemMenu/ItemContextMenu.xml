@@ -33,7 +33,7 @@
     <field id="answers" type="array" />
     <!-- Where focus goes when the menu closes, otherwise it is stranded on a hidden node -->
     <field id="returnFocus" type="node" />
-    <!-- Opened by a held OK: that press must let go before OK can pick, or
+    <!-- streamarr-fork: opened by a held OK: that press must let go before OK can pick, or
          holding on would choose the first entry (Play) by itself -->
     <field id="requireOkRelease" type="boolean" value="false" />
 

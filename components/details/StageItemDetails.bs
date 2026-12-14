@@ -1,4 +1,6 @@
 import "pkg:/source/utils/minimalistRules.bs"
+' streamarr-fork: fork-owned code moved out of this file
+import "pkg:/components/streamarr/hooks/StageItemDetailsFork.bs"
 
 ' Stage leads with the poster. It stands on the left with Play under it and a few circles under
 ' that, the title and everything about it sits beside the poster, and the rows of other titles run
@@ -94,6 +96,7 @@ const STAGE_SCROLL_BOTTOM = 40
 const STAGE_NAV_SHOWN = -24
 
 sub init()
+    ' streamarr-fork
     ' The Seasons rail is drawn from the Seerr payload, which lands after first
     ' draw on a library series; rebuild once so previous seasons appear
     m.top.observeField("seerrButtonsStale", "onStageSeerrStale")
@@ -168,7 +171,7 @@ sub init()
     m.posterProgress.color = themeChrome.Accent()
 
     m.logoImage.observeField("loadStatus", "onStageLogoLoaded")
-    m.posterImage.observeField("loadStatus", "onStagePosterLoaded")
+    m.posterImage.observeField("loadStatus", "onStagePosterLoaded") ' streamarr-fork
 
     m.pieces = []
     m.trackChoices = []
@@ -252,7 +255,7 @@ sub loadSections()
         people = splitCastAndCrew(seerrPeople())
         m.sectionData.cast = people.cast
         m.sectionData.crew = people.crew
-        if isSeries() and seerrLibrarySeriesId() <> "" then startSeriesEpisodesTask(seerrLibrarySeriesId(), itemData, "onSeriesEpisodesLoaded")
+        if isSeries() and seerrLibrarySeriesId() <> "" then startSeriesEpisodesTask(seerrLibrarySeriesId(), itemData, "onSeriesEpisodesLoaded") ' streamarr-fork
         rebuildSections()
         return
     end if
@@ -345,17 +348,12 @@ sub showPoster(itemData as object)
     end if
 
     url = external
-    m.posterRetry = ""
-    m.posterFallbackUrl = ""
-    if seriesId <> "" and seriesTag <> ""
-        m.posterFallbackUrl = minimalistRules.ImageUrlFor(itemData, seriesId, ImageType.PRIMARY, seriesTag, width, m.posterHeight)
-    else if isValidAndNotEmpty(chainLookupReturn(itemData, "ParentBackdropItemId", "")) and isValidAndNotEmpty(chainLookupReturn(itemData, "ParentBackdropImageTags", invalid))
-        m.posterFallbackUrl = minimalistRules.ImageUrlFor(itemData, itemData.ParentBackdropItemId, ImageType.BACKDROP, itemData.ParentBackdropImageTags[0], width, m.posterHeight)
-    end if
+    stagePosterFallback(itemData, seriesId, seriesTag, width) ' streamarr-fork: series/backdrop fallback when a poster fails
     if showsSeries
-        url = m.posterFallbackUrl
+        url = m.posterFallbackUrl ' streamarr-fork
     else if url = "" and ownTag <> ""
         url = minimalistRules.ImageUrlFor(itemData, itemData.id, ImageType.PRIMARY, ownTag, width, m.posterHeight)
+    ' streamarr-fork
     else if url = ""
         url = m.posterFallbackUrl
     end if
@@ -372,21 +370,6 @@ sub showPoster(itemData as object)
 end sub
 
 ' The favorite and watched badges and how far in it is, the way the other poster screens mark one
-sub onStagePosterLoaded()
-    if LCase(m.posterImage.loadStatus) <> "failed" then return
-    ' Retry chain: untagged own image (stale tag), then series poster/backdrop
-    uri = m.posterImage.uri
-    tagAt = Instr(1, uri, "Tag=")
-    if tagAt > 0 and m.posterRetry <> "untagged"
-        m.posterRetry = "untagged"
-        m.posterImage.uri = Left(uri, tagAt - 1)
-        return
-    end if
-    if isValidAndNotEmpty(m.posterFallbackUrl) and uri <> m.posterFallbackUrl
-        m.posterImage.uri = m.posterFallbackUrl
-    end if
-end sub
-
 sub updatePlayedIndicator()
     itemData = chainLookupReturn(m.top.itemContent, "json", invalid)
     if not isValid(itemData) then return
@@ -521,12 +504,6 @@ end sub
 
 ' ===== Sections =====
 
-sub onStageSeerrStale()
-    if m.top.seerrButtonsStale = true and m.seerrSeasonsShown <> true and isValid(m.seerrDetails) and isSeries()
-        rebuildSections()
-    end if
-end sub
-
 sub rebuildSections()
     if not isChainValid(m.top.itemContent, "json") then return
 
@@ -556,7 +533,7 @@ sub addSections(itemData as object)
     releaseRails()
     m.rails = []
     m.pieces = []
-    m.seerrSeasonsShown = false
+    m.seerrSeasonsShown = false ' streamarr-fork
     m.seasonBar.visible = false
 
     startBlock("overview")
@@ -575,6 +552,7 @@ sub addSections(itemData as object)
 
     startBlock("episodes")
     if m.top.seerrOnly
+        ' streamarr-fork
         if isSeries()
             ' Library episodes where Seerr names a Jellyfin series, virtual
             ' episodes for the seasons it doesn't hold either way
@@ -583,6 +561,7 @@ sub addSections(itemData as object)
         end if
     else if isSeries() or isSeason()
         addEpisodes(true)
+        ' streamarr-fork
         ' Previous seasons the library doesn't hold still show, so they can be
         ' browsed and marked watched (long-press OK) instead of being invisible
         if isSeries() then addSeerrSeasons()
@@ -728,6 +707,7 @@ end sub
 sub addEpisodes(beside as boolean)
     grouped = nouveauLayout.GroupEpisodesBySeason(m.sectionData.episodes)
     m.seasonBuckets = grouped.buckets
+    ' streamarr-fork
     ' Seerr's seasons join the selector beside the library's; a season the
     ' library doesn't hold draws virtual episodes fetched from Seerr
     m.seasonNumbers = isSeries() ? mergedSeasonNumbers(grouped.numbers) : grouped.numbers
@@ -744,16 +724,18 @@ sub addEpisodes(beside as boolean)
             end if
         end for
     end if
-    m.activeSeason = effectiveSeason(grouped.numbers, m.seasonNumbers, arrivedIn)
+    m.activeSeason = effectiveSeason(grouped.numbers, m.seasonNumbers, arrivedIn) ' streamarr-fork
 
     viewport = railViewport(beside)
-    if m.seasonNumbers.count() >= 1
+    if m.seasonNumbers.count() >= 1 ' streamarr-fork
         tabs = []
         active = 0
+        ' streamarr-fork
         totalSeasons = nouveauLayout.TotalSeasons(m.seasonNumbers, seerrSeasonList().count())
         watchedMap = virtualWatched.Read()
         for each option in seasonTabOptions(m.seasonNumbers)
             if option.id = m.activeSeason.toStr() then active = tabs.count()
+            ' streamarr-fork
             bucket = m.seasonBuckets[option.id] ?? []
             tabs.push({ id: option.id, label: seasonTabLabel(option, totalSeasons, bucket, watchedMap) })
         end for
@@ -769,7 +751,7 @@ sub addEpisodes(beside as boolean)
         m.pieces.push({ zone: "seasons", rail: -1, beside: beside })
     end if
 
-    episodes = episodesForSeason(m.activeSeason, m.seasonBuckets[m.activeSeason.toStr()] ?? [])
+    episodes = episodesForSeason(m.activeSeason, m.seasonBuckets[m.activeSeason.toStr()] ?? []) ' streamarr-fork
     currentId = ""
     if isEpisode() and isValid(m.top.itemContent) then currentId = m.top.itemContent.id
     ' An episode's own season opens the rail on it, and any other season at its start
@@ -782,24 +764,18 @@ end sub
 ' A series that's only in Seerr has nothing to play yet, so its seasons are cards that open the
 ' request dialog
 sub addSeerrSeasons()
+    if isIndieTitle() then return ' streamarr-fork: an Indiearr title's seasons are its tabs
     seasons = seerrSeasonList()
     if seasons.count() = 0 then return
-    m.seerrSeasonsShown = true
+    m.seerrSeasonsShown = true ' streamarr-fork
 
     badges = isSeerrAvailabilityBadgesEnabled()
-    watchedMap = virtualWatched.Read()
+    watchedMap = virtualWatched.Read() ' streamarr-fork
     cards = []
     for each season in seasons
         status = 0
         if badges then status = season.status
-        note = seerrSeasonNote(status, season.episodeCount)
-        if isValidAndNotEmpty(season.airDate) then note = Left(season.airDate, 4) + " - " + note
-        if isSeasonMarkedWatched(season.number, season.episodeCount, watchedMap)
-            note = note + " - " + tr("Watched") + " - " + tr("Hold OK: mark unwatched")
-        else
-            note = note + " - " + tr("Hold OK: mark watched")
-        end if
-        cards.push({ imageUrl: season.poster, title: season.name, subtitle: note, placeholder: season.name })
+        cards.push({ imageUrl: season.poster, title: season.name, subtitle: stageSeerrSeasonNote(season, status, watchedMap), placeholder: season.name }) ' streamarr-fork: year, watched and hold hint
     end for
 
     spec = { title: tr("Seasons"), component: "NouveauCaptionCard", gap: STAGE_POSTER_CARD_GAP, cardSize: [STAGE_POSTER_CARD_WIDTH, STAGE_POSTER_CARD_HEIGHT], stopsPerCard: 1, cards: cards }
@@ -1046,7 +1022,7 @@ sub applyStageBackdrop()
     if amount > 1 then amount = 1
     if amount < 0 then amount = 0
     m.backdropScrim.opacity = STAGE_MIN_SCRIM + amount * STAGE_SCRIM_RANGE
-    if m.backdropScrim.opacity > 0.72 then m.backdropScrim.opacity = 0.72
+    if m.backdropScrim.opacity > 0.72 then m.backdropScrim.opacity = 0.72 ' streamarr-fork
     m.backdrop.visible = get_user_setting_bool("ui.itemdetail.showBackdrop", true)
     for each layer in [m.backdropVignette, m.backdropTopScrim, m.backdropBottomScrim, m.backdropLeftScrim]
         layer.visible = false
@@ -1395,6 +1371,7 @@ end sub
 ' under them when focused.
 sub appendButtonNode(config as object)
     if config.id = "audioTrackButton" or config.id = "subtitleButton" or config.id = "versionButton" then return
+    ' streamarr-fork
     ' Single Play: the lead pill is Play/Resume, so the Restart circle that
     ' paired with Resume read as a second play button under the poster
     if config.id = "restartButton" then return
@@ -1470,80 +1447,23 @@ end sub
 ' ===== Keys =====
 
 function onKeyEvent(key as string, press as boolean) as boolean
-    ' Back always leaves the page. It used to scroll to the top first, but async
-    ' section rebuilds restore focus and scroll, so Back could loop forever.
-    if press and key = KeyCode.BACK
-        m.global.sceneManager.callFunc("popScene")
-        return true
-    end if
-    ' Holding OK on the season bar opens the season menu. The bar times the
-    ' hold itself and fires heldIndex (Nouveau's onSeasonHeld); this is the
-    ' same hold answered at the page, for a press the bar never took, so the
-    ' menu does not depend on the bar's release being delivered back to it.
-    if key = KeyCode.OK and m.focusZone = "seasons" and m.seasonBar.visible and not m.overflowMenu.visible
-        if press
-            m.seasonHoldIndex = m.seasonBar.focusIndex
-            if m.seasonHoldIndex >= 0 and m.seasonHoldIndex < m.seasonNumbers.count()
-                armHoldMenu({ kind: "season", seasonNumber: m.seasonNumbers[m.seasonHoldIndex], options: { selectable: true } })
-            end if
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if disarmHoldMenu() then return true
-        index = m.seasonHoldIndex ?? m.seasonBar.focusIndex
-        if index < 0 or index >= m.seasonNumbers.count() then return true
-        m.seasonBar.selectedIndex = index
-        m.seasonBar.activated = index
-        return true
-    end if
-    ' Holding OK on a Seasons card opens the season menu (marking up to it
-    ' takes every earlier season too, SVU S1-27 in one pick). A short press
-    ' opens the request dialog.
-    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "seerrSeason"
-        if press
-            rail = m.rails[m.focusRail]
-            index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-            if index >= 0 and index < rail.items.count()
-                m.seasonHoldItem = rail.items[index]
-                armHoldMenu({ kind: "season", seasonNumber: m.seasonHoldItem.number, options: {} })
-            end if
-            return true
-        end if
-        if not holdMenuArmed() then return true
-        if not disarmHoldMenu() then selectRailItem()
-        return true
-    end if
-    ' Holding OK on an episode opens the episode menu; a short press still
-    ' plays/opens it (or asks Seerr for a virtual season)
-    if key = KeyCode.OK and m.focusZone = "rail" and m.focusRail >= 0 and m.focusRail < m.rails.count() and m.rails[m.focusRail].kind = "episode"
-        rail = m.rails[m.focusRail]
-        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-        if index >= 0 and index < rail.items.count()
-            if press
-                m.episodeHoldItem = rail.items[index]
-                armHoldMenu({ kind: "episode", item: m.episodeHoldItem, options: {} })
-                return true
-            end if
-            if not holdMenuArmed() then return true
-            if not disarmHoldMenu() then selectRailItem()
-            return true
-        end if
-    end if
+    if stageForkKeyEvent(key, press) then return true ' streamarr-fork: Back, hold-OK season/episode menus
     if not press then return false
 
     ' A picker left open across a screensaver can come back without focus, which would leave this
     ' screen answering the remote from behind it
+    ' streamarr-fork
     if key = KeyCode.BACK and m.overflowMenu.visible
         m.overflowMenu.visible = false
         toActions()
         return true
     end if
     picker = openTrackPicker()
-    if isValid(picker) and key <> KeyCode.BACK
+    if isValid(picker) and key <> KeyCode.BACK ' streamarr-fork
         picker.setFocus(true)
         return true
     end if
-    if m.overflowMenu.visible and key <> KeyCode.BACK then return false
+    if m.overflowMenu.visible and key <> KeyCode.BACK then return false ' streamarr-fork
 
     if key = KeyCode.OPTIONS and openRailItemMenu() then return true
 
@@ -1583,46 +1503,14 @@ end function
 ' The card menu for the title a row has in focus. On a collection's page it offers to take the title
 ' out of the collection.
 function openRailItemMenu() as boolean
-    ' Options on the season bar: mark this season watched/unwatched, via the season's
-    ' own card menu (Jellyfin PlayedItems on the season cascades to its episodes)
-    if m.focusZone = "seasons"
-        for each season in m.sectionData.seasons
-            if chainLookupReturn(season, "json.IndexNumber", -1) = m.activeSeason
-                return showItemMenu(season, itemMenuPageOptions())
-            end if
-        end for
-        ' A virtual season has no library card menu; Options marks it watched
-        for each season in seerrSeasonList()
-            if season.number = m.activeSeason
-                nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
-                showItemMenuToast(season.name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
-                rebuildSections()
-                return true
-            end if
-        end for
-        return false
-    end if
+    if m.focusZone = "seasons" then return stageSeasonBarMenu() ' streamarr-fork
     if m.focusZone <> "rail" or m.focusRail < 0 or m.focusRail >= m.rails.count() then return false
     rail = m.rails[m.focusRail]
-    if rail.kind = "seerrSeason"
-        index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
-        if index < 0 or index >= rail.items.count() then return false
-        season = rail.items[index]
-        nowWatched = toggleSeasonMarkedWatched(season.number, season.episodeCount)
-        showItemMenuToast(season.name + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
-        rebuildSections()
-        return true
-    end if
+    if rail.kind = "seerrSeason" then return stageToggleSeerrSeasonCard(rail) ' streamarr-fork
     if rail.kind <> "poster" and rail.kind <> "episode" then return false
     index = rail.node.callFunc("cardIndexForStop", rail.node.focusedStop)
     if index < 0 or index >= rail.items.count() then return false
-    if isVirtualEpisode(rail.items[index])
-        item = rail.items[index]
-        nowWatched = toggleVirtualEpisodeWatched(item)
-        showItemMenuToast(chainLookupReturn(item, "json.Name", "") + (nowWatched ? " " + tr("marked watched") : " " + tr("marked unwatched")))
-        rebuildSections()
-        return true
-    end if
+    if isVirtualEpisode(rail.items[index]) then return stageToggleVirtualEpisode(rail.items[index]) ' streamarr-fork
     return showItemMenu(rail.items[index], itemMenuPageOptions())
 end function
 
@@ -1781,10 +1669,11 @@ sub selectRailItem()
     if index < 0 or index >= rail.items.count() then return
     item = rail.items[index]
 
+    ' streamarr-fork
     if rail.kind = "episode" and isVirtualEpisode(item)
         ' Nothing in the library to play yet, so OK asks Seerr for the season;
         ' Options or a long-press OK marks the episode watched
-        startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
+        if not openVirtualEpisode(item) then startSeerrRequest("seerrRequest", chainLookupReturn(item, "json.ParentIndexNumber", 0))
     else if rail.kind = "episode"
         ' The episode already on screen plays rather than opening its own page again
         if picksItemOnScreen(item)

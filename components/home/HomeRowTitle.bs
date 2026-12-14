@@ -26,6 +26,7 @@ sub onContentChanged()
     if not isValid(row) then return
 
     settings = themeChrome.UserSettings()
+    ' streamarr-fork
     color = ColorPalette.WHITE ' Streamarr fork: bold white row titles like webOS, theme-proof
     m.title.color = color
     ' Under a theme's accent titles, the line under the title takes its second accent
