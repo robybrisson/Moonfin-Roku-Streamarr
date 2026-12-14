@@ -177,13 +177,13 @@ sub startIndiePlay(item as dynamic)
     if isValid(m.indiePlayTask) then return
     candidate = chainLookupReturn(m.top.seerrTarget, "candidate", {})
     request = { action: "play", candidateId: indieCandidateId(), title: toString(candidate.title ?? "") }
-    note = tr("Downloading episode...")
+    note = tr("Starting episode...")
     ep = indieEpisodeFor(item)
     if isValid(ep)
         request.season = ep.LookupCI("season") ?? 1
         request.episode = ep.LookupCI("episode")
         request.videoId = ep.LookupCI("video_id") ?? ""
-        note = tr("Downloading") + " " + chainLookupReturn(item, "json.Name", "") + "..."
+        note = tr("Starting") + " " + chainLookupReturn(item, "json.Name", "") + "..."
     end if
     showItemMenuToast(note)
     startLoadingSpinner(false)
@@ -206,7 +206,12 @@ sub onIndiePlayDone(event as object)
         return
     end if
     markIndieFollowed()
-    if isValidAndNotEmpty(response.episodeId)
+    if isValidAndNotEmpty(response.LookupCI("streamUrl"))
+        player = CreateObject("roSGNode", "IndieStreamPlayer")
+        player.title = response.LookupCI("streamTitle") ?? ""
+        player.streamUrl = response.streamUrl
+        m.global.sceneManager.callFunc("pushScene", player)
+    else if isValidAndNotEmpty(response.episodeId)
         node = CreateObject("roSGNode", "HomeData")
         node.id = response.episodeId
         node.type = "Episode"

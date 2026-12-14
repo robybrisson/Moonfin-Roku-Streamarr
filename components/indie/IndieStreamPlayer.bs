@@ -1,0 +1,49 @@
+import "pkg:/source/enums/KeyCode.bs"
+import "pkg:/source/utils/misc.bs"
+
+sub init()
+    m.top.overhangVisible = false
+    m.video = m.top.findNode("streamVideo")
+    m.loadingLabel = m.top.findNode("loadingLabel")
+    m.loadingLabel.text = tr("Starting...")
+    m.video.observeFieldScoped("state", "onVideoState")
+end sub
+
+sub onStreamUrl()
+    if not isValidAndNotEmpty(m.top.streamUrl) then return
+    content = CreateObject("roSGNode", "ContentNode")
+    content.url = m.top.streamUrl
+    content.streamFormat = "hls"
+    content.title = m.top.title ?? ""
+    m.video.content = content
+    m.video.control = "play"
+    m.video.setFocus(true)
+end sub
+
+sub onVideoState()
+    state = m.video.state
+    if state = "playing" then m.loadingLabel.visible = false
+    if state = "error"
+        m.loadingLabel.text = tr("This episode could not be played.")
+        m.loadingLabel.visible = true
+    end if
+    if state = "finished" then close()
+end sub
+
+' Once only, since a second pop would take the detail screen with it
+sub close()
+    if m.closed = true then return
+    m.closed = true
+    m.video.control = "stop"
+    m.top.lastFocus = invalid
+    m.global.sceneManager.callFunc("popScene")
+end sub
+
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = KeyCode.BACK
+        close()
+        return true
+    end if
+    return false
+end function
