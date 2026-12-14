@@ -23,9 +23,38 @@ sub ShowStreamarrSheet()
     m.streamList = []
     m.streamBest = -1
     m.streamBusy = false
+    m.streamRacing = false
     m.streamStatusText = ""
     sheet = OpenSheet("streamarr", "core", ItemTitle(), invalid)
     sheet.focusId = "cancel"
+    StartStreamarrRace()
+end sub
+
+' Race to play: no list to wade through. The server starts the best few streams
+' as its indexers answer, keeps whichever downloads fastest and drops the rest.
+sub StartStreamarrRace()
+    m.streamRacing = true
+    m.streamBusy = true
+    m.streamIndex = -1
+    m.streamLive = invalid
+    m.streamBar = -1
+    m.streamStatusText = tr("Testing streams to find one that starts soon and keeps playing...")
+    RenderStreamarrList()
+    task = CreateObject("roSGNode", "StreamarrTask")
+    task.request = { action: "race", lookup: m.streamLookup }
+    task.observeField("response", "onStreamarrPlayed")
+    task.observeField("progress", "onStreamarrProgress")
+    task.control = TaskControl.RUN
+    m.streamTask = task
+end sub
+
+' The full stream list (Choose a stream), for picking one by hand.
+sub ShowStreamarrList()
+    m.streamRacing = false
+    m.streamBusy = false
+    m.streamLive = invalid
+    m.streamBar = -1
+    m.sheet.focusId = "cancel"
     ShowSheet([
         { kind: "spinner" },
         { kind: "label", text: tr("Finding streams..."), size: 14, gap: 12 },
@@ -83,7 +112,7 @@ end function
 
 sub RenderStreamarrList()
     elements = []
-    if m.streamLookup.isTv = true
+    if m.streamLookup.isTv = true and m.streamLookup.season > 0
         ep = "S" + m.streamLookup.season.ToStr() + "E" + m.streamLookup.episode.ToStr()
         if isValidAndNotEmpty(m.streamLookup.LookupCI("episodeTitle")) then ep += " — " + m.streamLookup.episodeTitle
         elements.push({ kind: "subtitle", text: ep })
@@ -91,15 +120,21 @@ sub RenderStreamarrList()
     if m.streamBusy
         elements.push({ kind: "spinner" })
         elements.push({ kind: "label", text: m.streamStatusText, size: 14, wrap: true, gap: 12 })
+        ' How full the start buffer is (the leading stream while racing)
+        if m.streamBar <> invalid and m.streamBar >= 0 then elements.push({ kind: "bar", value: m.streamBar, gap: 12 })
         ' Who is connected, the combined speed and the buffer still to go, live while it starts
         if type(m.streamLive) = "roArray"
             for each line in m.streamLive
                 elements.push({ kind: "label", text: line, size: 14, wrap: true, gap: 6, color: "#FFFFFFD9" })
             end for
         end if
-        items = [{ id: "cancel", label: tr("Cancel") }, { id: "keepWaiting", label: tr("Keep waiting"), primary: true }]
-        if m.streamIndex + 1 < m.streamList.count()
-            items.push({ id: "tryNext", label: tr("Try next stream") })
+        if m.streamRacing = true
+            items = [{ id: "cancel", label: tr("Cancel") }, { id: "chooseStream", label: tr("Choose a stream") }]
+        else
+            items = [{ id: "cancel", label: tr("Cancel") }, { id: "keepWaiting", label: tr("Keep waiting"), primary: true }]
+            if m.streamIndex + 1 < m.streamList.count()
+                items.push({ id: "tryNext", label: tr("Try next stream") })
+            end if
         end if
         elements.push({ kind: "buttons", gap: 20, items: items })
         ShowSheet(elements)
@@ -133,6 +168,10 @@ sub onStreamarrAction(id as string)
         CloseSheet()
     else if id = "playBest"
         StartStreamarrPlay(m.streamBest)
+    else if id = "chooseStream"
+        ShowStreamarrList()
+    else if id = "raceAgain"
+        StartStreamarrRace()
     else if id = "keepWaiting"
         StartStreamarrPlay(m.streamIndex)
     else if id = "tryNext"
@@ -144,6 +183,7 @@ end sub
 
 sub StartStreamarrPlay(index as integer)
     if index < 0 or index >= m.streamList.count() then return
+    m.streamRacing = false
     m.streamIndex = index
     m.streamBusy = true
     m.streamStatusText = tr("Buffering") + " " + StreamLabel(m.streamList[index], index = m.streamBest) + "..."
@@ -157,6 +197,7 @@ sub StartStreamarrPlay(index as integer)
     task.observeField("response", "onStreamarrPlayed")
     task.observeField("progress", "onStreamarrProgress")
     m.streamLive = invalid
+    m.streamBar = -1
     task.control = TaskControl.RUN
     m.streamTask = task
     ' Buffering stats while the backend waits: poll the job once we know it
@@ -167,9 +208,23 @@ end sub
 sub onStreamarrProgress(event as object)
     if m.sheetKind <> "streamarr" or not m.streamBusy then return
     if not event.getRoSGNode().isSameNode(m.streamTask) then return
-    lines = streamarr.BufferLines(event.getData())
+    data = event.getData()
+    ' The episode the race is for, known once the task has picked it
+    if type(data) = "roAssociativeArray" and type(data.LookupCI("lookup")) = "roAssociativeArray"
+        m.streamLookup = data.lookup
+        RenderStreamarrList()
+        return
+    end if
+    lines = streamarr.BufferLines(data)
     if lines.count() = 0 then return
+    if m.streamRacing = true and type(data) = "roAssociativeArray"
+        race = data.LookupCI("race")
+        if type(race) = "roAssociativeArray" and race.LookupCI("phase") = "picked" and isValidAndNotEmpty(race.LookupCI("winner"))
+            m.streamStatusText = tr("Found one. Buffering") + " " + race.winner + "..."
+        end if
+    end if
     m.streamLive = lines
+    m.streamBar = streamarr.BufferFraction(data)
     RenderStreamarrList()
 end sub
 
@@ -177,6 +232,7 @@ sub onStreamarrPlayed(event as object)
     if m.sheetKind <> "streamarr" or not m.streamBusy then return
     response = event.getData()
     m.streamBusy = false
+    if isValid(response) and type(response.LookupCI("lookup")) = "roAssociativeArray" then m.streamLookup = response.lookup
     if isValid(response) and isValidAndNotEmpty(response.LookupCI("itemId"))
         CloseSheet()
         node = CreateObject("roSGNode", "HomeData")
@@ -195,6 +251,21 @@ sub onStreamarrPlayed(event as object)
     reason = data.LookupCI("reason") ?? ""
     if reason = "" and isValid(response) then reason = response.LookupCI("error") ?? ""
     if reason = "" then reason = tr("Streamarr could not start this stream.")
+    if m.streamRacing = true
+        ' The race came up empty: race again, or pick one by hand
+        m.streamRacing = false
+        ShowSheet([
+            { kind: "text", text: reason },
+            { kind: "buttons", gap: 20, items: [
+                { id: "chooseStream", label: tr("Choose a stream"), primary: true },
+                { id: "raceAgain", label: tr("Try again") },
+                { id: "cancel", label: tr("Close") }
+            ] }
+        ])
+        m.sheet.focusId = "chooseStream"
+        showItemMenuToast(reason)
+        return
+    end if
     ' Buffering stats + Try next / Keep waiting rather than a dead end
     stats = []
     if isValid(data.LookupCI("progress")) then stats.push(data.progress.ToStr() + "%")

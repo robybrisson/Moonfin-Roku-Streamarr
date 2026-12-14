@@ -17,6 +17,14 @@ sub execute()
         m.top.response = loadStreams(request)
     else if action = "play"
         m.top.response = playStream(request)
+    else if action = "race"
+        ' Play without choosing: the server races the best few streams as its
+        ' indexers answer and keeps the fastest
+        lookup = chooseEpisode(request.lookup)
+        m.top.progress = { lookup: lookup }
+        response = playStream({ lookup: lookup, infoHash: "" })
+        response.lookup = lookup
+        m.top.response = response
     else if action = "status"
         got = streamarr.Status(request.LookupCI("jobId"))
         m.top.response = { success: isValid(got), data: got }
@@ -28,7 +36,15 @@ end sub
 ' The episode to stream: the page's own when it stands for one, else the next
 ' missing monitored episode, S01E01 when nothing says otherwise (LG parity).
 function loadStreams(request as object) as object
-    lookup = request.lookup
+    lookup = chooseEpisode(request.lookup)
+    got = streamarr.Streams(lookup)
+    if not isValid(got) or type(got.LookupCI("streams")) <> "roArray"
+        return { success: false, lookup: lookup, error: streamarr.ErrorMessage() }
+    end if
+    return { success: true, lookup: lookup, streams: got.streams, autoPick: got.LookupCI("auto_pick") }
+end function
+
+function chooseEpisode(lookup as object) as object
     if lookup.isTv = true and lookup.season <= 0
         lookup.season = 1
         lookup.episode = 1
@@ -53,11 +69,7 @@ function loadStreams(request as object) as object
             end if
         end if
     end if
-    got = streamarr.Streams(lookup)
-    if not isValid(got) or type(got.LookupCI("streams")) <> "roArray"
-        return { success: false, lookup: lookup, error: streamarr.ErrorMessage() }
-    end if
-    return { success: true, lookup: lookup, streams: got.streams, autoPick: got.LookupCI("auto_pick") }
+    return lookup
 end function
 
 ' Play the chosen stream; the backend buffers, writes the .strm, refreshes
