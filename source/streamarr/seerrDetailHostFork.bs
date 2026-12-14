@@ -654,7 +654,10 @@ end sub
 ' fetch a newer season superseded is dropped rather than drawn.
 
 function virtualEpisodesEnabled() as boolean
-    return m.virtualEpisodesEnabled = true and m.top.hasField("itemType") and LCase(toString(m.top.itemType)) = "series"
+    ' A show's page, and an episode's, which lists the show's seasons under it
+    if m.virtualEpisodesEnabled <> true or not m.top.hasField("itemType") then return false
+    itemType = LCase(toString(m.top.itemType))
+    return itemType = "series" or itemType = "episode"
 end function
 
 ' Every season the selector offers: the library's, plus Seerr's once its
@@ -954,6 +957,7 @@ function virtualEpisodeNodes(data as object, tmdbId as string, season as integer
     map = virtualWatched.Read()
     stillBase = GetTmdbImageBaseUrls().backdropW780
     seriesName = chainLookupReturn(m.top.itemContent, "json.Name", "")
+    if isStringEqual(chainLookupReturn(m.top.itemContent, "json.Type", ""), "Episode") then seriesName = chainLookupReturn(m.top.itemContent, "json.SeriesName", "")
     nodes = []
     for each episode in list
         if type(episode) <> "roAssociativeArray" then continue for
