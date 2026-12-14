@@ -90,7 +90,7 @@ sub testHomeRowsPreview()
     laid = homeRowsPreview.Laid(many, look, true, marks, 450)
     assertEqual(laid.cards.Count(), 7, "Cards stop where the row's area ends")
     assertEqual(FormatJson([laid.cards[1].x, laid.cards[1].w, laid.cards[1].h]), "[281,261,147]", "Thumbnails at the card size, 20 apart")
-    assertEqual(laid.height, 56 + 118 + 147, "The row stands as tall as HomeRows makes it")
+    assertEqual(laid.height, homeRowsPreview.TITLE_BAND + homeRowsPreview.CLASSIC_ROOM + 147, "The row stands as tall as HomeRows makes it") ' streamarr-fork: the fork tightens the title band and room
     assertEqual(laid.cards[0].percent, 50, "An episode with progress carries it")
     assertEqual(isValid(laid.cards[0].check), false, "A card with nothing to mark carries no mark")
     assertEqual(laid.cards[1].check.indicatorMode, "never", "The mark takes the mode being shown")
