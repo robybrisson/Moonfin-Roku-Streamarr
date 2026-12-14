@@ -18,11 +18,7 @@ sub onStagePosterLoaded()
 end sub
 
 sub onStageSeerrStale()
-    if m.top.seerrButtonsStale <> true or not isValid(m.seerrDetails) then return
-    if isSeries() and m.seerrSeasonsShown <> true
-        rebuildSections()
-    ' An episode page lists the show's seasons too, so Seerr's join its tabs once they land
-    else if isEpisode() and m.seriesEpisodesLoaded = true and m.virtualSeasonsMergedFor <> seerrTmdbId()
+    if m.top.seerrButtonsStale = true and m.seerrSeasonsShown <> true and isValid(m.seerrDetails) and isSeries()
         rebuildSections()
     end if
 end sub
