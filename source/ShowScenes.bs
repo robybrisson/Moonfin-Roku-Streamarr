@@ -906,6 +906,7 @@ function CreateSeriesDetailsGroupInternal(seriesID as string, seriesServerData =
 
     if not isChainValid(apiSeasonData, "Items")
         stopLoadingSpinner()
+        show_dialog(tr("Unable to load item details. Check the server connection and try again."), [tr("OK")])
         return invalid
     end if
 
@@ -918,6 +919,7 @@ function CreateSeriesDetailsGroupInternal(seriesID as string, seriesServerData =
     ' validate series meta data
     if not isValid(seriesMetaData)
         stopLoadingSpinner()
+        show_dialog(tr("Unable to load item details. Check the server connection and try again."), [tr("OK")])
         return invalid
     end if
 
