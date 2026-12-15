@@ -37,40 +37,67 @@ sub execute()
     m.top.response = response
 end sub
 
-' Download-first: Indiearr grabs the episode, then the library item plays
-' like any other. Poll Jellyfin search until the new item is indexed.
+' A downloaded episode: the library item plays like any other. Indiearr asks Jellyfin to scan once the file is in; poll
+' until the series and episode are indexed (a scan can take most of a
+' minute). Jellyfin's search matches names and an episode keeps its
+' YouTube title, so search finds the series only: its episodes are
+' listed by series.
 function playCandidate(request as object) as object
-    got = indiearr.Play(request.candidateId, request.LookupCI("season"), request.LookupCI("episode"), request.LookupCI("videoId") ?? "")
+    got = indiearr.Play(request.candidateId, request.LookupCI("season"), request.LookupCI("episode"), request.LookupCI("videoId") ?? "", true)
     if not isValid(got) then return { success: false }
+    ' Not downloaded yet: Indiearr streams it now and downloads behind it
+    if isValidAndNotEmpty(got.LookupCI("stream_url"))
+        return { success: true, streamUrl: got.stream_url, streamTitle: got.LookupCI("title") ?? "" }
+    end if
+
+    ' Play with no episode: Indiearr picked one, look for that one.
+    wantSeason = request.LookupCI("season")
+    wantEpisode = request.LookupCI("episode")
+    if not isValid(wantSeason) or not isValid(wantEpisode)
+        if isValid(got.LookupCI("season")) and isValid(got.LookupCI("episode_number"))
+            wantSeason = got.LookupCI("season")
+            wantEpisode = got.LookupCI("episode_number")
+        end if
+    end if
 
     title = request.title ?? ""
-    for attempt = 1 to 6
+    attempts = 25 ' 3 s apart: about 75 s
+    for attempt = 1 to attempts
+        seriesId = ""
+        episodeId = ""
         found = getJsonWithin(APIRequest("/Items", {
             searchTerm: title,
-            IncludeItemTypes: "Series,Episode",
+            IncludeItemTypes: "Series",
             Recursive: "true",
             Limit: "20"
         }), 5000)
-        episodeId = ""
-        seriesId = ""
         if isValid(found) and type(found.LookupCI("Items")) = "roArray"
             for each item in found.Items
                 if item.LookupCI("Type") = "Series" and item.LookupCI("Name") = title then seriesId = item.LookupCI("Id")
             end for
-            for each item in found.Items
-                if item.LookupCI("Type") = "Episode" and (seriesId = "" or item.LookupCI("SeriesId") = seriesId or item.LookupCI("SeriesName") = title)
-                    wantSeason = request.LookupCI("season")
-                    wantEpisode = request.LookupCI("episode")
-                    if isValid(wantSeason) and isValid(wantEpisode)
-                        if item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode and episodeId = "" then episodeId = item.LookupCI("Id")
-                    else if episodeId = ""
-                        episodeId = item.LookupCI("Id")
+        end if
+        if seriesId <> ""
+            eps = getJsonWithin(APIRequest("/Items", {
+                ParentId: seriesId,
+                IncludeItemTypes: "Episode",
+                Recursive: "true",
+                SortBy: "ParentIndexNumber,IndexNumber",
+                SortOrder: "Ascending"
+            }), 5000)
+            if isValid(eps) and type(eps.LookupCI("Items")) = "roArray"
+                for each item in eps.Items
+                    if episodeId = ""
+                        if isValid(wantSeason) and isValid(wantEpisode)
+                            if item.LookupCI("ParentIndexNumber") = wantSeason and item.LookupCI("IndexNumber") = wantEpisode then episodeId = item.LookupCI("Id")
+                        else
+                            episodeId = item.LookupCI("Id")
+                        end if
                     end if
-                end if
-            end for
+                end for
+            end if
         end if
         if episodeId <> "" then return { success: true, episodeId: episodeId, seriesId: seriesId }
-        if seriesId <> "" and attempt = 6 then return { success: true, episodeId: "", seriesId: seriesId }
+        if seriesId <> "" and attempt = attempts then return { success: true, episodeId: "", seriesId: seriesId }
         sleep(3000)
     end for
     return { success: false, episodeId: "", seriesId: "" }

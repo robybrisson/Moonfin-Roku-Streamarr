@@ -107,10 +107,13 @@ namespace indiearr
         return indiearr.Request("POST", "/api/follow", { candidate_id: candidateId }, 30000)
     end function
 
-    ' Download-first: the server grabs the episode before answering, so a
-    ' first play can take minutes. Caller shows progress text.
-    function Play(candidateId as string, season = invalid as dynamic, episode = invalid as dynamic, videoId = "" as string) as dynamic
+    ' A downloaded episode answers with its library path. One that isn't
+    ' answers, with stream, a live stream (status "streaming", stream_url)
+    ' a few seconds in, the library copy downloading behind it; without
+    ' stream the server downloads before answering, which can take minutes.
+    function Play(candidateId as string, season = invalid as dynamic, episode = invalid as dynamic, videoId = "" as string, stream = false as boolean) as dynamic
         body = { candidate_id: candidateId }
+        if stream then body.stream = true
         if isValid(season) then body.season = season
         if isValid(episode) then body.episode = episode
         if isValidAndNotEmpty(videoId) then body.video_id = videoId

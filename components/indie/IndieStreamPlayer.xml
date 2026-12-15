@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An Indiearr episode streamed live from YouTube (HLS from Indiearr) while its library copy
+     downloads. Roku's own player controls; Back closes it. -->
+<component name="IndieStreamPlayer" extends="JFScreen">
+    <children>
+        <Rectangle id="scrim" width="1920" height="1080" color="#000000FF" />
+        <Video id="streamVideo" width="1920" height="1080" enableUI="true" enableTrickPlay="true" />
+        <Label id="loadingLabel" width="1920" height="1080" horizAlign="center" vertAlign="center"
+            font="font:MediumSystemFont" color="#FFFFFFB3" />
+    </children>
+    <interface>
+        <field id="streamUrl" type="string" onChange="onStreamUrl" />
+        <field id="title" type="string" />
+    </interface>
+</component>
