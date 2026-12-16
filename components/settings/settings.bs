@@ -3176,8 +3176,8 @@ function reorderSettingsForFlutter(configTree as object) as object
             glyph: "new_releases",
             type: ""
         },
-        aboutLink({ title: "Source Code", description: "github.com/robybrisson/Moonfin-Roku-Streamarr", glyph: "code", url: "https://github.com/robybrisson/Moonfin-Roku-Streamarr" }),
-        aboutLink({ title: "Report an Issue", description: "Open the issue tracker on GitHub", glyph: "bug_report", url: "https://github.com/robybrisson/Moonfin-Roku-Streamarr/issues" })
+        aboutLink({ title: "Source Code", description: "github.com/robybrisson/Streamfin-Roku", glyph: "code", url: "https://github.com/robybrisson/Streamfin-Roku" }),
+        aboutLink({ title: "Report an Issue", description: "Open the issue tracker on GitHub", glyph: "bug_report", url: "https://github.com/robybrisson/Streamfin-Roku/issues" })
     ]
     pushSettingIfValid(aboutChildren, diagLogging)
     pushSettingIfValid(aboutChildren, runSetup)

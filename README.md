@@ -12,13 +12,13 @@ Streamfin is based on Moonfin by the Moonfin-Client project and contributors. Up
 - **A modern home screen and nine detail screen styles.** The focused row item grows into a landscape card with metadata and ratings. Frost is the default detail screen, and Modern, Classic, Spotlight, Nouveau, Minimalist, Stage, Premiere and Quick Look stay selectable.
 - **Themes**, with built-in Streamfin, Neon Pulse, and 8-Bit Hero looks, a community Theme Store, and server-shared themes. Your choice syncs across devices.
 - **A featured media bar** with six styles: Streamfin, MakD, Banner, Gallery, Bookshelf, and the rounded Aya hero.
-- **A home screen full of rows** you pick and order yourself, with no cap on how many. Choose from Seerr rows, IMDb and TMDB charts, Watching on MDBList, Radarr and Sonarr calendars, Favorites, Collections, Genres, Playlists, Audio, Since You Watched, Rewatch, and Recently Released, plus rows for one specific collection, genre, or playlist. The whole layout syncs. See [Home Rows](https://github.com/Streamfin-Client/Plugin/wiki/Home-Rows).
-- **Seerr built into the detail screen.** Request in HD or 4K with smart season selection, track your requests and issues, filter NSFW content, and get Seerr results in global search. See [Seerr Setup](https://github.com/Streamfin-Client/Roku/wiki/Seerr-Setup).
+- **A home screen full of rows** you pick and order yourself, with no cap on how many. Choose from Seerr rows, IMDb and TMDB charts, Watching on MDBList, Radarr and Sonarr calendars, Favorites, Collections, Genres, Playlists, Audio, Since You Watched, Rewatch, and Recently Released, plus rows for one specific collection, genre, or playlist. The whole layout syncs. See [Home Rows](https://github.com/Moonfin-Client/Plugin/wiki/Home-Rows).
+- **Seerr built into the detail screen.** Request in HD or 4K with smart season selection, track your requests and issues, filter NSFW content, and get Seerr results in global search. See [Seerr Setup](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup).
 - **Jellyfin, Emby and Plex.** Sign in with a server address, a Plex account or Emby Connect, use Quick Connect with a QR code on Jellyfin, and play across your connected Jellyfin and Emby servers. Plex Home users and their PINs work too.
 - **Silo support**, through Silo's own API: the household's profiles with their PINs, signing in with a code approved on another device, Silo's playback plans, skip markers and seek previews, and Silo's own requests.
 - **Watch Parties and SyncPlay.** Watch together on your own devices, with a lobby, voting, chat and reactions, through Moonbase on Jellyfin, Emby and Plex and Silo's own rooms on Silo. Jellyfin's SyncPlay groups work too.
 - **A Calendar and Smart Search** through Moonbase. The Calendar shows what's coming up in Sonarr and Radarr and what aired recently, and Smart Search finds titles from a description in your own words.
-- **Settings sync** through the [Streamfin server plugin](https://github.com/Streamfin-Client/Plugin), or Moonbase for Plex and Moonbase for Silo on those servers. Your theme, layouts, row order, hidden items, and much more follow you between devices, and Settings is laid out the same way as the other Moonfin apps.
+- **Settings sync** through the [Moonfin server plugin](https://github.com/Moonfin-Client/Plugin), or Moonbase for Plex and Moonbase for Silo on those servers. Your theme, layouts, row order, hidden items, and much more follow you between devices, and Settings is laid out the same way as the other Moonfin apps.
 - **Playback done right**: player controls rebuilt to match Moonfin-Core, trickplay previews while scrubbing, pre-playback track selection, an episode browser in the player, dual subtitles, HDR10+ and Dolby Vision with fallbacks, manual subtitle sync, theme music, and rearrangeable player buttons.
 - **Live TV** with a full screen guide, rewind and Jump to Live, and recording from the guide or the player, with series rules that pick which episodes to record.
 - **Libraries and music your way**, with Classic, Modern and Docked library styles, three music library styles, and a rebuilt music player that keeps going while you browse.
@@ -26,7 +26,7 @@ Streamfin is based on Moonfin by the Moonfin-Client project and contributors. Up
 - **Ratings that follow your sources**, including TMDB episode ratings and extra sources like Letterboxd and MDBList through the plugin.
 - **Quality of life everywhere**: four keyboard styles, in-library search with a full sort and filter dialog, a shuffle dialog with five picks at a time, an account switcher on the navigation bar avatar, sign in PINs kept on your server, and in-app diagnostic logging with a log viewer.
 
-The full list is on the [Features](https://github.com/Streamfin-Client/Roku/wiki/Features) wiki page.
+The full list is on the [Features](https://github.com/Moonfin-Client/Roku/wiki/Features) wiki page.
 
 ## Screenshots
 
@@ -55,44 +55,44 @@ The full list is on the [Features](https://github.com/Streamfin-Client/Roku/wiki
 
 **The easy way:** add [Streamfin](https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin) from the Roku Channel Store. It installs on your devices and updates itself from then on.
 
-Streamfin needs Roku OS 9.1 or newer, which covers most Roku devices from 2018 onwards. Once it's installed, [Getting Started](https://github.com/Streamfin-Client/Roku/wiki/Getting-Started) walks through connecting to your server and signing in with Quick Connect, Plex or Emby Connect.
+Streamfin needs Roku OS 9.1 or newer, which covers most Roku devices from 2018 onwards. Once it's installed, [Getting Started](https://github.com/Moonfin-Client/Roku/wiki/Getting-Started) walks through connecting to your server and signing in with Quick Connect, Plex or Emby Connect.
 
-Seerr is optional. It connects through the [Streamfin server plugin](https://github.com/Streamfin-Client/Plugin), so there is nothing to type on the Roku. See [Seerr Setup](https://github.com/Streamfin-Client/Roku/wiki/Seerr-Setup).
+Seerr is optional. It connects through the [Moonfin server plugin](https://github.com/Moonfin-Client/Plugin), so there is nothing to type on the Roku. See [Seerr Setup](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup).
 
 <details>
 <summary><b>Advanced:</b> sideloading the newest build</summary>
 
-Sideloading gets you the newest build before it reaches the store. Download the latest `.zip` from the [Releases page](https://github.com/Streamfin-Client/Roku/releases) and install it through Roku Developer Mode.
+Sideloading gets you the newest build before it reaches the store. Download the latest `.zip` from the [Releases page](https://github.com/robybrisson/Streamfin-Roku/releases) and install it through Roku Developer Mode.
 
-Step-by-step instructions are on [Installation and Sideloading](https://github.com/Streamfin-Client/Roku/wiki/Installation-and-Sideloading).
+Step-by-step instructions are on [Installation and Sideloading](https://github.com/Moonfin-Client/Roku/wiki/Installation-and-Sideloading).
 
 </details>
 
 ## Building
 
 ```bash
-git clone https://github.com/Streamfin-Client/Roku.git
-cd Roku
+git clone https://github.com/robybrisson/Streamfin-Roku.git
+cd Streamfin-Roku
 npm install
 npm run build
 ```
 
-Node.js and npm are the only prerequisites. The output lands in `out/Streamfin_Roku_v{version}.zip`. Full details are on [Building from Source](https://github.com/Streamfin-Client/Roku/wiki/Building-from-Source).
+Node.js and npm are the only prerequisites. The output lands in `out/Streamfin_Roku_v{version}.zip`. Full details are on [Building from Source](https://github.com/Moonfin-Client/Roku/wiki/Building-from-Source).
 
 ## Documentation
 
-The deeper reference material lives in the [Wiki](https://github.com/Streamfin-Client/Roku/wiki):
+The deeper reference material lives in the [Wiki](https://github.com/Moonfin-Client/Roku/wiki):
 
 | Page | What it covers |
 |------|----------------|
-| [Features](https://github.com/Streamfin-Client/Roku/wiki/Features) | The full feature list, section by section |
-| [Installation and Sideloading](https://github.com/Streamfin-Client/Roku/wiki/Installation-and-Sideloading) | The Channel Store, Developer Mode, sideloading, and supported devices |
-| [Getting Started](https://github.com/Streamfin-Client/Roku/wiki/Getting-Started) | Picking your server, Quick Connect, the setup wizard, and the settings worth a look on day one |
-| [User Guide](https://github.com/Streamfin-Client/Roku/wiki/User-Guide) | The remote inside the player, typing, finding things, Seerr requests, the Calendar, Watch Parties, themes and home rows |
-| [Common Problems](https://github.com/Streamfin-Client/Roku/wiki/Common-Problems) | Plain fixes for connection, sign-in, install, playback, sound, subtitle and sync trouble |
-| [Seerr Setup](https://github.com/Streamfin-Client/Roku/wiki/Seerr-Setup) | Connecting Seerr through the Streamfin server plugin |
-| [Building from Source](https://github.com/Streamfin-Client/Roku/wiki/Building-from-Source) | Toolchain, build steps, and deploying to a device |
-| [Development](https://github.com/Streamfin-Client/Roku/wiki/Development) | Project structure, BrighterScript notes, and developer guidelines |
+| [Features](https://github.com/Moonfin-Client/Roku/wiki/Features) | The full feature list, section by section |
+| [Installation and Sideloading](https://github.com/Moonfin-Client/Roku/wiki/Installation-and-Sideloading) | The Channel Store, Developer Mode, sideloading, and supported devices |
+| [Getting Started](https://github.com/Moonfin-Client/Roku/wiki/Getting-Started) | Picking your server, Quick Connect, the setup wizard, and the settings worth a look on day one |
+| [User Guide](https://github.com/Moonfin-Client/Roku/wiki/User-Guide) | The remote inside the player, typing, finding things, Seerr requests, the Calendar, Watch Parties, themes and home rows |
+| [Common Problems](https://github.com/Moonfin-Client/Roku/wiki/Common-Problems) | Plain fixes for connection, sign-in, install, playback, sound, subtitle and sync trouble |
+| [Seerr Setup](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup) | Connecting Seerr through the Moonfin server plugin |
+| [Building from Source](https://github.com/Moonfin-Client/Roku/wiki/Building-from-Source) | Toolchain, build steps, and deploying to a device |
+| [Development](https://github.com/Moonfin-Client/Roku/wiki/Development) | Project structure, BrighterScript notes, and developer guidelines |
 
 ## Contributing
 
@@ -113,8 +113,8 @@ Translations contributed to Streamfin that are universally applicable will be su
 
 ## Support and Community
 
-- **Issues** for bugs and feature requests: [GitHub Issues](https://github.com/Streamfin-Client/Roku/issues)
-- **Discussions** for questions and ideas: [GitHub Discussions](https://github.com/Streamfin-Client/Roku/discussions)
+- **Issues** for bugs and feature requests: [GitHub Issues](https://github.com/robybrisson/Streamfin-Roku/issues)
+- **Discussions** for questions and ideas: [GitHub Discussions](https://github.com/robybrisson/Streamfin-Roku/discussions)
 - **Upstream Jellyfin** for server-related questions: [jellyfin.org](https://jellyfin.org)
 
 ## Credits
@@ -134,5 +134,5 @@ This project inherits the GPL v2 license from the upstream Jellyfin Roku project
 
 <p align="center">
    <strong>Streamfin for Roku</strong> is an independent fork and is not affiliated with the Jellyfin or Emby projects.<br>
-   <a href="https://github.com/Streamfin-Client">Back to main Streamfin project</a>
+   <a href="https://github.com/Moonfin-Client">Upstream Moonfin project</a>
 </p>
