@@ -1016,20 +1016,20 @@
         <translation>Forzar la transcodificación de todos los medios.</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Configuraciones relacionadas con cómo Moonfin debería manejar los segmentos multimedia.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Configuraciones relacionadas con cómo Streamfin debería manejar los segmentos multimedia.</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>¿Qué acción debería tomar Moonfin para los segmentos comerciales?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>¿Qué acción debería tomar Streamfin para los segmentos comerciales?</translation>
     </message>
     <message>
         <source>Intro Segments</source>
         <translation>Segmentos de introducción</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>¿Que acción debería tomar Moonfin para los segmentos de introducción?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>¿Que acción debería tomar Streamfin para los segmentos de introducción?</translation>
     </message>
     <message>
         <source>Are you sure you want to delete this subtitle?</source>
@@ -1048,8 +1048,8 @@
         <translation>Segmentos finales</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>¿Qué acción debe realizar Moonfin para los segmentos de vista previa?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>¿Qué acción debe realizar Streamfin para los segmentos de vista previa?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
@@ -1060,8 +1060,8 @@
         <translation>Segmentos de recapitulación</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>¿Qué acción debe realizar Moonfin para los segmentos de recapitulación?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>¿Qué acción debe realizar Streamfin para los segmentos de recapitulación?</translation>
     </message>
     <message>
         <source>Ask To Skip</source>
@@ -1208,8 +1208,8 @@
         <translation>Ajustes relacionados con la apariencia de las páginas de la Biblioteca.</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>¿Qué acción debería realizar Moonfin para los segmentos finales?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>¿Qué acción debería realizar Streamfin para los segmentos finales?</translation>
     </message>
     <message>
         <source>Settings relating to the appearance of the item detail screen.</source>
@@ -2337,8 +2337,8 @@
         <extracomment>Used in Filter menu</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Enseñar popup de Novedades cuando Moonfin se actualiza a una nueva versión.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Enseñar popup de Novedades cuando Streamfin se actualiza a una nueva versión.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -2961,8 +2961,8 @@
         <translation>Moderno</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -3425,8 +3425,8 @@
         <translation>1 titulo</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Recommends</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Recommends</translation>
     </message>
     <message>
         <source>Recommendations (Seerr)</source>
@@ -4261,12 +4261,12 @@
         <translation>Cargando animación</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Personaliza las animaciones de carga usadas en Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Personaliza las animaciones de carga usadas en Streamfin</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Logo de Moonfin</translation>
+        <source>Streamfin Logo</source>
+        <translation>Logo de Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -4281,8 +4281,8 @@
         <translation>Fases Lunares</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Fases de Moonfin</translation>
+        <source>Streamfin Phases</source>
+        <translation>Fases de Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -4789,8 +4789,8 @@
         <translation>Política de Privacidad</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Cómo maneja Moonfin tus datos</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Cómo maneja Streamfin tus datos</translation>
     </message>
     <message>
         <source>AUDIO</source>
@@ -5025,8 +5025,8 @@
         <translation>Estilo de teclado</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Nativo utiliza el teclado por defecto de la televisión. Clásico es el teclado original de Moonfin. Vidrio es un panel esmerilado con teclas más grandes. Acoplado ocupa la parte inferior de la pantalla y muestra lo que escribes encima de las teclas.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Nativo utiliza el teclado por defecto de la televisión. Clásico es el teclado original de Streamfin. Vidrio es un panel esmerilado con teclas más grandes. Acoplado ocupa la parte inferior de la pantalla y muestra lo que escribes encima de las teclas.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -6333,8 +6333,8 @@
         <translation>Reproducir cuando estés en la biblioteca</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase es gratuito y se ejecuta en tu servidor. Con él, Moonfin obtiene:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase es gratuito y se ejecuta en tu servidor. Con él, Streamfin obtiene:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

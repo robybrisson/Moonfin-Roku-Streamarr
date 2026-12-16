@@ -1023,7 +1023,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Klasik, orijinal ortalanmış Moonfin düzenidir. Modern, duyarlı sinematik bir düzendir. Spotlight, açılır içerik kartlarına sahip, ana görsel odaklı bir düzendir. Nouveau, bölümlerin sayfa boyunca alt alta sıralandığı tam ekran bir düzendir. Minimalist ise sadece kapak görselinden, tek bir oynatma butonundan ve bölümlerden oluşur.</translation>
+        <translation>Klasik, orijinal ortalanmış Streamfin düzenidir. Modern, duyarlı sinematik bir düzendir. Spotlight, açılır içerik kartlarına sahip, ana görsel odaklı bir düzendir. Nouveau, bölümlerin sayfa boyunca alt alta sıralandığı tam ekran bir düzendir. Minimalist ise sadece kapak görselinden, tek bir oynatma butonundan ve bölümlerden oluşur.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -1774,8 +1774,8 @@
         <translation>Ay</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -2498,8 +2498,8 @@
         <translation>{count} öğe</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Önerileri</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Önerileri</translation>
     </message>
     <message>
         <source>Recommendations (Seerr)</source>
@@ -3318,8 +3318,8 @@
         <translation>Yüklenme Animasyonu</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Moonfin genelinde kullanılan yükleme animasyonlarını özelleştir</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Streamfin genelinde kullanılan yükleme animasyonlarını özelleştir</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -3330,8 +3330,8 @@
         <translation>Resim</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Moonfin Logo</translation>
+        <source>Streamfin Logo</source>
+        <translation>Streamfin Logo</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -3346,8 +3346,8 @@
         <translation>Ay Evreleri</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Moonfin Evreleri</translation>
+        <source>Streamfin Phases</source>
+        <translation>Streamfin Evreleri</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -4230,8 +4230,8 @@
         <translation>Gizlilik Politikası</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Moonfin verilerinizi nasıl işler</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Streamfin verilerinizi nasıl işler</translation>
     </message>
     <message>
         <source>Audio Stream</source>
@@ -4662,8 +4662,8 @@
         <translation>Klavye Stili</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Sistem, TV&apos;nizin kendi klavyesini kullanır. Klasik, özgün Moonfin klavyesidir. Cam, daha büyük tuşlara sahip buzlu bir paneldir. Sabit, ekranın alt kısmını kaplar ve yazdıklarınızı tuşların üstünde gösterir.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Sistem, TV&apos;nizin kendi klavyesini kullanır. Klasik, özgün Streamfin klavyesidir. Cam, daha büyük tuşlara sahip buzlu bir paneldir. Sabit, ekranın alt kısmını kaplar ve yazdıklarınızı tuşların üstünde gösterir.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -5494,8 +5494,8 @@
         <translation>Bu sunucuda takvim yalnızca yöneticilere açık.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>Takvimin yüklenebilmesi için bir yöneticinin Moonfin&apos;de Seerr&apos;e giriş yapması gerekiyor.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>Takvimin yüklenebilmesi için bir yöneticinin Streamfin&apos;de Seerr&apos;e giriş yapması gerekiyor.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -5682,8 +5682,8 @@
         <translation>Moonfin&apos;in daha fazla özelliğinin kilidini açan ücretsiz bir sunucu eklentisi</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase ücretsizdir ve sunucunuzda çalışır. Moonbase ile Moonfin şunları kazanır:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase ücretsizdir ve sunucunuzda çalışır. Moonbase ile Streamfin şunları kazanır:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

@@ -750,8 +750,8 @@
         <translation>Settings relating to the appearance of the Home screen and the program in general.</translation>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Show What&apos;s New popup when Moonfin is updated to a new version.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Show What&apos;s New popup when Streamfin is updated to a new version.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -1577,7 +1577,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Classic is the original centred Moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</translation>
+        <translation>Classic is the original centred Streamfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</translation>
     </message>
     <message>
         <source>Customize how many action buttons appear before folding into the More Actions menu.</source>
@@ -1968,8 +1968,8 @@
         <translation>Month</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -2596,8 +2596,8 @@
         <translation>{count} items</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Recommends</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Recommends</translation>
     </message>
     <message>
         <source>Recommendations (Seerr)</source>
@@ -3376,8 +3376,8 @@
         <translation>Loading Animation</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Customize the loading animations used throughout Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Customize the loading animations used throughout Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -3388,8 +3388,8 @@
         <translation>Image</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Moonfin Logo</translation>
+        <source>Streamfin Logo</source>
+        <translation>Streamfin Logo</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -3404,8 +3404,8 @@
         <translation>Moon Phases</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Moonfin Phases</translation>
+        <source>Streamfin Phases</source>
+        <translation>Streamfin Phases</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -3808,8 +3808,8 @@
         <translation>Privacy Policy</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>How Moonfin handles your data</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>How Streamfin handles your data</translation>
     </message>
     <message>
         <source>ASS/SSA Direct Play</source>

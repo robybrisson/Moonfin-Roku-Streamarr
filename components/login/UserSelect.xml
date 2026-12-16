@@ -5,7 +5,7 @@
     <Poster id="background" uri="pkg:/images/bg_login_gradient.webp" width="1920" height="1080" />
     <!-- Takes the remote off the carousel while a button has it, since the screen can't take it back from its own children -->
     <Group id="buttonFocus" focusable="true" />
-    <Poster id="logo" uri="pkg:/images/logo.webp" width="296" height="67" translation="[97, 63]" />
+    <Poster id="logo" uri="pkg:/images/logo.png" width="296" height="67" translation="[97, 63]" />
     <Label id="serverIcon" color="#FFFFFFA6" />
     <Label id="serverName" font="font:SmallSystemFont" color="#FFFFFFA6" />
     <Label id="whoWatching" translation="[97, 240]" width="1726" horizAlign="center" font="font:MediumSystemFont" color="#FFFFFFB3" />

@@ -1008,8 +1008,8 @@
         <extracomment>Settings Menu - Title for option</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>在Moonfin更新到新版本时显示“更新内容”弹窗。</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>在Streamfin更新到新版本时显示“更新内容”弹窗。</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -1367,8 +1367,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>与Moonfin如何处理媒体片段相关的设置。</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>与Streamfin如何处理媒体片段相关的设置。</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -1377,8 +1377,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Moonfin 应对广告片段执行什么操作？</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Streamfin 应对广告片段执行什么操作？</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -1387,8 +1387,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Moonfin 应对片头片段执行什么操作？</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Streamfin 应对片头片段执行什么操作？</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -1397,8 +1397,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Moonfin 应对片尾片段执行什么操作？</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Streamfin 应对片尾片段执行什么操作？</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -1407,8 +1407,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Moonfin 应对预览片段执行什么操作？</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Streamfin 应对预览片段执行什么操作？</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -1417,8 +1417,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Moonfin 应对剧情回顾片段执行什么操作？</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Streamfin 应对剧情回顾片段执行什么操作？</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2291,7 +2291,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Moonfin 是经典布局；Modern 是自适应影院风布局。</translation>
+        <translation>Streamfin 是经典布局；Modern 是自适应影院风布局。</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -2826,8 +2826,8 @@
         <translation>现代</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>Next</source>
@@ -3134,8 +3134,8 @@
         <translation>{count} 个媒体项</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin 智能推荐</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin 智能推荐</translation>
     </message>
     <message>
         <source>No</source>
@@ -3746,8 +3746,8 @@
         <translation>加载动画</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>自定义 Moonfin 各处使用的加载动画</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>自定义 Streamfin 各处使用的加载动画</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -3758,8 +3758,8 @@
         <translation>图像</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Moonfin 徽标</translation>
+        <source>Streamfin Logo</source>
+        <translation>Streamfin 徽标</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -3774,8 +3774,8 @@
         <translation>月相</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Moonfin 月相</translation>
+        <source>Streamfin Phases</source>
+        <translation>Streamfin 月相</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -4162,8 +4162,8 @@
         <translation>隐私政策</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Moonfin 如何处理你的数据</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Streamfin 如何处理你的数据</translation>
     </message>
     <message>
         <source>HDR</source>
@@ -5063,7 +5063,7 @@
     </message>
     <message>
         <source>How a movie or show looks when you open it.</source>
-        <translation>Moonfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。</translation>
+        <translation>Streamfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。</translation>
     </message>
     <message>
         <source>Controls, seeking, player buttons, and trick play</source>
@@ -5294,8 +5294,8 @@
         <translation>此设备无法播放 {fullFormat}</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>原生使用电视自带的键盘。经典是 Moonfin 原有的键盘。玻璃是带更大按键的磨砂面板。停靠式占据屏幕底部，并在按键上方显示你输入的内容。</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>原生使用电视自带的键盘。经典是 Streamfin 原有的键盘。玻璃是带更大按键的磨砂面板。停靠式占据屏幕底部，并在按键上方显示你输入的内容。</translation>
     </message>
     <message>
         <source>Native</source>
@@ -7170,8 +7170,8 @@
         <translation>此服务器上的日历仅限管理员使用。</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>需要先在 Moonfin 中登录 Seerr，日历才能加载。</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>需要先在 Streamfin 中登录 Seerr，日历才能加载。</translation>
     </message>
     <message>
         <source>Hide Movies Already on the Server</source>
@@ -7246,8 +7246,8 @@
         <translation>在缺失的电影和季上显示 Seerr 请求按钮</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase 免费且运行在你的服务器上。安装后，Moonfin 将获得：</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase 免费且运行在你的服务器上。安装后，Streamfin 将获得：</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

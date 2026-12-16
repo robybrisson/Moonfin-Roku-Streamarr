@@ -389,8 +389,8 @@
         <translation>Mes</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -1772,8 +1772,8 @@
         <translation>{count} títulos</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Recomienda</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Recomienda</translation>
     </message>
     <message>
         <source>Server Recommends</source>
@@ -2776,8 +2776,8 @@
         <translation>Animación de carga</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Personalizá las animaciones de carga en todo Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Personalizá las animaciones de carga en todo Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -2788,8 +2788,8 @@
         <translation>Imagen</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Logo de Moonfin</translation>
+        <source>Streamfin Logo</source>
+        <translation>Logo de Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -2804,8 +2804,8 @@
         <translation>Fases lunares</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Fases de Moonfin</translation>
+        <source>Streamfin Phases</source>
+        <translation>Fases de Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -3804,8 +3804,8 @@
         <translation>Política de privacidad</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Cómo gestiona Moonfin tus datos</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Cómo gestiona Streamfin tus datos</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -4208,8 +4208,8 @@
         <translation>Sincronización con el complemento Moonbase y perfiles</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>Moonfin puntúa tu propia biblioteca, Servidor usa las sugerencias de tu servidor, TMDb usa Seerr e Híbrido prioriza el servidor y completa localmente</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>Streamfin puntúa tu propia biblioteca, Servidor usa las sugerencias de tu servidor, TMDb usa Seerr e Híbrido prioriza el servidor y completa localmente</translation>
     </message>
     <message>
         <source>Music Player</source>
@@ -4864,8 +4864,8 @@
         <translation>Estilo de teclado</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Nativo usa el teclado propio de tu TV. Clásico es el teclado original de Moonfin. Vidrio es un panel esmerilado con teclas más grandes. Acoplado ocupa la parte inferior de la pantalla y muestra lo que escribís sobre las teclas.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Nativo usa el teclado propio de tu TV. Clásico es el teclado original de Streamfin. Vidrio es un panel esmerilado con teclas más grandes. Acoplado ocupa la parte inferior de la pantalla y muestra lo que escribís sobre las teclas.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -5836,8 +5836,8 @@
         <translation>El calendario está limitado a administradores en este servidor.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>Un administrador tiene que iniciar sesión en Seerr dentro de Moonfin para que cargue el calendario.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>Un administrador tiene que iniciar sesión en Seerr dentro de Streamfin para que cargue el calendario.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -6024,8 +6024,8 @@
         <translation>Un complemento gratuito del servidor que amplía Moonfin</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase es gratuito y corre en tu servidor. Con él, Moonfin suma:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase es gratuito y corre en tu servidor. Con él, Streamfin suma:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>
@@ -7470,8 +7470,8 @@
         <translation>Mostrar ventana de novedades</translation>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Muestra las novedades cuando Moonfin se actualiza a una nueva versión.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Muestra las novedades cuando Streamfin se actualiza a una nueva versión.</translation>
     </message>
     <message>
         <source>Unplayed</source>
@@ -7746,40 +7746,40 @@
         <translation>Acciones de segmentos multimedia</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Ajustes sobre cómo Moonfin gestiona los segmentos de video.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Ajustes sobre cómo Streamfin gestiona los segmentos de video.</translation>
     </message>
     <message>
         <source>Commercial Segments</source>
         <translation>Segmentos de publicidad</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>¿Qué acción debe tomar Moonfin ante segmentos publicitarios?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>¿Qué acción debe tomar Streamfin ante segmentos publicitarios?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>¿Qué acción debe tomar Moonfin ante segmentos de introducción?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>¿Qué acción debe tomar Streamfin ante segmentos de introducción?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>¿Qué acción debe tomar Moonfin ante segmentos de cierre?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>¿Qué acción debe tomar Streamfin ante segmentos de cierre?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
         <translation>Segmentos de adelanto</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>¿Qué acción debe tomar Moonfin ante segmentos de adelanto?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>¿Qué acción debe tomar Streamfin ante segmentos de adelanto?</translation>
     </message>
     <message>
         <source>Recap Segments</source>
         <translation>Segmentos de resumen</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>¿Qué acción debe tomar Moonfin ante segmentos de resumen?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>¿Qué acción debe tomar Streamfin ante segmentos de resumen?</translation>
     </message>
     <message>
         <source>Ask To Skip</source>

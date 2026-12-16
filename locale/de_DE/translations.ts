@@ -973,8 +973,8 @@
         <translation>Von vorne beginnen.</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Einstellungen, wie Moonfin mit Mediensegmenten umgehen sollte.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Einstellungen, wie Streamfin mit Mediensegmenten umgehen sollte.</translation>
     </message>
     <message>
         <source>No Results Found</source>
@@ -1157,32 +1157,32 @@
         <translation>Kommerzielle Segmente</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Welche Maßnahmen sollte Moonfin für kommerzielle Segmente ergreifen?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Welche Maßnahmen sollte Streamfin für kommerzielle Segmente ergreifen?</translation>
     </message>
     <message>
         <source>Intro Segments</source>
         <translation>Intro-Segmente</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Welche Maßnahmen sollte Moonfin für Intro-Segmente ergreifen?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Welche Maßnahmen sollte Streamfin für Intro-Segmente ergreifen?</translation>
     </message>
     <message>
         <source>Outro Segments</source>
         <translation>Outro-Segmente</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Welche Maßnahmen sollte Moonfin für die Outro-Segmente ergreifen?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Welche Maßnahmen sollte Streamfin für die Outro-Segmente ergreifen?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
         <translation>Vorschau-Segmente</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Welche Maßnahmen sollte Moonfin für die Vorschau-Segmente ergreifen?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Welche Maßnahmen sollte Streamfin für die Vorschau-Segmente ergreifen?</translation>
     </message>
     <message>
         <source>Saved Profile</source>
@@ -1229,8 +1229,8 @@
         <translation>Zusammenfassungssegmente</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Welche Maßnahmen sollte Moonfin in Bezug auf die Zusammenfassungssegmente ergreifen?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Welche Maßnahmen sollte Streamfin in Bezug auf die Zusammenfassungssegmente ergreifen?</translation>
     </message>
     <message>
         <source>Item Detail Screen</source>
@@ -2235,8 +2235,8 @@
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Zeige Was ist neu Popup nach einem Moonfin update.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Zeige Was ist neu Popup nach einem Streamfin update.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -2669,7 +2669,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>„Klassisch“ ist das ursprüngliche zentrierte Moonfin-Layout.
+        <translation>„Klassisch“ ist das ursprüngliche zentrierte Streamfin-Layout.
 „Modern“ ist ein responsives, filmisches Layout.</translation>
     </message>
     <message>
@@ -3285,8 +3285,8 @@
         <translation>Modern</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -3773,8 +3773,8 @@
         <translation>1 Titel</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Empfehlungen</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Empfehlungen</translation>
     </message>
     <message>
         <source>Recommendations (Seerr)</source>
@@ -4577,8 +4577,8 @@
         <translation>Ladeanimation</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Ladeanimationen in ganz Moonfin anpassen</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Ladeanimationen in ganz Streamfin anpassen</translation>
     </message>
     <message>
         <source>Image</source>
@@ -5025,8 +5025,8 @@
         <translation>Datenschutzrichtlinie</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Wie Moonfin mit Daten umgeht</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Wie Streamfin mit Daten umgeht</translation>
     </message>
     <message>
         <source>Audio Stream</source>
@@ -6965,8 +6965,8 @@
         <translation>Konfiguration der Ladeanimation</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Moonfin-Logo</translation>
+        <source>Streamfin Logo</source>
+        <translation>Streamfin-Logo</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -6981,8 +6981,8 @@
         <translation>Mondphasen</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Moonfin-Phasen</translation>
+        <source>Streamfin Phases</source>
+        <translation>Streamfin-Phasen</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -7741,8 +7741,8 @@
         <translation>Moonbase-Plugin-Synchronisierung und Anpassungsprofile</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>„Moonfin“ bewertet deine eigene Bibliothek, „Server“ übernimmt die Vorschläge deines Medienservers, „TMDb“ nutzt Seerr und „Hybrid“ beginnt mit dem Server und ergänzt lokal</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>„Streamfin“ bewertet deine eigene Bibliothek, „Server“ übernimmt die Vorschläge deines Medienservers, „TMDb“ nutzt Seerr und „Hybrid“ beginnt mit dem Server und ergänzt lokal</translation>
     </message>
     <message>
         <source>Navigation, home screen, libraries, details page, and themes</source>
@@ -8065,8 +8065,8 @@
         <translation>Tastaturstil</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Nativ verwendet die eigene Tastatur deines Fernsehers. Klassisch ist die bisherige Moonfin-Tastatur. Glass ist eine milchglasartige Fläche mit größeren Tasten. Angedockt füllt den unteren Bildschirmrand und zeigt deine Eingabe über den Tasten an.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Nativ verwendet die eigene Tastatur deines Fernsehers. Klassisch ist die bisherige Streamfin-Tastatur. Glass ist eine milchglasartige Fläche mit größeren Tasten. Angedockt füllt den unteren Bildschirmrand und zeigt deine Eingabe über den Tasten an.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -8785,8 +8785,8 @@
         <translation>Der Kalender ist auf diesem Server nur für Admins verfügbar.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>Ein Administrator muss sich in Moonfin bei Seerr anmelden, bevor der Kalender geladen werden kann.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>Ein Administrator muss sich in Streamfin bei Seerr anmelden, bevor der Kalender geladen werden kann.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -8953,8 +8953,8 @@
         <translation>Seerr, Kalender, Achievement Badges und Freunde.</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase ist kostenlos und läuft auf deinem Server. Damit bekommt Moonfin:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase ist kostenlos und läuft auf deinem Server. Damit bekommt Streamfin:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

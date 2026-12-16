@@ -172,7 +172,7 @@ end function
 
 function calendarProblemText(problem as string) as string
     if problem = "adminsOnly" then return tr("The calendar is limited to admins on this server.")
-    if problem = "needsAdminSeerr" then return tr("An admin needs to sign in to Seerr in Moonfin before the calendar can load.")
+    if problem = "needsAdminSeerr" then return tr("An admin needs to sign in to Seerr in Streamfin before the calendar can load.")
     if problem = "notConfigured" then return tr("No Sonarr or Radarr server is linked yet.")
     return tr("Couldn't load the calendar.")
 end function

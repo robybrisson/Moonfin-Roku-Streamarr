@@ -1,6 +1,6 @@
 [
   {
-    "title": "Moonfin Settings",
+    "title": "Streamfin Settings",
     "requires": "notKidsMode",
     "description": "Navigation, home screen, media bar, and visual customization.",
     "glyph": "tune",
@@ -142,7 +142,7 @@
                 "id": "0x00695C"
               },
               {
-                "title": "Moonfin Cyan",
+                "title": "Streamfin Cyan",
                 "id": "0x00A4DC"
               },
               {
@@ -894,14 +894,14 @@
               },
               {
                 "title": "Recommendation System",
-                "description": "Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally",
+                "description": "Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally",
                 "settingName": "ui.home.recommendationSource",
                 "glyph": "auto_awesome",
                 "type": "radio",
                 "default": "local",
                 "options": [
                   {
-                    "title": "Moonfin Recommends",
+                    "title": "Streamfin Recommends",
                     "id": "local"
                   },
                   {
@@ -958,14 +958,14 @@
               },
               {
                 "title": "Recommendation Source",
-                "description": "Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally",
+                "description": "Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally",
                 "settingName": "ui.home.sinceYouWatchedSource",
                 "glyph": "source",
                 "type": "radio",
                 "default": "local",
                 "options": [
                   {
-                    "title": "Moonfin Recommends",
+                    "title": "Streamfin Recommends",
                     "id": "local"
                   },
                   {
@@ -1073,7 +1073,7 @@
           {
             "title": "Section 1",
             "visible": false,
-            "description": "Select what to show in section 1. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 1. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection0",
             "glyph": "list",
             "type": "radio",
@@ -1132,7 +1132,7 @@
           {
             "title": "Section 2",
             "visible": false,
-            "description": "Select what to show in section 2. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 2. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection1",
             "glyph": "list",
             "type": "radio",
@@ -1191,7 +1191,7 @@
           {
             "title": "Section 3",
             "visible": false,
-            "description": "Select what to show in section 3. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 3. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection2",
             "glyph": "list",
             "type": "radio",
@@ -1250,7 +1250,7 @@
           {
             "title": "Section 4",
             "visible": false,
-            "description": "Select what to show in section 4. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 4. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection3",
             "glyph": "list",
             "type": "radio",
@@ -1309,7 +1309,7 @@
           {
             "title": "Section 5",
             "visible": false,
-            "description": "Select what to show in section 5. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 5. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection4",
             "glyph": "list",
             "type": "radio",
@@ -1368,7 +1368,7 @@
           {
             "title": "Section 6",
             "visible": false,
-            "description": "Select what to show in section 6. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 6. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection5",
             "glyph": "list",
             "type": "radio",
@@ -1427,7 +1427,7 @@
           {
             "title": "Section 7",
             "visible": false,
-            "description": "Select what to show in section 7. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 7. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection6",
             "glyph": "list",
             "type": "radio",
@@ -1486,7 +1486,7 @@
           {
             "title": "Section 8",
             "visible": false,
-            "description": "Select what to show in section 8. Moonfin will need to be closed and reopened for change to take effect.",
+            "description": "Select what to show in section 8. Streamfin will need to be closed and reopened for change to take effect.",
             "settingName": "homeScreenSection7",
             "glyph": "list",
             "type": "radio",
@@ -1563,7 +1563,7 @@
             "default": "moonfin",
             "options": [
               {
-                "title": "Moonfin",
+                "title": "Streamfin",
                 "id": "moonfin"
               },
               {
@@ -1745,7 +1745,7 @@
                 "id": "0x00695C"
               },
               {
-                "title": "Moonfin Cyan",
+                "title": "Streamfin Cyan",
                 "id": "0x00A4DC"
               },
               {
@@ -2243,7 +2243,7 @@
       },
       {
         "title": "Loading Animation",
-        "description": "Customize the loading animations used throughout Moonfin",
+        "description": "Customize the loading animations used throughout Streamfin",
         "glyph": "motion_photos_on_outlined",
         "children": [
           {
@@ -2262,7 +2262,7 @@
                 "id": "none"
               },
               {
-                "title": "Moonfin Logo",
+                "title": "Streamfin Logo",
                 "id": "moonfinLogo"
               },
               {
@@ -2278,7 +2278,7 @@
                 "id": "moonPhases"
               },
               {
-                "title": "Moonfin Phases",
+                "title": "Streamfin Phases",
                 "id": "moonfinPhases"
               },
               {
@@ -2446,7 +2446,7 @@
     ]
   },
   {
-    "title": "Moonfin Plugin",
+    "title": "Server Plugin",
     "requires": "notKidsMode",
     "description": "Plugin connectivity, settings sync, ratings, Seerr, and Achievement Badges.",
     "glyph": "extension",
@@ -9421,12 +9421,12 @@
           },
           {
             "title": "Media Segment Actions",
-            "description": "Settings relating to how Moonfin should handle media segments.",
+            "description": "Settings relating to how Streamfin should handle media segments.",
             "glyph": "content_cut",
             "children": [
               {
                 "title": "Commercial Segments",
-                "description": "What action should Moonfin take for commercial segments?",
+                "description": "What action should Streamfin take for commercial segments?",
                 "settingName": "playback.mediasegments.commercial",
                 "glyph": "content_cut",
                 "type": "radio",
@@ -9448,7 +9448,7 @@
               },
               {
                 "title": "Intro Segments",
-                "description": "What action should Moonfin take for intro segments?",
+                "description": "What action should Streamfin take for intro segments?",
                 "settingName": "playback.mediasegments.intro",
                 "glyph": "content_cut",
                 "type": "radio",
@@ -9470,7 +9470,7 @@
               },
               {
                 "title": "Outro Segments",
-                "description": "What action should Moonfin take for outro segments?",
+                "description": "What action should Streamfin take for outro segments?",
                 "settingName": "playback.mediasegments.outro",
                 "glyph": "content_cut",
                 "type": "radio",
@@ -9492,7 +9492,7 @@
               },
               {
                 "title": "Preview Segments",
-                "description": "What action should Moonfin take for preview segments?",
+                "description": "What action should Streamfin take for preview segments?",
                 "settingName": "playback.mediasegments.preview",
                 "glyph": "content_cut",
                 "type": "radio",
@@ -9514,7 +9514,7 @@
               },
               {
                 "title": "Recap Segments",
-                "description": "What action should Moonfin take for recap segments?",
+                "description": "What action should Streamfin take for recap segments?",
                 "settingName": "playback.mediasegments.recap",
                 "glyph": "content_cut",
                 "type": "radio",
@@ -10160,7 +10160,7 @@
           },
           {
             "title": "Show What's New Popup",
-            "description": "Show What's New popup when Moonfin is updated to a new version.",
+            "description": "Show What's New popup when Streamfin is updated to a new version.",
             "settingName": "load.allowwhatsnew",
             "glyph": "new_releases",
             "type": "bool",
@@ -10168,7 +10168,7 @@
           },
           {
             "title": "Keyboard Style",
-            "description": "Native uses your TV's own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.",
+            "description": "Native uses your TV's own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.",
             "settingName": "ui.keyboard.style",
             "glyph": "keyboard_alt_outlined",
             "type": "radio",

@@ -215,7 +215,7 @@ sub buildLogo(px as integer)
     for each face in [{ id: "loadingFront", uri: "", values: frontValues }, { id: "loadingBack", uri: "_back", values: backValues }]
         poster = m.art.createChild("Poster")
         poster.id = face.id
-        poster.uri = `pkg:/images/loading/logo_${m.artPx}${face.uri}.webp`
+        poster.uri = `pkg:/images/loading/logo_${m.artPx}${face.uri}.png`
         poster.width = px
         poster.height = px
         poster.scaleRotateCenter = [px / 2, px / 2]

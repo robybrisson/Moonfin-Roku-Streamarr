@@ -1219,8 +1219,8 @@ sub redrawTheme()
 end sub
 
 function getThemeDisplayName(id as dynamic) as string
-    if not isValidAndNotEmpty(id) then return "Moonfin"
-    if isStringEqual(id, "moonfin") then return "Moonfin"
+    if not isValidAndNotEmpty(id) then return "Streamfin"
+    if isStringEqual(id, "moonfin") then return "Streamfin"
     if isStringEqual(id, "neon_pulse") then return "Neon Pulse"
     if isStringEqual(id, "glass") then return "Glass"
     if isStringEqual(id, "8bit_hero") then return "8-bit Hero"
@@ -2715,8 +2715,8 @@ end sub
 function reorderSettingsForFlutter(configTree as object) as object
     if not isValid(configTree) then return configTree
 
-    moonfinSettings = findSettingsSectionByTitle(configTree, "Moonfin Settings")
-    pluginRootSection = findSettingsSectionByTitle(configTree, "Moonfin Plugin")
+    moonfinSettings = findSettingsSectionByTitle(configTree, "Streamfin Settings")
+    pluginRootSection = findSettingsSectionByTitle(configTree, "Server Plugin")
     playback = findSettingsSectionByTitle(configTree, "Playback")
     accountSecurity = findSettingsSectionByTitle(configTree, "Account & Security")
     userInterface = findSettingsSectionByTitle(configTree, "User Interface")
@@ -3176,20 +3176,21 @@ function reorderSettingsForFlutter(configTree as object) as object
             glyph: "new_releases",
             type: ""
         },
-        aboutLink({ title: "Source Code", description: "github.com/Moonfin-Client/Roku", glyph: "code", url: "https://github.com/Moonfin-Client/Roku" }),
-        aboutLink({ title: "Report an Issue", description: "Open the issue tracker on GitHub", glyph: "bug_report", url: "https://github.com/Moonfin-Client/Roku/issues" })
+        aboutLink({ title: "Source Code", description: "github.com/robybrisson/Moonfin-Roku-Streamarr", glyph: "code", url: "https://github.com/robybrisson/Moonfin-Roku-Streamarr" }),
+        aboutLink({ title: "Report an Issue", description: "Open the issue tracker on GitHub", glyph: "bug_report", url: "https://github.com/robybrisson/Moonfin-Roku-Streamarr/issues" })
     ]
     pushSettingIfValid(aboutChildren, diagLogging)
     pushSettingIfValid(aboutChildren, runSetup)
-    aboutChildren.push(aboutLink({ title: "Join Discord", description: "Chat with the community", glyph: "forum", url: "https://discord.gg/moonfin" }))
+    aboutChildren.push(aboutLink({ title: "Based on Moonfin", description: "Upstream project this fork is built on", glyph: "code", url: "https://github.com/Moonfin-Client/Roku" }),
+        aboutLink({ title: "Join Discord", description: "Chat with the community", glyph: "forum", url: "https://discord.gg/moonfin" }))
     pushSettingIfValid(aboutChildren, supportMoonfin)
     aboutChildren.push(settingsSection("LEGAL"))
     aboutChildren.push(aboutLink({ title: "Licenses", description: "Open-source license notices", glyph: "description", url: "https://github.com/Moonfin-Client/Roku/blob/master/LICENSE" }))
-    aboutChildren.push(aboutLink({ title: "Privacy Policy", description: "How Moonfin handles your data", glyph: "privacy_tip", url: "https://moonfin.io/privacy" }))
+    aboutChildren.push(aboutLink({ title: "Privacy Policy", description: "Upstream Moonfin privacy policy", glyph: "privacy_tip", url: "https://moonfin.io/privacy" }))
     reordered.push({
         title: "About",
         requires: "notKidsMode",
-        description: "Support Moonfin and project information.",
+        description: "Streamfin is a fork of Moonfin. Support and project information.",
         glyph: "info_outline",
         children: aboutChildren
     })
@@ -3209,7 +3210,7 @@ function reorderSettingsForFlutter(configTree as object) as object
         })
     end if
 
-    knownRootTitles = ["Moonfin Settings", "Moonfin Plugin", "Playback", "Account & Security", "User Interface"]
+    knownRootTitles = ["Streamfin Settings", "Server Plugin", "Playback", "Account & Security", "User Interface"]
     for each rootSection in configTree
         rootTitle = chainLookupReturn(rootSection, "title", "")
         if not isValidAndNotEmpty(rootTitle) then continue for

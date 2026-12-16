@@ -927,8 +927,8 @@
         <extracomment>Settings Menu - Title for option</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Mostra la finestra emergent quan Moonfin s&apos;actualitzi a una nova versió.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Mostra la finestra emergent quan Streamfin s&apos;actualitzi a una nova versió.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -1523,8 +1523,8 @@
         <translation>Força la trancodificació</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Quina acció hauria de prendre Moonfin per als segments de recapitulació?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Quina acció hauria de prendre Streamfin per als segments de recapitulació?</translation>
     </message>
     <message>
         <source>Force all playable media to be transcoded.</source>
@@ -1539,24 +1539,24 @@
         <translation>Segments comercials</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Quina acció hauria d&apos;emprendre Moonfin per als segments finals?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Quina acció hauria d&apos;emprendre Streamfin per als segments finals?</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Configuració sobre com Moonfin ha de gestionar els segments multimèdia.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Configuració sobre com Streamfin ha de gestionar els segments multimèdia.</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Quines accions hauria de prendre Moonfin per als segments comercials?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Quines accions hauria de prendre Streamfin per als segments comercials?</translation>
     </message>
     <message>
         <source>Intro Segments</source>
         <translation>Segments introductoris</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Quina acció hauria d&apos;emprendre Moonfin per als segments introductoris?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Quina acció hauria d&apos;emprendre Streamfin per als segments introductoris?</translation>
     </message>
     <message>
         <source>Media Segment Actions</source>
@@ -1583,8 +1583,8 @@
         <translation>Pitgeu D&apos;acord per a escriure</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Quina acció hauria d&apos;emprendre Moonfin per als segments de previsualització?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Quina acció hauria d&apos;emprendre Streamfin per als segments de previsualització?</translation>
     </message>
     <message>
         <source>Ask To Skip</source>
@@ -2372,7 +2372,7 @@
     </message>
     <message>
         <source>Choose between various media bar styles, or turn the media bar off</source>
-        <translation>Trieu entre Moonfin, MakD o desactiva la barra multimèdia</translation>
+        <translation>Trieu entre Streamfin, MakD o desactiva la barra multimèdia</translation>
     </message>
     <message>
         <source>Choose what is shown here, or hide it.</source>
@@ -3159,8 +3159,8 @@
         <translation>Mes</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -4067,8 +4067,8 @@
         <translation>{count} títols</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Recomanacions Moonfin</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Recomanacions Streamfin</translation>
     </message>
     <message>
         <source>TMDb</source>
@@ -5059,8 +5059,8 @@
         <translation>Animació de càrrega</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Personalitza les animacions de càrrega que utilitza Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Personalitza les animacions de càrrega que utilitza Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -5071,8 +5071,8 @@
         <translation>Imatge</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Logotip de Moonfin</translation>
+        <source>Streamfin Logo</source>
+        <translation>Logotip de Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -5087,8 +5087,8 @@
         <translation>Fases lunars</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Fases de Moonfin</translation>
+        <source>Streamfin Phases</source>
+        <translation>Fases de Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -6079,8 +6079,8 @@
         <translation>Política de privadesa</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Com Moonfin gestiona les vostres dades</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Com Streamfin gestiona les vostres dades</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -6215,8 +6215,8 @@
         <translation>Sincronització amb el connector Moonbase i perfils de personalització</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>Moonfin puntua la teva pròpia biblioteca, Servidor agafa les seleccions del teu servidor multimèdia, TMDb fa servir Seerr, i Híbrid comença amb el servidor i després completa amb contingut local</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>Streamfin puntua la teva pròpia biblioteca, Servidor agafa les seleccions del teu servidor multimèdia, TMDb fa servir Seerr, i Híbrid comença amb el servidor i després completa amb contingut local</translation>
     </message>
     <message>
         <source>MyAnimeList</source>
@@ -6639,8 +6639,8 @@
         <translation>Estil del teclat</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>«Natiu» fa servir el teclat de la teva TV. «Clàssic» és el teclat original de Moonfin. «Glass» és un panell esmerilat amb tecles més grans. «Acoblat» ocupa la part inferior de la pantalla i mostra el que escrius a sobre de les tecles.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>«Natiu» fa servir el teclat de la teva TV. «Clàssic» és el teclat original de Streamfin. «Glass» és un panell esmerilat amb tecles més grans. «Acoblat» ocupa la part inferior de la pantalla i mostra el que escrius a sobre de les tecles.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -7591,8 +7591,8 @@
         <translation>En aquest servidor, el calendari només és per als administradors.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>Cal que un administrador iniciï la sessió a Seerr a Moonfin perquè es pugui carregar el calendari.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>Cal que un administrador iniciï la sessió a Seerr a Streamfin perquè es pugui carregar el calendari.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -7779,8 +7779,8 @@
         <translation>Un connector de servidor gratuït que desbloqueja més funcions de Moonfin</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase és gratuït i s&apos;executa al teu servidor. Amb ell, Moonfin obté:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase és gratuït i s&apos;executa al teu servidor. Amb ell, Streamfin obté:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

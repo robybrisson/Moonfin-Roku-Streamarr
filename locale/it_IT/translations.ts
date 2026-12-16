@@ -711,8 +711,8 @@
         <extracomment>Description of a setting - should we hide subtitles that might transcode</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Visualizza il popup Novità quando Moonfin viene aggiornato ad una nuova versione.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Visualizza il popup Novità quando Streamfin viene aggiornato ad una nuova versione.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -1538,7 +1538,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Classica utilizza il layout Moonfin originale con contenuti centrati. Moderna offre un layout cinematografico e adattivo.</translation>
+        <translation>Classica utilizza il layout Streamfin originale con contenuti centrati. Moderna offre un layout cinematografico e adattivo.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -2273,8 +2273,8 @@
         <translation>Mese</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -3261,8 +3261,8 @@
         <translation>{count} titoli</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Suggerimenti Moonfin</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Suggerimenti Streamfin</translation>
     </message>
     <message>
         <source>TMDb</source>
@@ -4253,8 +4253,8 @@
         <translation>Animazione di Caricamento</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Personalizza le animazioni di caricamento usate in Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Personalizza le animazioni di caricamento usate in Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -4265,8 +4265,8 @@
         <translation>Immagine</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Logo Moonfin</translation>
+        <source>Streamfin Logo</source>
+        <translation>Logo Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -4281,8 +4281,8 @@
         <translation>Fasi Lunari</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Fasi Moonfin</translation>
+        <source>Streamfin Phases</source>
+        <translation>Fasi Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -5273,8 +5273,8 @@
         <translation>Informativa sulla privacy</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Come Moonfin gestisce i tuoi dati</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Come Streamfin gestisce i tuoi dati</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -5425,8 +5425,8 @@
         <translation>Sincronizzazione con il plugin Moonbase e profili di personalizzazione</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>Moonfin valuta la tua libreria, Server prende i suggerimenti dal tuo server multimediale, TMDb usa Seerr e Ibrido parte dal server e poi integra in locale</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>Streamfin valuta la tua libreria, Server prende i suggerimenti dal tuo server multimediale, TMDb usa Seerr e Ibrido parte dal server e poi integra in locale</translation>
     </message>
     <message>
         <source>MyAnimeList</source>
@@ -5861,8 +5861,8 @@
         <translation>Stile Tastiera</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Nativa usa la tastiera della tua TV. Classica è la tastiera originale di Moonfin. Vetro è un pannello satinato con tasti più grandi. Ancorata occupa la parte inferiore dello schermo e mostra il testo digitato sopra i tasti.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Nativa usa la tastiera della tua TV. Classica è la tastiera originale di Streamfin. Vetro è un pannello satinato con tasti più grandi. Ancorata occupa la parte inferiore dello schermo e mostra il testo digitato sopra i tasti.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -6809,8 +6809,8 @@
         <translation>Su questo server il calendario è riservato agli amministratori.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>Un amministratore deve accedere a Seerr in Moonfin prima che il calendario possa essere caricato.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>Un amministratore deve accedere a Seerr in Streamfin prima che il calendario possa essere caricato.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -6997,8 +6997,8 @@
         <translation>Un plugin gratuito per il server che sblocca altre funzioni di Moonfin</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase è gratuito e funziona sul tuo server. Con Moonbase, Moonfin ottiene:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase è gratuito e funziona sul tuo server. Con Moonbase, Streamfin ottiene:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

@@ -1,8 +1,8 @@
 {
-  "name": "moonfin",
+  "name": "streamfin",
   "type": "module",
-  "version": "3.4.22",
-  "description": "Moonfin - Roku Client for Jellyfin",
+  "version": "3.4.25",
+  "description": "Streamfin - Roku client for Jellyfin (fork of Moonfin)",
   "dependencies": {
     "@rokucommunity/bslib": "0.1.1"
   },
@@ -23,7 +23,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Moonfin-Client/Roku.git"
+    "url": "https://github.com/robybrisson/Moonfin-Roku-Streamarr.git"
   },
   "keywords": [
     "jellyfin",
@@ -31,10 +31,10 @@
     "music",
     "movies"
   ],
-  "author": "Moonfin",
+  "author": "Streamfin (fork of Moonfin)",
   "license": "GPL-2.0",
   "bugs": {
-    "url": "https://github.com/Moonfin-Client/Roku.git"
+    "url": "https://github.com/robybrisson/Moonfin-Roku-Streamarr.git"
   },
-  "homepage": "https://github.com/Moonfin-Client/Roku"
+  "homepage": "https://github.com/robybrisson/Moonfin-Roku-Streamarr"
 }

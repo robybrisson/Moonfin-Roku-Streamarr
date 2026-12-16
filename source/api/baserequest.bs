@@ -547,7 +547,7 @@ function getAuthHeaderContext() as object
     applyDeviceIdentity(context)
     if not heldOnThread and identityIsComplete(context) then rememberIdentityOnThread(context, authToken)
 
-    fillIdentity(context, "appName", "Moonfin")
+    fillIdentity(context, "appName", "Streamfin")
     fillIdentity(context, "appVersion", "0.0.0")
     fillIdentity(context, "deviceName", "Roku")
     fillIdentity(context, "deviceModel", "Roku")

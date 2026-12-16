@@ -36,7 +36,7 @@ sub init()
 
     m.statusLine.font.size = 22
     m.versionLabel.font.size = 20
-    m.versionLabel.text = "Moonfin version " + LCase(m.global.app.version)
+    m.versionLabel.text = "Streamfin version " + LCase(m.global.app.version)
 
     m.dialog.observeField("connectAddress", "onDialogConnect")
     m.dialog.observeField("embyConnectChosen", "onDialogEmbyConnect")

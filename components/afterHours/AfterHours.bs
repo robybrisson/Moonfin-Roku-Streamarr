@@ -141,7 +141,7 @@ end sub
 
 sub buildMenu()
     brand = m.top.findNode("brand")
-    ahLabel(brand, 0, 0, ahFont("font:BoldSystemFontFile", 24), AH_MUTED, "MOONFIN")
+    ahLabel(brand, 0, 0, ahFont("font:BoldSystemFontFile", 24), AH_MUTED, "STREAMFIN")
     ahLabel(brand, -4, 22, ahFont(AH_DISPLAY_FONT, 92), AH_GOLD, "After Hours")
 
     m.genreLabel = ahLabel(m.info, 0, 0, ahFont("font:BoldSystemFontFile", 24), AH_BLUE)

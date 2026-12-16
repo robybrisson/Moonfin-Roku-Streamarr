@@ -25,13 +25,13 @@ jobs:
       - name: Test server compatibility
         run: npm test
 
-      - name: Build the Moonfin channel
+      - name: Build the Streamfin channel
         run: npm run build
 
       - name: Save build output as artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Moonfin-Roku-dev-${{ github.sha }}
+          name: Streamfin-Roku-dev-${{ github.sha }}
           path: ${{ github.workspace }}/build/staging
 
   # What the PR Comment workflow reads. Without always() a failed build skips this,

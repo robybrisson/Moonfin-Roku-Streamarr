@@ -6,7 +6,7 @@ import "pkg:/source/utils/misc.bs"
 
 const PLEX_TIMEOUT_MS = 15000
 const PLEX_PLAYBACK_TIMEOUT_MS = 120000
-const PLEX_PRODUCT = "Moonfin for Roku"
+const PLEX_PRODUCT = "Streamfin for Roku"
 const PLEX_DEVICE_NAME = "Roku"
 
 namespace plexHttp

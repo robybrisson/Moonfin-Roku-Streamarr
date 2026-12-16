@@ -725,8 +725,8 @@
         <translation>Afficher la fenêtre contextuelle des nouveautés</translation>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Afficher la fenêtre contextuelle des nouveautés lorsque que Moonfin est mise à jour avec la dernière version.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Afficher la fenêtre contextuelle des nouveautés lorsque que Streamfin est mise à jour avec la dernière version.</translation>
     </message>
     <message>
         <source>Unplayed</source>
@@ -1261,16 +1261,16 @@
         <translation>Prise en charge du profil vidéo par niveau</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Paramètres relatifs à la façon dont Moonfin doit gérer les segments multimédias.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Paramètres relatifs à la façon dont Streamfin doit gérer les segments multimédias.</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Quelle action Moonfin devrait-elle prendre pour les segments commerciaux ?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Quelle action Streamfin devrait-elle prendre pour les segments commerciaux ?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Quelle action Moonfin doit-il prendre pour les segments d&apos;introduction ?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Quelle action Streamfin doit-il prendre pour les segments d&apos;introduction ?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
@@ -1281,16 +1281,16 @@
         <translation>Segments d&apos;outro</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Quelle action Moonfin doit-il prendre pour les segments d&apos;aperçu ?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Quelle action Streamfin doit-il prendre pour les segments d&apos;aperçu ?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Quelle action Moonfin doit-il prendre pour les segments d&apos;outro ?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Quelle action Streamfin doit-il prendre pour les segments d&apos;outro ?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Quelle action Moonfin doit-il prendre pour les segments récapitulatifs ?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Quelle action Streamfin doit-il prendre pour les segments récapitulatifs ?</translation>
     </message>
     <message>
         <source>Settings relating to the appearance of pages in all Libraries.</source>
@@ -2362,7 +2362,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Classique correspond à la mise en page centrée d&apos;origine de Moonfin. Moderne propose une mise en page cinématographique et adaptative. Spotlight met en avant un grand visuel, avec des fenêtres surgissantes pour le contenu. Nouveau occupe tout l&apos;écran, avec des sections empilées les unes sous les autres. Minimaliste se résume au visuel, à un bouton de lecture et aux épisodes.</translation>
+        <translation>Classique correspond à la mise en page centrée d&apos;origine de Streamfin. Moderne propose une mise en page cinématographique et adaptative. Spotlight met en avant un grand visuel, avec des fenêtres surgissantes pour le contenu. Nouveau occupe tout l&apos;écran, avec des sections empilées les unes sous les autres. Minimaliste se résume au visuel, à un bouton de lecture et aux épisodes.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -3149,8 +3149,8 @@
         <translation>Mois</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>

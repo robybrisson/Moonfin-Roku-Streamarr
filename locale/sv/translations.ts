@@ -620,7 +620,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>Klassisk är Moonfins ursprungliga centrerade layout. Modern är en responsiv, filmisk layout.</translation>
+        <translation>Klassisk är Streamfins ursprungliga centrerade layout. Modern är en responsiv, filmisk layout.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -1019,8 +1019,8 @@
         <translation>Modern</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>Next</source>
@@ -1267,8 +1267,8 @@
         <translation>{count} objekt</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin rekommenderar</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin rekommenderar</translation>
     </message>
     <message>
         <source>No</source>
@@ -2131,8 +2131,8 @@
         <translation>Integritetspolicy</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Hur Moonfin hanterar dina data</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Hur Streamfin hanterar dina data</translation>
     </message>
     <message>
         <source>HDR</source>
@@ -2679,8 +2679,8 @@
         <translation>Tangentbordsstil</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Inbyggt använder tv:ns eget tangentbord. Klassisk är Moonfins ursprungliga tangentbord. Glas har en frostad panel med större tangenter. Dockad fyller skärmens nederkant och visar det du skriver ovanför tangenterna.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Inbyggt använder tv:ns eget tangentbord. Klassisk är Streamfins ursprungliga tangentbord. Glas har en frostad panel med större tangenter. Dockad fyller skärmens nederkant och visar det du skriver ovanför tangenterna.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -3511,8 +3511,8 @@
         <translation>Halvgenomskinligt vitt</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
-        <translation>Anpassa de laddningsanimationer som används i hela Moonfin</translation>
+        <source>Customize the loading animations used throughout Streamfin</source>
+        <translation>Anpassa de laddningsanimationer som används i hela Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -3523,8 +3523,8 @@
         <translation>Bild</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Moonfins logotyp</translation>
+        <source>Streamfin Logo</source>
+        <translation>Streamfins logotyp</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -3683,8 +3683,8 @@
         <translation>Månfaser</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Moonfin-faser</translation>
+        <source>Streamfin Phases</source>
+        <translation>Streamfin-faser</translation>
     </message>
     <message>
         <source>On person pages</source>
@@ -5300,8 +5300,8 @@
         <translation>Kalendern är endast tillgänglig för administratörer på denna server.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
-        <translation>En administratör måste logga in på Seerr i Moonfin innan kalendern kan laddas.</translation>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
+        <translation>En administratör måste logga in på Seerr i Streamfin innan kalendern kan laddas.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -5452,8 +5452,8 @@
         <translation>Ett kostnadsfritt serverplugin som ger tillgång till fler funktioner i Moonfin</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
-        <translation>Moonbase är gratis och körs på din server. Med det får Moonfin:</translation>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
+        <translation>Moonbase är gratis och körs på din server. Med det får Streamfin:</translation>
     </message>
     <message>
         <source>It takes a few steps on your server to install. They&apos;re all at this link.</source>
@@ -7018,8 +7018,8 @@
         <translation>Visa popupfönstret med nyheter</translation>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Visa nyheterna när Moonfin har uppdaterats till en ny version.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Visa nyheterna när Streamfin har uppdaterats till en ny version.</translation>
     </message>
     <message>
         <source>Unplayed</source>
@@ -7294,48 +7294,48 @@
         <translation>Åtgärder för mediesegment</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Inställningar för hur Moonfin hanterar mediesegment.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Inställningar för hur Streamfin hanterar mediesegment.</translation>
     </message>
     <message>
         <source>Commercial Segments</source>
         <translation>Reklamsegment</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Hur ska Moonfin hantera reklam?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Hur ska Streamfin hantera reklam?</translation>
     </message>
     <message>
         <source>Intro Segments</source>
         <translation>Introsegment</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Hur ska Moonfin hantera intron?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Hur ska Streamfin hantera intron?</translation>
     </message>
     <message>
         <source>Outro Segments</source>
         <translation>Eftertextssegment</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Hur ska Moonfin hantera eftertexter?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Hur ska Streamfin hantera eftertexter?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
         <translation>Förhandsvisningssegment</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Hur ska Moonfin hantera förhandsvisningar?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Hur ska Streamfin hantera förhandsvisningar?</translation>
     </message>
     <message>
         <source>Recap Segments</source>
         <translation>Återblickssegment</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Hur ska Moonfin hantera återblickar?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Hur ska Streamfin hantera återblickar?</translation>
     </message>
     <message>
         <source>Ask To Skip</source>
@@ -8998,8 +8998,8 @@
         <translation>Loggning</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>Moonfin väljer ur ditt bibliotek, Server hämtar förslag från medieservern och TMDb använder Seerr. Hybrid börjar med serverns förslag och fyller på med lokala val.</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>Streamfin väljer ur ditt bibliotek, Server hämtar förslag från medieservern och TMDb använder Seerr. Hybrid börjar med serverns förslag och fyller på med lokala val.</translation>
     </message>
     <message>
         <source>PLAYLISTS</source>

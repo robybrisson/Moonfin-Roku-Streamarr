@@ -15,7 +15,7 @@
     <Group id="screensaver" visible="false">
       <Rectangle width="1920" height="1080" color="#000000" />
       <Group id="screensaverMark" translation="[664, 430]" opacity="0.55">
-        <Poster uri="pkg:/images/logo.webp" width="592" height="134" />
+        <Poster uri="pkg:/images/logo.png" width="592" height="134" />
         <Label id="screensaverClock" translation="[0, 150]" width="592" horizAlign="center"
           font="font:MediumSystemFont" color="#FFFFFF" />
       </Group>

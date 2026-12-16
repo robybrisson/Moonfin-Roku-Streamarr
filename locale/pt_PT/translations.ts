@@ -378,8 +378,8 @@
         <translation>Mês</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -1627,9 +1627,9 @@
         <translation>{count} títulos</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <extracomment>Recommendations scored by Moonfin</extracomment>
-        <translation>Moonfin Recomenda</translation>
+        <source>Streamfin Recommends</source>
+        <extracomment>Recommendations scored by Streamfin</extracomment>
+        <translation>Streamfin Recomenda</translation>
     </message>
     <message>
         <source>TMDb</source>
@@ -2672,9 +2672,9 @@
         <translation>Animação de carregamento</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
+        <source>Customize the loading animations used throughout Streamfin</source>
         <extracomment>Description of the Loading Animation settings page</extracomment>
-        <translation>Personalizar as animações de carregamento utilizadas em todo o Moonfin</translation>
+        <translation>Personalizar as animações de carregamento utilizadas em todo o Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -2687,9 +2687,9 @@
         <translation>Imagem</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
+        <source>Streamfin Logo</source>
         <extracomment>An image the loading animation can show</extracomment>
-        <translation>Logótipo do Moonfin</translation>
+        <translation>Logótipo do Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -2707,9 +2707,9 @@
         <translation>Fases da Lua</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
+        <source>Streamfin Phases</source>
         <extracomment>An image the loading animation can show</extracomment>
-        <translation>Fases do Moonfin</translation>
+        <translation>Fases do Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -3856,8 +3856,8 @@
         <translation>Política de privacidade</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Como Moonfin trata os teus dados</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Como Streamfin trata os teus dados</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -4228,8 +4228,8 @@
         <translation>Sincronização com o plugin Moonbase e perfis de personalização</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>O Moonfin ordena os itens da tua biblioteca por relevância. O Servidor utiliza as recomendações do teu servidor multimédia. O TMDB utiliza o Seerr. Híbrido começa pelas recomendações do servidor e acrescenta sugestões locais.</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>O Streamfin ordena os itens da tua biblioteca por relevância. O Servidor utiliza as recomendações do teu servidor multimédia. O TMDB utiliza o Seerr. Híbrido começa pelas recomendações do servidor e acrescenta sugestões locais.</translation>
     </message>
     <message>
         <source>Music Player</source>

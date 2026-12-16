@@ -646,7 +646,7 @@ function spotlightBuilderSimilarCard() as dynamic
     if similar.count() = 0 and recommendations.count() = 0 and seerrSimilar.count() = 0 then return invalid
 
     if isValidAndNotEmpty(s.similarSource) and s.similarSource = "moonfin"
-        libraryTitle = tr("Moonfin Recommends")
+        libraryTitle = tr("Streamfin Recommends")
     else if isValidAndNotEmpty(s.similarSource) and s.similarSource = "tmdb"
         libraryTitle = tr("TMDb")
     else

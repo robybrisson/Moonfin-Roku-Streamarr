@@ -147,7 +147,7 @@ function stepOptions(stepName as string) as object
     end if
     if isStringEqual(stepName, "mediaBar")
         modes = [
-            ["moonfin", tr("Moonfin"), tr("Large artwork with the title, details and overview laid over it.")],
+            ["moonfin", tr("Streamfin"), tr("Large artwork with the title, details and overview laid over it.")],
             ["makd", tr("MakD"), tr("Large artwork led by a big title logo.")],
             ["bookshelf", tr("Bookshelf"), tr("Titles shelved as book spines, with the featured one face out.")],
             ["gallery", tr("Gallery"), tr("The featured title opened up, with the next few lined up beside it.")],
@@ -592,7 +592,7 @@ sub drawMoonbaseRow(top as integer, palette as object)
     end if
 
     setupPreviewDraw.TextLabel(group, tr("Add Moonbase to your server"), 68, top + 20, 28, palette.onSurface, true)
-    hint = setupPreviewDraw.TextLabel(group, tr("A free server plugin that unlocks more of Moonfin"), 68, top + 62, 24, playbackOverlay.WithAlpha(palette.onSurface, 166), false)
+    hint = setupPreviewDraw.TextLabel(group, tr("A free server plugin that unlocks more of Streamfin"), 68, top + 62, 24, playbackOverlay.WithAlpha(palette.onSurface, 166), false)
     hint.width = PLAYBACK_WIDTH - 68 - 24 - trailingWidth - 24
     hint.wrap = true
     hint.maxLines = 2

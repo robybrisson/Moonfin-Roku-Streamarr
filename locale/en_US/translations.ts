@@ -448,8 +448,8 @@
         <translation>Month</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -1252,7 +1252,7 @@
     </message>
     <message>
         <source>Large artwork with the title, details and overview laid over it.</source>
-        <extracomment>Setup wizard description of the Moonfin media bar</extracomment>
+        <extracomment>Setup wizard description of the Streamfin media bar</extracomment>
         <translation>Large artwork with the title, details and overview laid over it.</translation>
     </message>
     <message>
@@ -1989,8 +1989,8 @@
         <extracomment>Settings Menu - Title for option</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Show What&apos;s New popup when Moonfin is updated to a new version.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Show What&apos;s New popup when Streamfin is updated to a new version.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -2344,8 +2344,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Settings relating to how Moonfin should handle media segments.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Settings relating to how Streamfin should handle media segments.</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2354,8 +2354,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>What action should Moonfin take for commercial segments?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>What action should Streamfin take for commercial segments?</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2364,8 +2364,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>What action should Moonfin take for intro segments?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>What action should Streamfin take for intro segments?</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2374,8 +2374,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>What action should Moonfin take for outro segments?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>What action should Streamfin take for outro segments?</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2384,8 +2384,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>What action should Moonfin take for preview segments?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>What action should Streamfin take for preview segments?</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -2394,8 +2394,8 @@
         <extracomment>User Setting - Title for option</extracomment>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>What action should Moonfin take for recap segments?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>What action should Streamfin take for recap segments?</translation>
         <extracomment>User Setting - Description for option</extracomment>
     </message>
     <message>
@@ -3861,9 +3861,9 @@
         <translation>{count} titles</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <extracomment>Recommendations scored by Moonfin</extracomment>
-        <translation>Moonfin Recommends</translation>
+        <source>Streamfin Recommends</source>
+        <extracomment>Recommendations scored by Streamfin</extracomment>
+        <translation>Streamfin Recommends</translation>
     </message>
     <message>
         <source>Server Recommends</source>
@@ -5376,9 +5376,9 @@
         <translation>Loading Animation</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
+        <source>Customize the loading animations used throughout Streamfin</source>
         <extracomment>Description of the Loading Animation settings page</extracomment>
-        <translation>Customize the loading animations used throughout Moonfin</translation>
+        <translation>Customize the loading animations used throughout Streamfin</translation>
     </message>
     <message>
         <source>Loading Animation Configuration</source>
@@ -5391,9 +5391,9 @@
         <translation>Image</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
+        <source>Streamfin Logo</source>
         <extracomment>An image the loading animation can show</extracomment>
-        <translation>Moonfin Logo</translation>
+        <translation>Streamfin Logo</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -5411,9 +5411,9 @@
         <translation>Moon Phases</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
+        <source>Streamfin Phases</source>
         <extracomment>An image the loading animation can show</extracomment>
-        <translation>Moonfin Phases</translation>
+        <translation>Streamfin Phases</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -6895,8 +6895,8 @@
         <translation>Privacy Policy</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>How Moonfin handles your data</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>How Streamfin handles your data</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -7350,8 +7350,8 @@
         <translation>Moonbase plugin sync and customization profiles</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</translation>
     </message>
     <message>
         <source>Music Player</source>
@@ -8111,8 +8111,8 @@
         <translation>Keyboard Style</translation>
     </message>
     <message>
-        <source>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
-        <translation>Native uses your TV&apos;s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</translation>
+        <source>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Native uses your TV&apos;s own keyboard. Classic is the original Streamfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</translation>
     </message>
     <message>
         <source>Native</source>
@@ -9553,9 +9553,9 @@
         <translation>The calendar is limited to admins on this server.</translation>
     </message>
     <message>
-        <source>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</source>
+        <source>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</source>
         <extracomment>Calendar message when the server can&apos;t reach Sonarr and Radarr yet</extracomment>
-        <translation>An admin needs to sign in to Seerr in Moonfin before the calendar can load.</translation>
+        <translation>An admin needs to sign in to Seerr in Streamfin before the calendar can load.</translation>
     </message>
     <message>
         <source>No Sonarr or Radarr server is linked yet.</source>
@@ -9803,9 +9803,9 @@
         <translation>A free server plugin that unlocks more of Moonfin</translation>
     </message>
     <message>
-        <source>Moonbase is free and runs on your server. With it, Moonfin gets:</source>
+        <source>Moonbase is free and runs on your server. With it, Streamfin gets:</source>
         <extracomment>First line of the Moonbase dialog, followed by a list of features</extracomment>
-        <translation>Moonbase is free and runs on your server. With it, Moonfin gets:</translation>
+        <translation>Moonbase is free and runs on your server. With it, Streamfin gets:</translation>
     </message>
     <message>
         <source>Only a server admin can install it. Send them this link.</source>

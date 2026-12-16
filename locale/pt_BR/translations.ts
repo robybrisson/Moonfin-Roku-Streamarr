@@ -310,8 +310,8 @@
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
-        <source>Show What&apos;s New popup when Moonfin is updated to a new version.</source>
-        <translation>Mostrar pop-up de novidades quando o Moonfin for atualizado para uma nova versão.</translation>
+        <source>Show What&apos;s New popup when Streamfin is updated to a new version.</source>
+        <translation>Mostrar pop-up de novidades quando o Streamfin for atualizado para uma nova versão.</translation>
         <extracomment>Settings Menu - Description for option</extracomment>
     </message>
     <message>
@@ -1410,12 +1410,12 @@
         <translation>Tem certeza de que deseja excluir esta legenda?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for preview segments?</source>
-        <translation>Que ação o Moonfin deve executar para segmentos de prévia?</translation>
+        <source>What action should Streamfin take for preview segments?</source>
+        <translation>Que ação o Streamfin deve executar para segmentos de prévia?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for recap segments?</source>
-        <translation>Que ação o Moonfin deve executar para segmentos de recapitulação?</translation>
+        <source>What action should Streamfin take for recap segments?</source>
+        <translation>Que ação o Streamfin deve executar para segmentos de recapitulação?</translation>
     </message>
     <message>
         <source>Custom Trickplay</source>
@@ -1430,28 +1430,28 @@
         <translation>Ações de segmentos</translation>
     </message>
     <message>
-        <source>Settings relating to how Moonfin should handle media segments.</source>
-        <translation>Configurações sobre como o Moonfin deve lidar com segmentos de mídia.</translation>
+        <source>Settings relating to how Streamfin should handle media segments.</source>
+        <translation>Configurações sobre como o Streamfin deve lidar com segmentos de mídia.</translation>
     </message>
     <message>
         <source>Intro Segments</source>
         <translation>Segmentos de introdução</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for commercial segments?</source>
-        <translation>Que ação o Moonfin deve executar para segmentos comerciais?</translation>
+        <source>What action should Streamfin take for commercial segments?</source>
+        <translation>Que ação o Streamfin deve executar para segmentos comerciais?</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for intro segments?</source>
-        <translation>Que ação o Moonfin deve executar para segmentos de introdução?</translation>
+        <source>What action should Streamfin take for intro segments?</source>
+        <translation>Que ação o Streamfin deve executar para segmentos de introdução?</translation>
     </message>
     <message>
         <source>Outro Segments</source>
         <translation>Segmentos de encerramento</translation>
     </message>
     <message>
-        <source>What action should Moonfin take for outro segments?</source>
-        <translation>Que ação o Moonfin deve executar para segmentos de encerramento?</translation>
+        <source>What action should Streamfin take for outro segments?</source>
+        <translation>Que ação o Streamfin deve executar para segmentos de encerramento?</translation>
     </message>
     <message>
         <source>Preview Segments</source>
@@ -2481,7 +2481,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>O Clássico é o layout original e centrado do Moonfin. O Moderno é um layout cinematográfico e responsivo. O Destaque é um layout focado na imagem principal (hero) com cartões de conteúdo em pop-up. O Nouveau é um layout em tela cheia com seções empilhadas ao longo da página. O Minimalista traz apenas a arte de capa, um botão de reproduzir e os episódios.</translation>
+        <translation>O Clássico é o layout original e centrado do Streamfin. O Moderno é um layout cinematográfico e responsivo. O Destaque é um layout focado na imagem principal (hero) com cartões de conteúdo em pop-up. O Nouveau é um layout em tela cheia com seções empilhadas ao longo da página. O Minimalista traz apenas a arte de capa, um botão de reproduzir e os episódios.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -3484,8 +3484,8 @@
         <translation>Mês</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>More Actions</source>
@@ -4012,8 +4012,8 @@
         <translation>{count} títulos</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Recomenda</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Recomenda</translation>
     </message>
     <message>
         <source>TMDb</source>
@@ -4948,7 +4948,7 @@
         <translation>Animação de carregamento</translation>
     </message>
     <message>
-        <source>Customize the loading animations used throughout Moonfin</source>
+        <source>Customize the loading animations used throughout Streamfin</source>
         <translation>Personalize a animação exibida durante o carregamento</translation>
     </message>
     <message>
@@ -4960,8 +4960,8 @@
         <translation>Imagem da animação</translation>
     </message>
     <message>
-        <source>Moonfin Logo</source>
-        <translation>Logo do Moonfin</translation>
+        <source>Streamfin Logo</source>
+        <translation>Logo do Streamfin</translation>
     </message>
     <message>
         <source>Spinner</source>
@@ -4976,8 +4976,8 @@
         <translation>Fases da Lua</translation>
     </message>
     <message>
-        <source>Moonfin Phases</source>
-        <translation>Fases do Moonfin</translation>
+        <source>Streamfin Phases</source>
+        <translation>Fases do Streamfin</translation>
     </message>
     <message>
         <source>Neonfin Phases</source>
@@ -5916,8 +5916,8 @@
         <translation>política de Privacidade</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>Como Moonfin trata seus dados</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>Como Streamfin trata seus dados</translation>
     </message>
     <message>
         <source>Scan with your phone to open this link</source>
@@ -6032,8 +6032,8 @@
         <translation>Sincronize suas configurações e preferências entre dispositivos</translation>
     </message>
     <message>
-        <source>Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
-        <translation>O Moonfin avalia sua própria biblioteca, o Servidor busca as escolhas do seu servidor de mídia, o TMDb usa o Seerr e o Híbrido prioriza o servidor e completa localmente</translation>
+        <source>Streamfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>O Streamfin avalia sua própria biblioteca, o Servidor busca as escolhas do seu servidor de mídia, o TMDb usa o Seerr e o Híbrido prioriza o servidor e completa localmente</translation>
     </message>
     <message>
         <source>MyAnimeList</source>

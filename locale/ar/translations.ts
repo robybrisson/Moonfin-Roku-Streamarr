@@ -788,7 +788,7 @@
     </message>
     <message>
         <source>Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.</source>
-        <translation>الكلاسيكي هو تخطيط Moonfin الأصلي المتمركز. الحديث تخطيط سينمائي متجاوب.</translation>
+        <translation>الكلاسيكي هو تخطيط Streamfin الأصلي المتمركز. الحديث تخطيط سينمائي متجاوب.</translation>
     </message>
     <message>
         <source>Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.</source>
@@ -1199,8 +1199,8 @@
         <translation>حديث</translation>
     </message>
     <message>
-        <source>Moonfin</source>
-        <translation>Moonfin</translation>
+        <source>Streamfin</source>
+        <translation>Streamfin</translation>
     </message>
     <message>
         <source>Next</source>
@@ -1455,8 +1455,8 @@
         <translation>{count} العناصر</translation>
     </message>
     <message>
-        <source>Moonfin Recommends</source>
-        <translation>Moonfin Recommends</translation>
+        <source>Streamfin Recommends</source>
+        <translation>Streamfin Recommends</translation>
     </message>
     <message>
         <source>No</source>
@@ -2307,8 +2307,8 @@
         <translation>سياسة الخصوصية</translation>
     </message>
     <message>
-        <source>How Moonfin handles your data</source>
-        <translation>كيف يتعامل Moonfin مع بياناتك</translation>
+        <source>How Streamfin handles your data</source>
+        <translation>كيف يتعامل Streamfin مع بياناتك</translation>
     </message>
     <message>
         <source>IMDb</source>

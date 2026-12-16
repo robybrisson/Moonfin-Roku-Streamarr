@@ -6,7 +6,7 @@ body:
   - type: input
     id: app_version
     attributes:
-      label: Moonfin version
+      label: Streamfin version
       description: The app version / release tag (e.g., 3.1.1)
       placeholder: 3.1.1
     validations:
@@ -34,7 +34,7 @@ body:
     id: server_type
     attributes:
       label: Server
-      description: The media server Moonfin is signed in to. Silo uses its own Requests in place of Seerr, so pick Silo if that's what's broken.
+      description: The media server Streamfin is signed in to. Silo uses its own Requests in place of Seerr, so pick Silo if that's what's broken.
       options:
         - Jellyfin
         - Emby
@@ -56,7 +56,7 @@ body:
     id: seerr_setup
     attributes:
       label: Seerr in Moonbase
-      description: Moonfin reaches Seerr through Moonbase, never directly, so this is the connection that matters. An admin can check it in Moonbase's settings on the server.
+      description: Streamfin reaches Seerr through Moonbase, never directly, so this is the connection that matters. An admin can check it in Moonbase's settings on the server.
       options:
         - Set up and connected
         - Set up, but it shows an error

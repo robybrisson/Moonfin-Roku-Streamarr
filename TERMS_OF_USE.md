@@ -2,7 +2,7 @@
 
 Effective Date: 3 June 2026
 
-These Terms of Use (“Terms”) govern your access to and use of Moonfin for Roku (“Moonfin,” “the App,” “we,” “us,” or “our”), an enhanced Roku client for Jellyfin-compatible media servers.
+These Terms of Use (“Terms”) govern your access to and use of Streamfin for Roku, a fork of Moonfin (“Streamfin,” “the App,” “we,” “us,” or “our”), an enhanced Roku client for Jellyfin-compatible media servers.
 
 By installing, sideloading, accessing, or using Moonfin, you agree to these Terms. If you do not agree, do not use the App.
 

@@ -100,7 +100,7 @@ sub redraw()
     logo.width = 56
     logo.height = 56
     logo.loadDisplayMode = "scaleToFit"
-    logo.uri = "pkg:/images/logo.webp"
+    logo.uri = "pkg:/images/logo.png"
     drawAvatar(logo, 64, 36, 56)
 
     ' An expanded bar names each button beside its icon, so the pill is measured first

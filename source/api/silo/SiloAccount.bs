@@ -208,7 +208,7 @@ namespace silo
         else if answer.status = 503
             message = tr("The server is busy. Try again in a moment.")
         else if silo.IsClientUpgradeRequired(answer)
-            message = tr("This server needs a newer version of Moonfin.")
+            message = tr("This server needs a newer version of Streamfin.")
         else if answer.status = 403
             message = signInRefusedMessage()
             if isValid(answer.problem) and answer.problem.detail <> "" then message = answer.problem.detail

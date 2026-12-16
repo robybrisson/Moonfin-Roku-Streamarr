@@ -867,7 +867,7 @@ namespace silo
         if isValid(answer.problem) then problemText = " " + answer.problem.code + " " + answer.problem.detail
         silo.Trace("play: start answered " + answer.status.ToStr() + problemText)
         if not answer.ok
-            if silo.IsClientUpgradeRequired(answer) then return { status: 426, data: { ErrorCode: "SiloUpgrade", Message: tr("This server needs a newer version of Moonfin to play.") } }
+            if silo.IsClientUpgradeRequired(answer) then return { status: 426, data: { ErrorCode: "SiloUpgrade", Message: tr("This server needs a newer version of Streamfin to play.") } }
             return silo.StatusOnly(answer.status)
         end if
         decision = answer.data

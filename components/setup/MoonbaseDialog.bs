@@ -35,7 +35,7 @@ sub draw()
 
     setupPreviewDraw.TextLabel(panel, moonbaseInstall.NAME, 40, 36, 40, "0xFFFFFFFF", true)
     y = 108
-    y += paragraph(panel, tr("Moonbase is free and runs on your server. With it, Moonfin gets:"), y, DIALOG_BODY_COLOR) + 14
+    y += paragraph(panel, tr("Moonbase is free and runs on your server. With it, Streamfin gets:"), y, DIALOG_BODY_COLOR) + 14
     for each feature in moonbaseInstall.Features(m.top.serverType)
         glyph(panel, "check_circle", 40, y + 4, 26, DIALOG_BODY_COLOR)
         line = setupPreviewDraw.TextLabel(panel, feature, 82, y, 28, DIALOG_BODY_COLOR, false)
