@@ -312,9 +312,9 @@ sub onDetailsRedrawEvent(msg)
     else
         serverData = getServerInfoFromItem(item)
         if itemType = "series"
-            CreateSeriesDetailsGroup(item.id, serverData)
+            CreateSeriesDetailsGroup(item.id, serverData, item)
         else if itemType = "season"
-            CreateSeasonDetailsGroupByID(chainLookupReturn(item, "json.SeriesId", ""), item.id, serverData)
+            CreateSeasonDetailsGroupByID(chainLookupReturn(item, "json.SeriesId", ""), item.id, serverData, item)
         else if itemType = "person"
             CreatePersonView(item)
         else
@@ -779,6 +779,7 @@ sub onRefreshMovieDetailsDataEvent()
                 else
                     currentScene.selectedVideoStreamId = ""
                 end if
+                if currentScene.hasField("pickedVideoStreamId") then currentScene.pickedVideoStreamId = ""
 
                 ' Keep the original extras only while moving to the exact multipart
                 ' selection the user chose. A normal next-episode refresh must not
@@ -820,7 +821,14 @@ sub onRefreshSeriesDetailsDataEvent()
 
     seriesID = chainLookup(currentScene, "itemContent.id")
     if isValid(seriesID)
-        currentScene.itemContent = ItemMetaData(seriesID)
+        ' A show from another server is fetched from that server, and a failed fetch keeps the page it has
+        serverData = getServerInfoFromItem(currentScene.itemContent)
+        if isValid(serverData)
+            refreshed = ItemMetaDataForServer(serverData, seriesID)
+        else
+            refreshed = ItemMetaData(seriesID)
+        end if
+        if isValid(refreshed) then currentScene.itemContent = refreshed
         currentScene.resumeSeriesId = seriesID
     end if
 
@@ -1025,11 +1033,11 @@ sub onSelectedItemEvent(msg)
         else if selectedItemType = "series"
             seriesServerData = getServerInfoFromItem(selectedItem)
             seriesId = isChainValid(selectedItem, "json.id") ? selectedItem.json.id : selectedItem.id
-            group = CreateSeriesDetailsGroup(seriesId, seriesServerData)
+            group = CreateSeriesDetailsGroup(seriesId, seriesServerData, selectedItem)
         else if selectedItemType = "season"
             if isValid(selectedItem.json) and isValid(selectedItem.json.SeriesId) and isValid(selectedItem.id)
                 seasonServerData = getServerInfoFromItem(selectedItem)
-                group = CreateSeasonDetailsGroupByID(selectedItem.json.SeriesId, selectedItem.id, seasonServerData)
+                group = CreateSeasonDetailsGroupByID(selectedItem.json.SeriesId, selectedItem.id, seasonServerData, selectedItem)
             else
                 stopLoadingSpinner()
                 message_dialog(tr("Error loading Season"))
@@ -1118,6 +1126,9 @@ sub onSelectedItemEvent(msg)
             m.global.queueManager.callFunc("resetShuffle")
             m.global.queueManager.callFunc("push", selectedItem.json)
             m.global.queueManager.callFunc("playQueue")
+        else if (selectedItemType = "audiobook" or selectedItemType = "book") and screenPicker.ScreenFor(selectedItemType) = "MarqueeItemDetails"
+            ' Marquee draws a page for a book or an audiobook, which the other styles play straight away
+            CreateMovieDetailsGroup(selectedItem)
         else if selectedItemType = "audiobook"
             ' Display playback options dialog
             showPlaybackOptionDialog = false
@@ -1144,6 +1155,12 @@ sub onSelectedItemEvent(msg)
 
             stopLoadingSpinner()
             message_dialog("This type is not yet supported: " + (selectedItemType ?? ""))
+        end if
+
+        ' A Seerr page that found its title in the library gives its place to the library page
+        seerrPageTmdbId = chainLookupReturn(selectedItem, "json._seerrPageTmdbId", "")
+        if seerrPageTmdbId <> "" and isValid(activeScene) and activeScene.hasField("seerrTarget") and chainLookupReturn(activeScene, "seerrTarget.tmdbId", "") = seerrPageTmdbId
+            m.global.sceneManager.callFunc("removeScene", activeScene)
         end if
 
         ' Open full page takes the drawer's place, so Back from the page goes to the screen under it
@@ -1184,7 +1201,7 @@ end sub
 sub onSeriesSelectedEvent(msg)
     startLoadingSpinner()
     node = getMsgPicker(msg, "picker")
-    CreateSeriesDetailsGroup(node.id)
+    CreateSeriesDetailsGroup(node.id, invalid, node)
 end sub
 
 sub onSeasonSelectedEvent(msg)
@@ -1364,7 +1381,19 @@ sub onPlaylistItemSelectedEvent(msg)
     screenContent = msg.getRoSGNode()
 
     tracksNode = screenContent.activeTracks ?? screenContent.listData
-    MainAction.playItem(tracksNode.getChildren(-1, 0), { method: "set", resetShuffle: true, position: selectedIndex })
+    tracks = tracksNode.getChildren(-1, 0)
+    ' A started video picks up where it was left and a song starts at the top. The pick is a copy, so
+    ' the row doesn't keep that resume point for a later Play All.
+    picked = tracks[selectedIndex]
+    if isValid(picked) and not isStringEqual(chainLookupReturn(picked, "json.MediaType", ""), "Audio")
+        resumeTicks = episodeBrowser.ResumeTicks(picked)
+        if resumeTicks > 0
+            picked = picked.clone(false)
+            picked.startingPoint = resumeTicks
+            tracks[selectedIndex] = picked
+        end if
+    end if
+    MainAction.playItem(tracks, { method: "set", resetShuffle: true, position: selectedIndex, playlist: true })
 end sub
 
 ' User clicked "Play All" on playlist details
@@ -1374,7 +1403,7 @@ sub onPlaylistPlayAllEvent(msg)
 
     tracksNode = screenContent.activeTracks ?? screenContent.listData
     if isValid(tracksNode) and tracksNode.getChildCount() > 0
-        MainAction.playItem(tracksNode.getChildren(-1, 0), { method: "set", resetShuffle: true, position: 0 })
+        MainAction.playItem(tracksNode.getChildren(-1, 0), { method: "set", resetShuffle: true, position: 0, playlist: true })
         return
     end if
 
@@ -1398,6 +1427,7 @@ sub onPlaylistPlayAllEvent(msg)
     end if
 
     m.global.queueManager.callFunc("clear")
+    m.global.queueManager.callFunc("markPlaylist")
     m.global.queueManager.callFunc("set", data.Items)
     m.global.queueManager.callFunc("playQueue")
 end sub
@@ -1411,7 +1441,7 @@ sub onPlaylistShuffleEvent(msg)
 
     tracksNode = screenContent.activeTracks ?? screenContent.listData
     if isValid(tracksNode) and tracksNode.getChildCount() > 0
-        MainAction.playItem(shuffleArray(tracksNode.getChildren(-1, 0)), { method: "set", resetShuffle: true, position: 0 })
+        MainAction.playItem(shuffleArray(tracksNode.getChildren(-1, 0)), { method: "set", resetShuffle: true, position: 0, playlist: true })
         return
     end if
 
@@ -1436,6 +1466,7 @@ sub onPlaylistShuffleEvent(msg)
     end if
 
     m.global.queueManager.callFunc("clear")
+    m.global.queueManager.callFunc("markPlaylist")
     m.global.queueManager.callFunc("set", data.Items)
     m.global.queueManager.callFunc("playQueue")
 end sub
@@ -1555,7 +1586,7 @@ sub onItemSelectedEvent(msg)
     startLoadingSpinner()
     node = getMsgPicker(msg)
     if isStringEqual(node.type, ItemType.SERIES)
-        CreateSeriesDetailsGroup(node.id)
+        CreateSeriesDetailsGroup(node.id, invalid, node)
     else if isStringEqual(node.type, ItemType.MOVIE)
         CreateMovieDetailsGroup(node)
     else if isStringEqual(node.type, ItemType.MUSICARTIST)
@@ -2063,11 +2094,6 @@ sub processLibraryItemPopup(selectedPopupButton as string, itemID as string, par
 
     if isStringEqual(selectedPopupButton, tr("Remove From Favorites"))
         MainAction.removeItemFromFavorites(itemID)
-        return
-    end if
-
-    if isStringEqual(selectedPopupButton, tr("Go To Season"))
-        CreateSeasonDetailsGroupByID(params.LookupCI("seriesid"), params.LookupCI("seasonid"))
         return
     end if
 

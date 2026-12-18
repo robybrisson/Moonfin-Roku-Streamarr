@@ -37,7 +37,7 @@ sub begin(action as string)
     else if action = "seerrCancelHd" or action = "seerrCancel4k"
         ShowCancel(action = "seerrCancel4k")
     else if action = "seerrRequest4k"
-        ShowRequestDialog(true, false)
+        if CanRequest4K(GetCurrentUserSeerrPermissions(), m.top.mediaType) then ShowRequestDialog(true, false)
     else if action = "seerrRequestCollection"
         ShowCollectionRequest()
     ' streamarr-fork
@@ -45,7 +45,14 @@ sub begin(action as string)
         ' The full sheet: quality track, seasons, advanced server/profile/folder
         ShowRequestDialog(false, seerrButtons.OffersBothTracks(details, m.top.mediaType))
     else if action = "seerrRequest"
-        StartOneClickAdd() ' streamarr-fork: Add to library is one click
+        ' Add to library is one click, unless the viewer may only ask for 4K, which
+        ' the dialog carries the switch for
+        permissions = GetCurrentUserSeerrPermissions()
+        if not CanRequestHd(permissions, m.top.mediaType) and CanRequest4K(permissions, m.top.mediaType)
+            ShowRequestDialog(true, false)
+        else
+            StartOneClickAdd() ' streamarr-fork
+        end if
     else if action = "seerrWatchlist"
         ToggleWatchlist()
     else if action = "seerrReportIssue"
@@ -143,6 +150,13 @@ sub CloseSheet()
     if not isValid(m.sheet) then return
     m.sheet.unobserveField("activated")
     m.sheet.unobserveField("closed")
+    restoreRequestFocus()
+    m.top.getScene().removeChild(m.sheet)
+    m.sheet = invalid
+    m.sheetKind = ""
+end sub
+
+sub restoreRequestFocus()
     returnTo = m.top.returnFocus
     ' Classic and season details draw new buttons when an answer comes in, which can happen while a
     ' sheet is open, so focus goes to the button drawn in place of the one it came from
@@ -153,9 +167,6 @@ sub CloseSheet()
         returnTo = replacement ?? host
     end if
     if isValid(returnTo) then returnTo.setFocus(true)
-    m.top.getScene().removeChild(m.sheet)
-    m.sheet = invalid
-    m.sheetKind = ""
 end sub
 
 function inScene(node as object) as boolean
@@ -734,12 +745,14 @@ end sub
 
 ' A collection asks for each film picked in the dialog, which sends the requests itself
 sub ShowCollectionRequest()
+    if not seerrButtons.CollectionRequestable(m.top.details) then return
     permissions = GetCurrentUserSeerrPermissions()
 
     m.requestDialog = CreateObject("roSGNode", "SeerrRequestDialog")
     m.requestDialog.mediaType = "movie"
+    m.requestDialog.is4k = not CanRequestMovies(permissions)
     m.requestDialog.parts = seerrButtons.CollectionParts(m.top.details)
-    m.requestDialog.canRequest4k = CanRequest4K(permissions, "movie")
+    m.requestDialog.canRequest4k = CanRequestMovies(permissions) and CanRequest4K(permissions, "movie")
     m.requestDialog.canRequestAdvanced = HasAdvancedRequestPermission(permissions)
     m.requestDialog.seerrUserId = CurrentSeerrUserId()
     m.requestDialog.returnFocus = m.top.returnFocus
@@ -770,6 +783,7 @@ sub CloseRequestDialog()
 
     m.requestDialog.unobserveField("submitted")
     m.requestDialog.unobserveField("wasCancelled")
+    restoreRequestFocus()
     m.top.getScene().removeChild(m.requestDialog)
     m.requestDialog = invalid
 end sub

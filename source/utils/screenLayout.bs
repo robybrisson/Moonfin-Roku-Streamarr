@@ -9,8 +9,9 @@ namespace screenLayout
     const MAX_DEPTH = 6
     const MAX_CHILDREN = 24
     const MAX_NODES = 64
-    ' Kept on this device only
+    ' Kept on this device only, one for the details and person pages and one for the media bar
     const SWITCH_SETTING = "ui.theme.screenLayouts"
+    const MEDIA_BAR_SWITCH_SETTING = "ui.theme.mediaBarLayout"
     ' A tree's sizes are in points, which the details page draws at 1.67 and the media bar at 2
     const DETAILS_SCALE = 1.67
     const BAR_SCALE = 2
@@ -32,6 +33,12 @@ namespace screenLayout
     ' The screens a theme can lay out here, by the names its screens section uses
     function ScreenNames() as object
         return ["details", "person", "mediaBar"]
+    end function
+
+    ' The Use the Theme's Layout switch that lets a screen draw by its tree
+    function SwitchOf(screen as string) as string
+        if screen = "mediaBar" then return screenLayout.MEDIA_BAR_SWITCH_SETTING
+        return screenLayout.SWITCH_SETTING
     end function
 
     ' What a screen's tree can hold: its block ids, the ones that take focus, the ones it must place,
@@ -118,7 +125,31 @@ namespace screenLayout
         if trees.DoesExist("tv") then scope = "tv"
         if not trees.DoesExist(scope) then return ""
         if not isValid(screenLayout.Parse(trees[scope], catalog).root) then return ""
-        return FormatJson(trees[scope])
+        ' Three trees share the 32 KB registry with the settings, and what's kept is all ASCII, so Len
+        ' counts its bytes
+        json = FormatJson(screenLayout.KnownKeys(trees[scope]))
+        if Len(json) > 4096 then return ""
+        return json
+    end function
+
+    function KnownKeys(raw as dynamic) as dynamic
+        if type(raw) <> "roAssociativeArray" then return raw
+        kept = {}
+        isBlock = raw.DoesExist("block")
+        fields = ["type", "flex", "align", "look", "gap", "surface", "columns", "itemwidth", "height"]
+        if isBlock then fields = ["block", "flex", "align", "scrim", "position", "image", "style"]
+        for each field in raw
+            if not isBlock and LCase(field) = "children" and type(raw[field]) = "roArray"
+                kids = []
+                for each child in raw[field]
+                    kids.push(screenLayout.KnownKeys(child))
+                end for
+                kept[field] = kids
+            else if screenLayout.Has(fields, LCase(field))
+                kept[field] = raw[field]
+            end if
+        end for
+        return kept
     end function
 
     ' A tree kept by TreeJson, read for drawing. The content blocks it leaves out go at the end of the
@@ -826,6 +857,14 @@ namespace screenLayout
         node.clippingRect = [(clip[0] - x) / drawScale, -screenLayout.OPEN, (clip[1] - clip[0]) / drawScale, 2 * screenLayout.OPEN]
     end sub
 
+    ' The clipping rect of a picture at x that's always cut to its own box, which its cell's span can
+    ' only narrow
+    function BoxClip(width as float, height as float, clip as object, x as float) as object
+        left = screenLayout.Greater(0, clip[0] - x)
+        right = screenLayout.Lesser(width, clip[1] - x)
+        return [left, 0, screenLayout.Greater(0, right - left), height]
+    end function
+
     ' Outside an overlay a backdrop stands as a wide picture
     function ArtHeight(width as float) as float
         return width * 9 / 16
@@ -891,7 +930,7 @@ namespace screenLayout
     ' CoverAt over the clipping rect of the node the picture sits in
     sub CoverToClip(art as object, position as string)
         rect = art.getParent().clippingRect
-        screenLayout.CoverAt(art, rect[2], rect[3], position)
+        screenLayout.CoverAt(art, rect.width, rect.height, position)
     end sub
 
     ' A flat wash or a fade, or invalid for none

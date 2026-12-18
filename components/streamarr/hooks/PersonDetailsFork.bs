@@ -1,0 +1,9 @@
+' Fork-owned (streamarr-fork): the Seerr lookup hooks a person page answers no to.
+' Imported by components/PersonDetails.bs, so it runs in that component's scope.
+' Detail screens get the real ones from source/streamarr/seerrDetailHostFork.bs;
+' an Indiearr title never opens as a person, and a person has no sparse detail
+' to refetch, so upstream behaviour stands here.
+
+function indieTargetChanged(_target as object) as boolean
+    return false
+end function

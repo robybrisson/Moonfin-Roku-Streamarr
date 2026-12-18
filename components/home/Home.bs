@@ -49,8 +49,9 @@ sub init()
     ' Settings opens over this screen without hiding it
     if isValid(m.global.sceneManager) then m.global.sceneManager.observeFieldScoped("settingsOpen", "onSettingsOpen")
 
-    ' Observe when focused item changes
-    m.homeRows.observeField("rowItemFocused", "onItemFocusChanged")
+    ' Observe when focused item changes. Scoped, so taking it off while focus is restored leaves
+    ' HomeRows' own watch on the field, which loads the held back rows near focus
+    m.homeRows.observeFieldScoped("rowItemFocused", "onItemFocusChanged")
 
     ' Observe when home rows content is loaded
     m.homeRows.observeField("contentLoaded", "onHomeRowsContentLoaded")
@@ -597,11 +598,7 @@ end sub
 ' For a change that decides which rows exist at all, rather than what is in them
 sub reload()
     applyRowChrome()
-    ' Row Type only changes at the next launch, so the info area switch is applied to the rows Home has
-    if not m.modernHomeRows and m.homeRowInfoOverlay <> get_user_setting_bool("ui.home.rowInfoOverlay", true)
-        m.homeRowInfoOverlay = not m.homeRowInfoOverlay
-        if isValid(m.mediaBar) and not m.mediaBar.visible then applyMediaBarLayout(false)
-    end if
+    applyRowKinds()
     m.homeRows.callFunc("reloadHomeRows")
     applyKidsHome()
 end sub
@@ -756,7 +753,9 @@ sub OnScreenShown(_isReturning = false as boolean)
     end if
 
     ' Temporarily unobserve to prevent triggering events when restoring focus
-    m.homeRows.unobserveField("rowItemFocused")
+    m.homeRows.unobserveFieldScoped("rowItemFocused")
+    ' That takes the seasonal effect's followers off the field too, and they keep following focus
+    m.homeRows.observeFieldScoped("rowItemFocused", "pointFollowers")
     if isValid(m.mediaBar)
         m.mediaBar.unobserveField("itemSelected")
     end if
@@ -866,7 +865,7 @@ sub OnScreenShown(_isReturning = false as boolean)
     end if
 
     ' Re-observe after focus is restored
-    m.homeRows.observeField("rowItemFocused", "onItemFocusChanged")
+    m.homeRows.observeFieldScoped("rowItemFocused", "onItemFocusChanged")
     if isValid(m.mediaBar)
         m.mediaBar.observeField("itemSelected", "onMediaBarItemSelected")
     end if
@@ -886,6 +885,9 @@ sub OnScreenShown(_isReturning = false as boolean)
             ' The screen is pushed right after loadLibraries started the row build,
             ' so building the rows again here would do the work twice.
             applyRowChrome()
+        else
+            ' A theme picked in Settings recolors every focus with its accent, so the cursor gets Core's focus color back
+            m.homeRows.focusBitmapBlendColor = coreFocusColor()
         end if
 
         if needsPlaybackRefresh
@@ -920,7 +922,11 @@ sub onSettingsOpen()
         return
     end if
     active = manager.callFunc("getActiveScene")
-    if isValid(active) and active.isSameNode(m.top) then m.seasonalEffects.callFunc("play")
+    if isValid(active) and active.isSameNode(m.top)
+        m.seasonalEffects.callFunc("play")
+        ' Settings closing doesn't call OnScreenShown, so a theme picked there gets Core's focus color back here
+        m.homeRows.focusBitmapBlendColor = coreFocusColor()
+    end if
 end sub
 
 ' JFScreen hook called when the screen is hidden by the screen manager

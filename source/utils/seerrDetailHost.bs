@@ -2,6 +2,7 @@ import "pkg:/source/utils/detailSectionLayout.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/nouveauLayout.bs"
 import "pkg:/source/utils/seerrDetailItem.bs"
+import "pkg:/source/utils/seerrLookup.bs"
 import "pkg:/source/utils/seerrMissingCollection.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
 ' streamarr-fork: fork-owned code moved out of this file
@@ -10,38 +11,12 @@ import "pkg:/source/streamarr/seerrDetailHostFork.bs"
 ' The Seerr side of a detail screen, shared by the classic and modern ones so both behave the
 ' same. These run in the host component's scope, so m is whichever screen imported them.
 
-sub onSeerrTargetChanged()
-    target = m.top.seerrTarget
-    if not isValid(target) or not isValidAndNotEmpty(target.tmdbId) then return
-
-    m.top.seerrOnly = true
-    if indieTargetChanged(target) then return ' streamarr-fork: an Indiearr title
-    EnsureSeerrPublicSettings()
-    EnsureSeerrUserSettings()
-
-    m.seerrDetailsTask = CreateObject("roSGNode", "SeerrAPITask")
-    m.seerrDetailsTask.request = {
-        method: "GET",
-        endpoint: `/api/v1/${target.mediaType}/${target.tmdbId}`
-    }
-    m.seerrDetailsTask.observeField("response", "onSeerrDetailsLoaded")
-    m.seerrDetailsTask.control = "RUN"
-end sub
-
-sub onSeerrDetailsLoaded(event as object)
-    response = event.getData()
-    if not response.success or not isValid(response.data)
-        stopLoadingSpinner()
-        return
-    end if
-
-    if seerrSparseRefetch(response.data) then return ' streamarr-fork
-
-    m.seerrDetails = response.data
-
-    node = seerrDetailItem.NodeFor(response.data, m.top.seerrTarget.mediaType)
+sub showSeerrOnly()
+    ' streamarr-fork: sparse detail refetches in the original language first
+    if seerrSparseRefetch(m.seerrDetails) then return
+    node = seerrDetailItem.NodeFor(m.seerrDetails, m.top.seerrTarget.mediaType)
     if not isValid(node)
-        stopLoadingSpinner()
+        showSeerrNotFound()
         return
     end if
     m.top.itemContent = node
