@@ -467,6 +467,11 @@ sub rebuildEpisodes()
 
     ' An episode's own season opens the rail on it, and any other season at its start
     built = minimalistRules.EpisodeCards(m.railCards, MINIMALIST_CARD_WIDTH, currentId, m.top.seerrOnly, minimalistRules.ShowsEpisodeDetails())
+    ' streamarr-fork: a series or season opens its rail on the oldest aired unwatched episode
+    if currentId = ""
+        unwatchedAt = firstUnwatchedIndex(m.railCards)
+        if unwatchedAt >= 0 then built.startIndex = unwatchedAt
+    end if
 
     m.episodeRail.callFunc("setContent", {
         title: "",

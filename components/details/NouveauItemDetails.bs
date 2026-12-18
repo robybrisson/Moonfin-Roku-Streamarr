@@ -711,6 +711,20 @@ sub buildEpisodesSection()
     title = invalid
     if not showsSelector then title = tr("Episodes")
 
+    ' streamarr-fork: a series or season opens its rail on the oldest aired unwatched
+    ' episode; an episode's own page keeps the rail on that episode
+    startIndex = 0
+    currentId = ""
+    if isEpisode() and isValid(m.top.itemContent) then currentId = m.top.itemContent.id
+    if currentId <> ""
+        for i = 0 to episodes.count() - 1
+            if chainLookupReturn(episodes[i], "id", "") = currentId then startIndex = i
+        end for
+    else
+        unwatchedAt = firstUnwatchedIndex(episodes)
+        if unwatchedAt >= 0 then startIndex = unwatchedAt
+    end if
+
     addRail({
         title: title,
         component: "NouveauLandscapeCard",
@@ -718,6 +732,7 @@ sub buildEpisodesSection()
         cardSize: [m.metrics.episodeWidth, m.metrics.episodeImageHeight],
         stopsPerCard: 2,
         cards: episodeCards(episodes),
+        startIndex: startIndex,
         leadsSection: true
     }, "episode", episodes)
     ' streamarr-fork
