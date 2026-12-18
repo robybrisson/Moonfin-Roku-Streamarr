@@ -217,16 +217,9 @@ sub build()
     keep.node.translation = [0, 104 * k]
     m.board.appendChild(keep.node)
     m.spots.keep = keep
+    ' streamarr-fork: no Surprise Me; Favorite takes the whole column.
     buttonHeight = 250 * k
     loveTop = 104 * k
-    if not m.isMovie
-        buttonHeight = (250 * k - 24 * k) / 2
-        loveTop = 104 * k + buttonHeight + 24 * k
-        surprise = bigButton(tr("Surprise me"), "featured_seasonal_and_gifts", KIDS_PINK, KIDS_BACKGROUND, KIDS_BACKGROUND, "#FFFFFF", 324 * k, buttonHeight, k)
-        surprise.node.translation = [844 * k, 104 * k]
-        m.board.appendChild(surprise.node)
-        m.spots.surprise = surprise
-    end if
     love = bigButton(tr("Favorite"), m.loved ? "favorite" : "favorite_border", KIDS_PANEL, "#FFFFFF", KIDS_KEY, m.loved ? KIDS_PINK : "#FFFFFF", 324 * k, buttonHeight, k)
     love.node.translation = [844 * k, loveTop]
     m.board.appendChild(love.node)
@@ -594,7 +587,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         if key = KeyCode.DOWN then m.spot = "keep"
         if key = KeyCode.UP then return false
     else if spot = "keep"
-        if key = KeyCode.RIGHT then m.spot = m.isMovie ? "favorite" : "surprise"
+        if key = KeyCode.RIGHT then m.spot = "favorite"
         if key = KeyCode.UP then m.spot = "home"
         if key = KeyCode.DOWN then toEpisodes()
         if key = KeyCode.LEFT then return false
@@ -604,7 +597,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         if key = KeyCode.UP then m.spot = "shows"
     else if spot = "favorite"
         if key = KeyCode.LEFT then m.spot = "keep"
-        if key = KeyCode.UP then m.spot = m.isMovie ? "shows" : "surprise"
+        if key = KeyCode.UP then m.spot = "shows"
         if key = KeyCode.DOWN then toEpisodes()
     else if spot = "season"
         if key = KeyCode.LEFT and m.seasonFocus > 0 then m.seasonFocus--

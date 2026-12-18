@@ -14,7 +14,6 @@ function navButtons() as object
     return [
         { id: "home", uri: "pkg:/images/icons/home.webp", label: tr("Home") },
         { id: "search", uri: "pkg:/images/icons/search-light.webp", label: tr("Search") },
-        { id: "shuffle", glyph: "featured_seasonal_and_gifts", label: tr("Surprise me") },
         { id: "genres", uri: "pkg:/images/icons/masks.webp", label: tr("Genres") },
         { id: "libraries", uri: "pkg:/images/icons/library.webp", label: tr("Libraries") },
         { id: "settings", uri: "pkg:/images/icons/settings.webp", label: tr("Settings") }

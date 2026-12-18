@@ -257,14 +257,6 @@
             "requires": "setting:navbar.show_libraries"
           },
           {
-            "title": "Show Surprise Me Button",
-            "description": "Show the Surprise me button in the navigation bar",
-            "settingName": "navbar.show_shuffle",
-            "glyph": "featured_seasonal_and_gifts",
-            "type": "bool",
-            "default": "true"
-          },
-          {
             "title": "Show Seerr Button",
             "description": "Show the Seerr button in the navigation bar",
             "settingName": "navbar.show_seerr",
@@ -2220,34 +2212,6 @@
             "glyph": "repeat",
             "type": "bool",
             "default": "true"
-          }
-        ]
-      },
-      {
-        "title": "Shuffle",
-        "description": "Random content playback settings.",
-        "glyph": "shuffle",
-        "children": [
-          {
-            "title": "Shuffle Content Type Filter",
-            "settingName": "shuffle_content_type",
-            "glyph": "shuffle",
-            "type": "radio",
-            "default": "both",
-            "options": [
-              {
-                "title": "Movies Only",
-                "id": "movies_only"
-              },
-              {
-                "title": "Movies and TV Shows",
-                "id": "both"
-              },
-              {
-                "title": "TV Shows Only",
-                "id": "tv_only"
-              }
-            ]
           }
         ]
       },
